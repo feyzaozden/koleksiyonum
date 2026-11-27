@@ -1,6 +1,6 @@
 # GitHub Actions ile test sunucusuna yayın
 
-Hazırlanan workflow: `.github/workflows/staging.yml`. Henüz GitHub'a gönderilmedi ve secrets kurulmadı.
+Çalışan workflow: `.github/workflows/staging.yml`. GitHub secrets ve deneme sunucusu kurulumu tamamlandı; staging dalına gönderilen değişiklikler bu akışla yayınlanır. Aşağıdaki kurulum adımları yeniden kurulum için referanstır.
 
 - `staging` dalına push → lint + testler → Docker build → SSH ile imaj gönderimi → migration → backend değişimi → sağlık kontrolü.
 - master/staging hedefli PR → yalnız test. PR kodu sunucu anahtarını alamaz.
