@@ -1,0 +1,30 @@
+import { useEffect, useRef, useState } from 'react'
+import { readDiscussion, writeDiscussion } from './discussionClient'
+import CommentsPanel from './CommentsPanel'
+
+export default function ItemEngagement({itemId,summary,error,onRetry}) {
+  const [value,setValue]=useState(summary),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
+  const locked=useRef(false),alive=useRef(true)
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[])
+  useEffect(()=>{setValue(summary)},[summary])
+  async function refresh(){
+    try{const data=await readDiscussion('summary',{item_ids:String(itemId)});if(alive.current)setValue(data.entries[0])}
+    catch(err){if(alive.current)setMessage(err.message)}
+  }
+  async function vote(reaction){
+    if(locked.current)return
+    locked.current=true;setBusy(true);setMessage('')
+    try{const data=await writeDiscussion('item_vote',{item_id:String(itemId),reaction:value.my_reaction===reaction?null:reaction});if(alive.current)setValue(data.entries[0])}
+    catch(err){if(alive.current)setMessage(err.message)}
+    finally{locked.current=false;if(alive.current)setBusy(false)}
+  }
+  return <div className="item-engagement">
+    {error?<p role="alert">{error} <button type="button" onClick={onRetry}>Tekrar dene</button></p>:!value?<small>İfadeler yükleniyor…</small>:<div className="discussion-actions">
+      <button type="button" disabled={busy||!value.can_react} aria-label="İçeriği beğen" aria-pressed={value.my_reaction===1} onClick={()=>vote(1)}>👍 {value.likes}</button>
+      <button type="button" disabled={busy||!value.can_react} aria-label="İçeriği beğenme" aria-pressed={value.my_reaction===-1} onClick={()=>vote(-1)}>👎 {value.dislikes}</button>
+      {value.can_comment&&<button type="button" aria-expanded={open} onClick={()=>setOpen(previous=>!previous)}>Yorumlar{value.comments>0?` (${value.comments})`:''}</button>}
+    </div>}
+    {message&&<p role="alert">{message}</p>}
+    {open&&value?.can_comment&&<CommentsPanel itemId={itemId} onChanged={refresh} onClose={()=>setOpen(false)}/>}
+  </div>
+}

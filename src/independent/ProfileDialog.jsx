@@ -3,6 +3,7 @@ import { normalizeUsername, validateUsername, USERNAME_HINT } from '../utils/use
 import { request } from './client'
 import PasswordForm from './PasswordForm'
 import PrivacyForm from './PrivacyForm'
+import MyComments from './MyComments'
 
 export default function ProfileDialog({ onClose, onSaved }) {
   const dialog = useRef(null), locked = useRef(false)
@@ -69,5 +70,6 @@ export default function ProfileDialog({ onClose, onSaved }) {
     {error && <div className="auth-error" role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth-test">Giriş yap</a> : <button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>{profile ? 'Değişikliklerden vazgeç ve güncel profili yükle' : 'Tekrar dene'}</button>}</div>}
     {profile && <PrivacyForm profile={profile} disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} onSaved={saved => { setProfile(previous => ({ ...previous, is_public:saved.is_public, revision:saved.revision })); onSaved(saved) }} />}
     {profile && <PasswordForm disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
+    {profile && <MyComments disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
   </dialog>
 }

@@ -17,6 +17,8 @@ import './styles.css'
 import tmdbLogo from '../../public/tmdb.svg?inline'
 import ProfileDialog from './ProfileDialog'
 import SocialDialog from './SocialDialog'
+import useEngagement from './useEngagement'
+import ItemEngagement from './ItemEngagement'
 
 function CollectionApp() {
   const [user, setUser] = useState(null)
@@ -72,6 +74,7 @@ function CollectionApp() {
   }, [category])
   const tab = TABS[category]
   const visible = filterAndSortItems(items, { category, search, statusFilter, sort })
+  const engagement = useEngagement(visible)
   return <div className="app-shell independent-collection"><main className="main app-content">
     <section className="profile-hero">{user?.has_photo && <img className="independent-avatar" src={`/api/collection/profile/photo?v=${user.revision}`} alt="Profil fotoğrafın" />}<div><h1>{user?.display_name || 'Koleksiyonum'}</h1>{user?.username && <p>@{user.username}</p>}{user?.bio && <p style={{ whiteSpace: 'pre-wrap' }}>{user.bio}</p>}{user && !loading && !error && <button type="button" className="btn-cancel" onClick={() => setProfileOpen(true)}>Profilim</button>}</div></section>
     {user && <button type="button" className="btn-cancel" onClick={() => setSocialOpen(true)}>Keşfet ve arkadaşlar</button>}
@@ -90,13 +93,14 @@ function CollectionApp() {
           {(item.start_date || item.end_date) && <p className="item-meta">{item.start_date && `Başlangıç: ${fmtDate(item.start_date)}`} {item.end_date && `Bitiş: ${fmtDate(item.end_date)}`}</p>}
           {item.note && <ItemNote note={item.note} />}
           {category !== 'muzik' && <ItemProgress item={item} isOwner onSave={(id, patch) => progress(id, patch, item)} />}
+          <ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} />
         </div>
       </article>)}</div>
       {!visible.length && <p className="empty">{search || statusFilter !== 'tumu' ? 'Bu filtrelere uygun içerik bulunamadı.' : 'Bu kategoride henüz içerik yok.'}</p>}
     </>}
     {editor && <ItemFormDialog category={editor.category} item={editor.item} onClose={() => setEditor(null)} onSave={save} onReload={reload} />}
     {deleting && <DeleteConfirm item={deleting} onCancel={() => setDeleting(null)} onConfirm={remove} />}
-    {profileOpen && <ProfileDialog onClose={() => setProfileOpen(false)} onSaved={profile => { setUser(previous => ({ ...previous, ...profile })); setNotice('Profil güncellendi.') }} />}
+    {profileOpen && <ProfileDialog onClose={() => { setProfileOpen(false); engagement.reload() }} onSaved={profile => { setUser(previous => ({ ...previous, ...profile })); setNotice('Profil güncellendi.') }} />}
     {socialOpen && <SocialDialog onClose={() => setSocialOpen(false)} />}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
     <footer className="app-footer"><details className="app-footer-credits"><summary>Kaynaklar</summary><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details></footer>

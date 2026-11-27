@@ -24,3 +24,18 @@
 .social-items img { width: 70px; height: 105px; object-fit: cover; border-radius: .4rem; }
 .social-items h4 { margin: .3rem 0; }
 @media(max-width: 500px) { .social-people > li { flex-wrap: wrap; } .social-actions { margin-left: auto; } }
+.social-item-body { min-width: 0; flex: 1; }
+.item-engagement { margin-top: .7rem; }
+.discussion-actions, .discussion-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.discussion-heading { justify-content: space-between; }
+.discussion-actions button, .independent-comments button { font: inherit; padding: .35rem .55rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface, #faf9f5); color: inherit; cursor: pointer; }
+.discussion-actions button[aria-pressed="true"] { border-color: var(--active); background: var(--active-pale); }
+.discussion-actions button:disabled { opacity: .6; cursor: default; }
+.independent-comments { margin-top: .7rem; border-top: 1px solid var(--border); padding-top: .6rem; }
+.discussion-entry { padding: .75rem 0; border-bottom: 1px solid var(--border); }
+.discussion-reply { margin-left: 1rem; border-left: 2px solid var(--border); padding-left: .6rem; }
+.discussion-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0; }
+.independent-comments textarea { width: 100%; min-height: 5rem; font: inherit; resize: vertical; }
+.independent-comments form { margin-top: .8rem; }
+.independent-comments .discussion-anonymous { display: flex; flex-direction: row; align-items: center; gap: .4rem; margin: .5rem 0; }
+.independent-comments input[type="checkbox"] { width: auto; }
