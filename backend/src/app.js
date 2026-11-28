@@ -5,6 +5,7 @@ import { createItems } from './items.js'
 import { createProfilePhoto } from './profile-photo.js'
 import { createSocial } from './social.js'
 import { createDiscussions } from './discussions.js'
+import { createNotifications } from './notifications.js'
 
 export function createApp(pool, options = {}) {
   const auth = options.origin ? createAuth(pool, options) : null
@@ -12,12 +13,14 @@ export function createApp(pool, options = {}) {
   const photo = options.origin ? createProfilePhoto(pool, options) : null
   const social = options.origin ? createSocial(pool, options) : null
   const discussions = options.origin ? createDiscussions(pool, options) : null
+  const notifications = options.origin ? createNotifications(pool, options) : null
   return createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'no-referrer')
     const path = new URL(req.url, 'http://localhost').pathname
+    if (path.startsWith('/api/collection/notifications/') && notifications) return notifications(req,res,path)
     if (path.startsWith('/api/collection/discussions/') && discussions) return discussions(req,res,path)
     if (path.startsWith('/api/collection/social/') && social) return social(req,res,path)
     if (path === '/api/collection/password' && auth) return auth(req,res,'/auth/change-password')

@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { mergeDiscussion, readDiscussion, writeDiscussion } from './discussionClient'
 
-export default function CommentsPanel({itemId,onChanged,onClose}) {
+export default function CommentsPanel({itemId,onChanged,onClose,focus=null}) {
   const [entries,setEntries]=useState([]),[cursor,setCursor]=useState(null),[more,setMore]=useState(false)
   const [body,setBody]=useState(''),[anonymous,setAnonymous]=useState(false),[reply,setReply]=useState(null)
   const [error,setError]=useState(''),[busy,setBusy]=useState(true),[deleting,setDeleting]=useState(null),[attempt,setAttempt]=useState(0)
   const locked=useRef(false),alive=useRef(true),input=useRef(null)
+  const [useFocus,setUseFocus]=useState(Boolean(focus))
   useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[])
   useEffect(()=>{
     const controller=new AbortController();setBusy(true);setError('');setEntries([]);setCursor(null)
-    readDiscussion('list',{item_id:String(itemId)},controller.signal).then(data=>{
-      if(!controller.signal.aborted){setEntries(data.entries);setCursor({after_thread:data.after_thread,after_id:data.after_id});setMore(data.has_more)}
+    readDiscussion('list',{item_id:String(itemId),...(useFocus?focus?.cursor:{})},controller.signal).then(data=>{
+      if(!controller.signal.aborted){setEntries(mergeDiscussion(useFocus&&focus?.root?[focus.root]:[],data.entries));setCursor({after_thread:data.after_thread,after_id:data.after_id});setMore(data.has_more)}
     }).catch(err=>{if(!controller.signal.aborted)setError(err.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)})
     return()=>controller.abort()
-  },[itemId,attempt])
+  },[itemId,attempt,focus,useFocus])
   async function run(action){
     if(busy||locked.current)return
     locked.current=true;setBusy(true);setError('')
@@ -31,9 +32,10 @@ export default function CommentsPanel({itemId,onChanged,onClose}) {
   })
   return <section className="independent-comments" aria-label="Yorumlar">
     <div className="discussion-heading"><h4>Yorumlar</h4><button type="button" disabled={busy} onClick={onClose} aria-label="Yorumları kapat">×</button></div>
+    {useFocus&&<button type="button" disabled={busy} onClick={()=>setUseFocus(false)}>Tüm yorumları göster</button>}
     {error&&<p role="alert">{error} <button type="button" disabled={busy} onClick={()=>setAttempt(value=>value+1)}>Yenile</button></p>}
     {!entries.length&&!busy&&!error&&<p>İlk yorumu sen yaz.</p>}
-    <div>{entries.map(entry=><div key={entry.id} className={'discussion-entry'+(entry.parent_id?' discussion-reply':'')}>
+    <div>{entries.map(entry=><div key={entry.id} className={'discussion-entry'+(entry.parent_id?' discussion-reply':'')+(entry.id===focus?.comment_id?' discussion-focused':'')}>
       <strong>{entry.anonymous?'Anonim':entry.display_name||entry.username||'Kullanıcı'}</strong>{!entry.anonymous&&entry.username&&<small> @{entry.username}</small>}
       <p className="discussion-body">{entry.body}</p>
       <div className="discussion-actions">

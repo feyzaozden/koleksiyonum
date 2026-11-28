@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { readDiscussion, writeDiscussion } from './discussionClient'
 import CommentsPanel from './CommentsPanel'
 
-export default function ItemEngagement({itemId,summary,error,onRetry}) {
-  const [value,setValue]=useState(summary),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
+export default function ItemEngagement({itemId,summary,error,onRetry,focus=null}) {
+  const [value,setValue]=useState(summary),[open,setOpen]=useState(Boolean(focus)),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
   const locked=useRef(false),alive=useRef(true)
   useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[])
   useEffect(()=>{setValue(summary)},[summary])
@@ -25,6 +25,6 @@ export default function ItemEngagement({itemId,summary,error,onRetry}) {
       {value.can_comment&&<button type="button" aria-expanded={open} onClick={()=>setOpen(previous=>!previous)}>Yorumlar{value.comments>0?` (${value.comments})`:''}</button>}
     </div>}
     {message&&<p role="alert">{message}</p>}
-    {open&&value?.can_comment&&<CommentsPanel itemId={itemId} onChanged={refresh} onClose={()=>setOpen(false)}/>}
+    {open&&value?.can_comment&&<CommentsPanel itemId={itemId} focus={focus} onChanged={refresh} onClose={()=>setOpen(false)}/>}
   </div>
 }

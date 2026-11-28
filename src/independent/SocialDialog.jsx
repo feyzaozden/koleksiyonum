@@ -6,11 +6,11 @@ import ItemEngagement from './ItemEngagement'
 
 const labels = { accepted:'Arkadaşsınız', incoming:'Gelen istek', outgoing:'İstek bekliyor', none:'Arkadaş ekle' }
 const api = (operation, data, signal) => request('/api/collection/social/' + operation + '?' + new URLSearchParams(data), signal)
-export default function SocialDialog({ onClose }) {
+export default function SocialDialog({ onClose, initialTarget=null }) {
   const dialog = useRef(null), locked = useRef(false)
   const [mode,setMode] = useState('connections'), [query,setQuery] = useState(''), [people,setPeople] = useState([])
   const [page,setPage] = useState(0), [attempt,setAttempt] = useState(0), [busy,setBusy] = useState(false)
-  const [loading,setLoading] = useState(false), [error,setError] = useState(''), [target,setTarget] = useState(null)
+  const [loading,setLoading] = useState(false), [error,setError] = useState(''), [target,setTarget] = useState(initialTarget)
   const [profile,setProfile] = useState(null), [items,setItems] = useState([]), [itemPage,setItemPage] = useState(0)
   const [menu,setMenu] = useState(null), [confirm,setConfirm] = useState(null)
   const engagement = useEngagement(items)

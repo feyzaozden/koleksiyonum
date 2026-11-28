@@ -39,3 +39,14 @@
 .independent-comments form { margin-top: .8rem; }
 .independent-comments .discussion-anonymous { display: flex; flex-direction: row; align-items: center; gap: .4rem; margin: .5rem 0; }
 .independent-comments input[type="checkbox"] { width: auto; }
+.notifications-toggle { margin-left: .5rem; }
+.notification-badge { margin-left: .4rem; border-radius: 1rem; background: var(--active); color: white; padding: .1rem .45rem; }
+.independent-notifications { padding: 0; list-style: none; }
+.independent-notifications li { display: flex; align-items: center; gap: .5rem; padding: .7rem; border-bottom: 1px solid var(--border); }
+.independent-notifications li.unread { background: var(--active-pale); border-radius: .5rem; }
+.notification-link { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.notification-link small { display: block; opacity: .7; margin-top: .35rem; }
+.notification-read { flex-shrink: 0; }
+.notification-poster { width: 90px; border-radius: .5rem; }
+.notification-target { margin-top: 1rem; }
+.discussion-focused { outline: 2px solid var(--active); outline-offset: 2px; border-radius: .4rem; }
