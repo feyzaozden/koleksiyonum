@@ -50,3 +50,4 @@
 .notification-poster { width: 90px; border-radius: .5rem; }
 .notification-target { margin-top: 1rem; }
 .discussion-focused { outline: 2px solid var(--active); outline-offset: 2px; border-radius: .4rem; }
+.independent-music-video { display: block; width: 100%; min-height: 250px; aspect-ratio: 16/9; border: 0; margin: 1rem 0; }

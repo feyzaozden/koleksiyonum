@@ -6,6 +6,7 @@ import { createProfilePhoto } from './profile-photo.js'
 import { createSocial } from './social.js'
 import { createDiscussions } from './discussions.js'
 import { createNotifications } from './notifications.js'
+import { createMusic } from './music.js'
 
 export function createApp(pool, options = {}) {
   const auth = options.origin ? createAuth(pool, options) : null
@@ -14,12 +15,14 @@ export function createApp(pool, options = {}) {
   const social = options.origin ? createSocial(pool, options) : null
   const discussions = options.origin ? createDiscussions(pool, options) : null
   const notifications = options.origin ? createNotifications(pool, options) : null
+  const music = options.origin ? createMusic(pool, options) : null
   return createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'no-referrer')
     const path = new URL(req.url, 'http://localhost').pathname
+    if (path.startsWith('/api/collection/music/') && music) return music(req,res,path)
     if (path.startsWith('/api/collection/notifications/') && notifications) return notifications(req,res,path)
     if (path.startsWith('/api/collection/discussions/') && discussions) return discussions(req,res,path)
     if (path.startsWith('/api/collection/social/') && social) return social(req,res,path)
@@ -33,7 +36,7 @@ export function createApp(pool, options = {}) {
       try {
         const data = await readFile(new URL('../pages/collection-ui/' + (entry ? 'collection-app.html' : asset), import.meta.url))
         res.setHeader('Content-Type', entry ? 'text/html; charset=utf-8' : asset.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8')
-        res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: https://image.tmdb.org; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: https://image.tmdb.org https://i.ytimg.com https://coverartarchive.org https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         res.end(req.method === 'HEAD' ? undefined : data)
       } catch { res.writeHead(404); res.end() }
       return

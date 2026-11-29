@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import DateField from '../components/DateField'
 import StarInput from '../components/StarInput'
 import CatalogSearch from './CatalogSearch'
+import MusicSearch from './MusicSearch'
 import { request } from './client'
 import { TABS } from '../constants/tabs'
 import { datesFromForm, displayDate, itemYearError, localToday, parseDate } from '../utils/itemDates'
@@ -27,7 +28,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
   }, [])
   const set = (key, value) => setForm(previous => ({ ...previous, [key]: value }))
   let minimumEnd
-  const catalogLocked = Boolean(selected || item?.source === 'tmdb')
+  const catalogLocked = Boolean(selected || ['tmdb','youtube','musicbrainz'].includes(item?.source))
   async function choose(result) {
     selection.current?.abort()
     const controller = new AbortController(); selection.current = controller
@@ -65,6 +66,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
     <div className="add-item-dialog-heading"><h2 id="manual-item-title">{TABS[category].label} {item ? 'düzenle' : 'ekle'}</h2><button type="button" onClick={onClose} disabled={busy} aria-label="Kapat">×</button></div>
     <form className="add-form" onSubmit={submit}>
       {!item && ['film','dizi'].includes(category) && !selected && <CatalogSearch category={category} onSelect={choose} disabled={busy || selecting} />}
+      {!item && category==='muzik' && !selected && <MusicSearch disabled={busy} onSelect={song=>{setSelected(song);setForm(previous=>({...previous,title:song.title,creator:song.creator||'',year:song.year||''}))}}/>}
       {selecting && <p role="status">İçerik bilgileri alınıyor…</p>}
       {selected && <p>{selected.title} seçildi. <button type="button" className="btn-cancel" disabled={busy} onClick={() => setSelected(null)}>Seçimi kaldır / elle ekle</button></p>}
       <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}>

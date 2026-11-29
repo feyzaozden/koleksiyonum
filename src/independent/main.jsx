@@ -21,6 +21,8 @@ import useEngagement from './useEngagement'
 import ItemEngagement from './ItemEngagement'
 import NotificationsDialog from './NotificationsDialog'
 import useNotificationCount from './useNotificationCount'
+import MusicPlayer from './MusicPlayer'
+import { MusicCover } from './MusicSearch'
 
 function CollectionApp() {
   const [user, setUser] = useState(null)
@@ -39,10 +41,14 @@ function CollectionApp() {
   const [profileOpen, setProfileOpen] = useState(false)
   const [socialOpen, setSocialOpen] = useState(false)
   const [notificationsOpen,setNotificationsOpen] = useState(false)
+  const [playing,setPlaying] = useState(null)
   const notifications = useNotificationCount(Boolean(user))
   function reload() { setEditor(null); setDeleting(null); setAttempt(value => value + 1) }
   async function save(payload, existing, selected) {
-    const saved = selected ? await saveCatalogItem(payload, selected) : await saveItem(existing ? payload : { ...payload, emoji: TABS[payload.category].emoji }, existing)
+    let saved
+    if(payload.category==='muzik'&&(selected||['youtube','musicbrainz'].includes(existing?.source))){
+      const data=await request('/api/collection/music/'+(existing?'edit':'add'),undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:payload.note,rating:payload.rating,...(existing?{item_id:String(existing.id),revision:existing.revision}:{source:selected.source,id:selected.id,release_id:selected.release_id})})});saved=data.item
+    }else saved = selected ? await saveCatalogItem(payload, selected) : await saveItem(existing ? payload : { ...payload, emoji: TABS[payload.category].emoji }, existing)
     setItems(previous => existing ? previous.map(item => item.id === saved.id ? saved : item) : [saved, ...previous])
     if (!existing) { setSearch(''); setStatusFilter('tumu'); setSort('newest') }
     setNotice(existing ? 'Değişiklikler kaydedildi.' : 'İçerik koleksiyonuna eklendi.')
@@ -91,13 +97,14 @@ function CollectionApp() {
       <FilterBar category={category} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort} />
       <div className="items-grid">{visible.map(item => <article className="item-card" key={item.id}>
         <ItemMenu item={item} onFinish={() => setFinishing(item)} onEdit={() => setEditor({ category: item.category, item })} onDelete={() => setDeleting(item)} />
-        {/^\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(item.poster_path || '') ? <div className="item-cover"><img src={`https://image.tmdb.org/t/p/w185${item.poster_path}`} alt={`${item.title} afişi`} loading="lazy" /></div> : <div className="item-emoji" aria-hidden="true">{item.emoji || tab.emoji}</div>}
+        {category==='muzik'?<MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/>: /^\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(item.poster_path || '') ? <div className="item-cover"><img src={`https://image.tmdb.org/t/p/w185${item.poster_path}`} alt={`${item.title} afişi`} loading="lazy" /></div> : <div className="item-emoji" aria-hidden="true">{item.emoji || tab.emoji}</div>}
         <div className="item-body"><h3 className="item-title">{item.title}</h3><p className="item-meta">{[item.creator, item.year].filter(Boolean).join(' · ')}</p>
           {category !== 'muzik' && <span className={'status-badge ' + item.status}>{tab.statusLabels[item.status]}</span>}
           {item.rating != null && <StarsDisplay rating={item.rating} />}
           {(item.start_date || item.end_date) && <p className="item-meta">{item.start_date && `Başlangıç: ${fmtDate(item.start_date)}`} {item.end_date && `Bitiş: ${fmtDate(item.end_date)}`}</p>}
           {item.note && <ItemNote note={item.note} />}
           {category !== 'muzik' && <ItemProgress item={item} isOwner onSave={(id, patch) => progress(id, patch, item)} />}
+          {category==='muzik'&&<button type="button" className="btn-cancel" onClick={()=>setPlaying(item)}>▶ Dinle</button>}
           <ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} />
         </div>
       </article>)}</div>
@@ -107,9 +114,10 @@ function CollectionApp() {
     {deleting && <DeleteConfirm item={deleting} onCancel={() => setDeleting(null)} onConfirm={remove} />}
     {profileOpen && <ProfileDialog onClose={() => { setProfileOpen(false); engagement.reload() }} onSaved={profile => { setUser(previous => ({ ...previous, ...profile })); setNotice('Profil güncellendi.') }} />}
     {socialOpen && <SocialDialog initialTarget={typeof socialOpen==='object'?socialOpen:null} onClose={() => {setSocialOpen(false);notifications.refresh()}} />}
+    {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
     {notificationsOpen && <NotificationsDialog onRead={notifications.refresh} onClose={()=>{setNotificationsOpen(false);notifications.refresh()}} onFriend={target=>{setNotificationsOpen(false);setSocialOpen(target||true)}}/>}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
-    <footer className="app-footer"><details className="app-footer-credits"><summary>Kaynaklar</summary><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details></footer>
+    <footer className="app-footer"><details className="app-footer-credits"><summary>Kaynaklar</summary><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Müzik bilgileri: <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>. Kapaklar: <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>. Video araması ve oynatma: YouTube.</p></details></footer>
   </main></div>
 }
 

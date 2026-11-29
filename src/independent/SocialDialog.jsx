@@ -3,6 +3,7 @@ import { request } from './client'
 import { TABS } from '../constants/tabs'
 import useEngagement from './useEngagement'
 import ItemEngagement from './ItemEngagement'
+import MusicPlayer from './MusicPlayer'
 
 const labels = { accepted:'Arkadaşsınız', incoming:'Gelen istek', outgoing:'İstek bekliyor', none:'Arkadaş ekle' }
 const api = (operation, data, signal) => request('/api/collection/social/' + operation + '?' + new URLSearchParams(data), signal)
@@ -14,6 +15,7 @@ export default function SocialDialog({ onClose, initialTarget=null }) {
   const [profile,setProfile] = useState(null), [items,setItems] = useState([]), [itemPage,setItemPage] = useState(0)
   const [menu,setMenu] = useState(null), [confirm,setConfirm] = useState(null)
   const engagement = useEngagement(items)
+  const [playing,setPlaying]=useState(null)
   useEffect(() => {
     const element = dialog.current, opener = document.activeElement, overflow = document.body.style.overflow
     element.showModal(); document.body.style.overflow = 'hidden'
@@ -81,9 +83,10 @@ export default function SocialDialog({ onClose, initialTarget=null }) {
       <div className="profile-hero">{profile.has_photo && <img className="independent-avatar" src={'/api/collection/social/photo?user_id='+profile.id} alt="Profil fotoğrafı" />}<div><h3>{profile.display_name}</h3><p>@{profile.username}</p>{profile.bio && <p style={{whiteSpace:'pre-wrap'}}>{profile.bio}</p>}</div></div>
       {!profile.can_view ? <p>Bu hesap gizli. İçerikleri görmek için arkadaş olmalısın.</p> : <><div className="social-items">{items.map(item => <article key={item.id}>
         {/^\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(item.poster_path||'') && <img src={'https://image.tmdb.org/t/p/w185'+item.poster_path} alt="" loading="lazy" />}
-        <div className="social-item-body"><small>{TABS[item.category]?.label}</small><h4>{item.title}</h4><p>{[item.creator,item.year].filter(Boolean).join(' · ')}</p>{item.rating && <p>★ {item.rating}/10</p>}{item.note && <p style={{whiteSpace:'pre-wrap'}}>{item.note}</p>}<ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} /></div>
+        <div className="social-item-body"><small>{TABS[item.category]?.label}</small><h4>{item.title}</h4><p>{[item.creator,item.year].filter(Boolean).join(' · ')}</p>{item.rating && <p>★ {item.rating}/10</p>}{item.note && <p style={{whiteSpace:'pre-wrap'}}>{item.note}</p>}{item.category==='muzik'&&<button type="button" className="btn-cancel" onClick={()=>setPlaying(item)}>▶ Dinle</button>}<ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} /></div>
       </article>)}</div>{!items.length && <p>Henüz içerik yok.</p>}<div className="social-pagination"><button type="button" disabled={!itemPage} onClick={() => setItemPage(value=>value-1)}>Önceki</button><button type="button" disabled={items.length<30} onClick={() => setItemPage(value=>value+1)}>Sonraki</button></div></>}
     </>}
     {confirm && <div role="group" aria-label="Arkadaşlık işlemini onayla"><p>@{confirm.username}: {confirm.relationship==='accepted'?'Arkadaşlığı kaldırmak':confirm.relationship==='incoming'?'İsteği reddetmek':'İsteği geri çekmek'} istiyor musun?</p><button type="button" disabled={busy} onClick={() => setConfirm(null)}>Vazgeç</button><button type="button" disabled={busy} onClick={() => act('remove',confirm)}>Onayla</button></div>}
+    {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)}/>}
   </dialog>
 }
