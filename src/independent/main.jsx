@@ -22,6 +22,7 @@ import ItemEngagement from './ItemEngagement'
 import NotificationsDialog from './NotificationsDialog'
 import useNotificationCount from './useNotificationCount'
 import MusicPlayer from './MusicPlayer'
+import MusicLibrary from './MusicLibrary'
 import { MusicCover } from './MusicSearch'
 
 function CollectionApp() {
@@ -91,6 +92,7 @@ function CollectionApp() {
     {user && <button type="button" className="btn-cancel notifications-toggle" title={notifications.error||'Bildirimlerim'} onClick={()=>{setNotificationsOpen(true);notifications.refresh()}}>🔔 Bildirimlerim{notifications.count>0&&<span className="notification-badge">{notifications.count}</span>}{notifications.error&&<span aria-label="Bildirimler güncellenemedi"> !</span>}</button>}
     <div className="tabs">{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} className={'tab-btn' + (category === key ? ' active' : '')} aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>{value.emoji} {value.label}</button>)}</div>
     {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth-test">Giriş yap</a> : <button type="button" onClick={() => setAttempt(value => value + 1)}>Tekrar dene</button>}</div> : <>
+      {category==='muzik'?<MusicLibrary ownItems={items} onNew={()=>setEditor({category:'muzik',item:null})} onEdit={item=>setEditor({category:'muzik',item})} onDelete={setDeleting} onSaved={saved=>setItems(previous=>previous.map(item=>String(item.id)===String(saved.id)?saved:item))}/>:<>
       <div className="collection-toolbar"><button type="button" className="btn-add" onClick={() => setEditor({ category, item: null })}>+ Yeni ekle</button><button type="button" className="btn-cancel" onClick={reload}>Listeyi yenile</button></div>
       <p role="status">{notice}</p>
       {category !== 'muzik' && <StatsBar items={items.filter(item => item.category === category)} collectionItems={items.filter(item => item.category !== 'muzik')} labels={tab.statusLabels} />}
@@ -109,6 +111,7 @@ function CollectionApp() {
         </div>
       </article>)}</div>
       {!visible.length && <p className="empty">{search || statusFilter !== 'tumu' ? 'Bu filtrelere uygun içerik bulunamadı.' : 'Bu kategoride henüz içerik yok.'}</p>}
+      </>}
     </>}
     {editor && <ItemFormDialog category={editor.category} item={editor.item} onClose={() => setEditor(null)} onSave={save} onReload={reload} />}
     {deleting && <DeleteConfirm item={deleting} onCancel={() => setDeleting(null)} onConfirm={remove} />}
