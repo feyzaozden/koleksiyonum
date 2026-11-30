@@ -22,7 +22,7 @@ export function createActivity(pool,{origin}){
    if(!data||Array.isArray(data)||typeof data!=='object'||Object.keys(data).some(k=>!allowed.includes(k)))throw fail(400,'Geçersiz alan.')
    if(read){
     if(data.username!==undefined&&(typeof data.username!=='string'||data.username.length>30))throw fail(400,'Geçersiz kullanıcı adı.')
-    if(data.action!==undefined&&!['','auth_login','site_opened','page_reloaded','item_added','item_updated','item_deleted','comment_added','reply_added','comment_deleted','item_reaction','comment_reaction','friend_requested','friend_accepted','friend_removed'].includes(data.action))throw fail(400,'Geçersiz filtre.')
+    if(data.action!==undefined&&!['','auth_login','site_opened','page_reloaded','item_added','item_updated','item_deleted','comment_added','reply_added','comment_deleted','item_reaction','comment_reaction','friend_requested','friend_accepted','friend_removed','account_controls_changed'].includes(data.action))throw fail(400,'Geçersiz filtre.')
     if(data.before_id!==undefined&&(typeof data.before_id!=='string'||!/^[1-9]\d{0,18}$/.test(data.before_id)||BigInt(data.before_id)>9223372036854775807n))throw fail(400,'Geçersiz sayfa.')
     const r=await pool.query('SELECT collection.access_history($1,$2,$3,$4) AS result',[hash,data.username||'',data.action||'',data.before_id||null]);res.end(JSON.stringify(r.rows[0].result))
    }else{

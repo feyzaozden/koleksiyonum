@@ -90,7 +90,7 @@ export function createItems(pool,{origin, catalog = createCatalog()}) {
       return reply(id?200:201,{item:result.rows[0].item})
     } catch(error) {
       if(error.status)return reply(error.status,{error:error.message})
-      const codes={P0400:400,P0401:401,P0404:404,P0409:409,P0429:429}
+      const codes={P0400:400,P0401:401,P0403:403,P0404:404,P0409:409,P0429:429}
       if(codes[error.code])return reply(codes[error.code],{error:error.message})
       if(error.code==='23505')return reply(409,{error:'Bu içerik zaten koleksiyonunda.'})
       if(error.code?.startsWith('22')||['23502','23514'].includes(error.code))return reply(400,{error:'İçerik bilgilerini kontrol et.'})

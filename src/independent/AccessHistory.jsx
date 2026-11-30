@@ -1,8 +1,12 @@
 import { useEffect,useRef,useState } from 'react'
 import { request } from './client'
-const labels={auth_login:'Giriş / yeni oturum',site_opened:'Site açıldı',page_reloaded:'Sayfa yenilendi',item_added:'İçerik eklendi',item_updated:'İçerik güncellendi',item_deleted:'İçerik silindi',comment_added:'Yorum yapıldı',reply_added:'Yanıt verildi',comment_deleted:'Yorum silindi',item_reaction:'İçerik tepkisi',comment_reaction:'Yorum tepkisi',friend_requested:'Arkadaşlık isteği gönderildi',friend_accepted:'Arkadaş olundu',friend_removed:'Arkadaşlık / istek kaldırıldı'}
+const labels={account_controls_changed:'Hesap ayarlar\u0131 de\u011fi\u015ftirildi',auth_login:'Giriş / yeni oturum',site_opened:'Site açıldı',page_reloaded:'Sayfa yenilendi',item_added:'İçerik eklendi',item_updated:'İçerik güncellendi',item_deleted:'İçerik silindi',comment_added:'Yorum yapıldı',reply_added:'Yanıt verildi',comment_deleted:'Yorum silindi',item_reaction:'İçerik tepkisi',comment_reaction:'Yorum tepkisi',friend_requested:'Arkadaşlık isteği gönderildi',friend_accepted:'Arkadaş olundu',friend_removed:'Arkadaşlık / istek kaldırıldı'}
 function describe(d={}){
  const parts=[]
+ if(d.current){
+  const names={block_items:'İçerik kısıtı',block_comments:'Yorum kısıtı',block_reactions:'Tepki kısıtı',disabled:'Hesap durdurma'}
+  for(const [key,label] of Object.entries(names))if(d.previous?.[key]!==d.current[key])parts.push(`${label}: ${d.current[key]?'etkin':'kaldırıldı'}`)
+ }
  if(d.title)parts.push(d.title)
  if(d.item_id)parts.push(`İçerik #${d.item_id}`)
  if(d.comment_id)parts.push(`Yorum #${d.comment_id}`)

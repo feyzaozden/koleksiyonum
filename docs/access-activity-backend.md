@@ -1,6 +1,23 @@
 # Giriş ve site açılışı kayıtları — bağımsız backend
 
-Aktivite geçmişi giriş ve sayfa açılışlarının yanında içerik, yorum, tepki ve arkadaşlık işlemlerini de kapsar. Hesap bazlı ekleme engelleri henüz aktarılmadı. Eski Supabase günlükleri kopyalanmadı; kurulumdan önceki olaylar uydurulmaz.
+Aktivite geçmişi giriş ve sayfa açılışlarının yanında içerik, yorum, tepki, arkadaşlık ve admin hesap kısıtlama işlemlerini de kapsar. Eski Supabase günlükleri kopyalanmadı; kurulumdan önceki olaylar uydurulmaz.
+
+## Hesap yönetimi (019)
+
+**Profilim → Admin → Hesap yönetimi**: tam kullanıcı adıyla ara, istediğin kısıtlamaları seç, değişiklikleri gözden geçirip onayla. Kısıtlamaları kaldırmak aynı ekrandan yapılır. Kendi hesabın ve diğer yönetici hesapları bu ekrandan kısıtlanamaz.
+
+- Yeni içerik ekleme: manuel, TMDB ve müzik yollarının hepsinde engellenir. Mevcut içerikleri düzenleme/silme serbesttir.
+- Yorum/yanıt ekleme: yeni yorumlar engellenir; mevcut yorumları silme hakları korunur.
+- Tepki ekleme/değiştirme: içerik ve yorum tepkileri engellenir; mevcut tepkiyi geri çekme serbesttir.
+- Hesabı tamamen durdurma: giriş ve kimlik gerektiren işlemler kapanır. Oturumlar ve e-posta işlem bağlantıları iptal edilir. Hesap yeniden açılsa bile eski oturumlar geri gelmez; kullanıcı tekrar giriş yapar. Mevcut veriler silinmez. Kısmi kısıtlamalar, ayrıca kaldırılmadıkça hesabı yeniden açınca da geçerlidir.
+
+`backend/migrations/019_account_controls.sql`, `accounts.users` tablosuna üç boolean kısıt ve bağımsız `controls_revision` ekler; tamamen durdurma için mevcut `disabled_at` kullanılır. Yeni hesaplar kısıtsızdır. Tablo tetikleyicileri bütün ekleme yollarını kontrol eder. `require_actor` kullanıcı satırını transaction boyunca paylaşımlı kilitler; admin değişikliği önceden yetkilendirilmiş işlemlerin bitmesini bekler. Değişiklik tamamlandıktan sonraki istekler yeni ayarları kullanır.
+
+`backend/src/accountControls.js`: admin yetkisi SQL içinde her istekte denetlenir; POST için kaynak/CSRF, alan türü ve boyut kontrolleri vardır. Kaydetme kullanıcı UUID'si ve okunan sürümle yapılır; eski sürüm 409 döndürür. Normal kullanıcı ayar okuyamaz veya değiştiremez. İsim değişikliği kaydetme hedefini değiştirmez.
+
+`src/independent/AccountControls.jsx` arama, onay ve ayar ekranıdır. Her gerçek ayar değişikliği `account_controls_changed` olarak adminin kimliği, hedef hesap ve önceki/yeni bayraklarla aktivite geçmişine yazılır. Aynı ayarı tekrar kaydetmek yeni olay oluşturmaz. Metin, e-posta, parola ve oturum anahtarı günlüğe eklenmez. Günlüğün mevcut 90 günlük saklama politikası korunur.
+
+`tests/independentAccountControls.test.js`: admin/CSRF/alan/sürüm kontrolleri, kısmi kısıtların bağımsızlığı, katalog ve müzik tablosu koruması, silme/geri çekme hakları, hesap durdurma, oturum ve bağlantı iptali, yeniden açma, yetki kaldırılması ve işlem geçmişi.
 
 ## İşlem kayıtları (018)
 
