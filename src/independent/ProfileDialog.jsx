@@ -4,6 +4,7 @@ import { request } from './client'
 import PasswordForm from './PasswordForm'
 import PrivacyForm from './PrivacyForm'
 import MyComments from './MyComments'
+import AdminContent from './AdminContent'
 
 export default function ProfileDialog({ onClose, onSaved }) {
   const dialog = useRef(null), locked = useRef(false)
@@ -71,5 +72,6 @@ export default function ProfileDialog({ onClose, onSaved }) {
     {profile && <PrivacyForm profile={profile} disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} onSaved={saved => { setProfile(previous => ({ ...previous, is_public:saved.is_public, revision:saved.revision })); onSaved(saved) }} />}
     {profile && <PasswordForm disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <MyComments disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
+    {profile && <AdminContent disabled={busy} onBusyChange={value=>{locked.current=value;setBusy(value)}}/>}
   </dialog>
 }

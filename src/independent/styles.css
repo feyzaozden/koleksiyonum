@@ -73,3 +73,7 @@ button.independent-favorite-empty { cursor:pointer; }
 .independent-favorite-picker button { display:flex; flex-direction:column; gap:4px; text-align:left; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:12px; border-radius:8px; font:inherit; cursor:pointer; overflow-wrap:anywhere; }
 @media(max-width:600px) { .independent-favorite-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } }
 .independent-playlists .playlist-card p { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+
+.independent-notification-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+.independent-notification-tabs button { min-height:44px; padding:10px; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+.independent-notification-tabs button[aria-pressed=true] { background:var(--surface2); font-weight:600; }

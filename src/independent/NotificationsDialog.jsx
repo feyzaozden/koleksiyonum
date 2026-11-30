@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { markNotificationRead, notificationText, readNotifications } from './notificationClient'
 import ItemEngagement from './ItemEngagement'
 import useEngagement from './useEngagement'
+import Announcements from './Announcements'
 
-export default function NotificationsDialog({onClose,onRead,onFriend}){
+export default function NotificationsDialog({onClose,onRead,onFriend,counts}){
+ const [tab,setTab]=useState('personal')
  const dialog=useRef(null),locked=useRef(false)
  const [entries,setEntries]=useState([]),[busy,setBusy]=useState(true),[error,setError]=useState('')
  const [more,setMore]=useState(false),[attempt,setAttempt]=useState(0),[target,setTarget]=useState(null)
@@ -32,6 +34,8 @@ export default function NotificationsDialog({onClose,onRead,onFriend}){
  return <dialog ref={dialog} className="add-item-dialog notifications-dialog" aria-labelledby="notifications-title" onCancel={event=>{event.preventDefault();if(!busy&&!locked.current)onClose()}}>
   <div className="add-item-dialog-heading"><h2 id="notifications-title">Bildirimlerim</h2><button type="button" disabled={busy} aria-label="Kapat" onClick={onClose}>×</button></div>
   {error&&<p role="alert">{error}</p>}
+  <div className="independent-notification-tabs"><button type="button" disabled={busy} aria-pressed={tab==='personal'} onClick={()=>setTab('personal')}>Bildirimler {counts?.personal||''}</button><button type="button" disabled={busy} aria-pressed={tab==='news'} onClick={()=>setTab('news')}>Yenilikler {counts?.news||''}</button></div>
+  {tab==='news'?<Announcements onRead={onRead}/>:<>
   {target?<><button type="button" className="btn-cancel" disabled={busy} onClick={()=>setTarget(null)}>← Bildirimlere dön</button>
     <article className="notification-target">
       {/^\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(target.item.poster_path||'')&&<img className="notification-poster" src={'https://image.tmdb.org/t/p/w185'+target.item.poster_path} alt=""/>}
@@ -46,6 +50,7 @@ export default function NotificationsDialog({onClose,onRead,onFriend}){
       {!entry.read_at?<button type="button" className="btn-cancel notification-read" disabled={busy} onClick={()=>run(()=>mark(entry))}>Okundu</button>:<small>Okundu</small>}
     </li>)}</ul>
     {more&&<button type="button" disabled={busy} onClick={()=>run(async()=>{const data=await readNotifications('list',{before_id:entries.at(-1).id});setEntries(previous=>[...new Map([...previous,...data.entries].map(n=>[n.id,n])).values()]);setMore(data.entries.length===30)})}>Daha fazla</button>}
+  </>}
   </>}
   {busy&&<p role="status">Yükleniyor…</p>}
  </dialog>

@@ -24,9 +24,11 @@ import useNotificationCount from './useNotificationCount'
 import MusicPlayer from './MusicPlayer'
 import MusicLibrary from './MusicLibrary'
 import Favorites from './Favorites'
+import PolicyDialog from './PolicyDialog'
 import { MusicCover } from './MusicSearch'
 
 function CollectionApp() {
+  const [policyOpen,setPolicyOpen]=useState(false)
   const [user, setUser] = useState(null)
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -129,9 +131,10 @@ function CollectionApp() {
     {profileOpen && <ProfileDialog onClose={() => { setProfileOpen(false); engagement.reload() }} onSaved={profile => { setUser(previous => ({ ...previous, ...profile })); setNotice('Profil güncellendi.') }} />}
     {socialOpen && <SocialDialog initialTarget={typeof socialOpen==='object'?socialOpen:null} onClose={() => {setSocialOpen(false);notifications.refresh()}} />}
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
-    {notificationsOpen && <NotificationsDialog onRead={notifications.refresh} onClose={()=>{setNotificationsOpen(false);notifications.refresh()}} onFriend={target=>{setNotificationsOpen(false);setSocialOpen(target||true)}}/>}
+    {notificationsOpen && <NotificationsDialog counts={notifications.counts} onRead={notifications.refresh} onClose={()=>{setNotificationsOpen(false);notifications.refresh()}} onFriend={target=>{setNotificationsOpen(false);setSocialOpen(target||true)}}/>}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
-    <footer className="app-footer"><details className="app-footer-credits"><summary>Kaynaklar</summary><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Müzik bilgileri: <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>. Kapaklar: <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>. Video araması ve oynatma: YouTube.</p></details></footer>
+    {policyOpen&&<PolicyDialog onClose={()=>setPolicyOpen(false)}/>}
+    <footer className="app-footer"><button type="button" className="btn-cancel" onClick={()=>setPolicyOpen(true)}>Gizlilik politikası</button><details className="app-footer-credits"><summary>Kaynaklar</summary><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Müzik bilgileri: <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>. Kapaklar: <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>. Video araması ve oynatma: YouTube.</p></details></footer>
   </main></div>
 }
 
