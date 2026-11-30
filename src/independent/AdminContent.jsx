@@ -10,7 +10,7 @@ export default function AdminContent({disabled,onBusyChange}){
  return <section className="profile-password" aria-label="Admin"><button type="button" className="password-toggle" disabled={disabled} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span>Admin</span><span>{open?'−':'+'}</span></button>{open&&<>
   <button type="button" className="password-toggle" disabled={disabled} aria-expanded={section==='announcements'} onClick={()=>setSection(v=>v==='announcements'?null:'announcements')}><span>Duyurular</span><span>{section==='announcements'?'−':'+'}</span></button>
   <button type="button" className="password-toggle" disabled={disabled} aria-expanded={section==='privacy'} onClick={()=>setSection(v=>v==='privacy'?null:'privacy')}><span>Gizlilik politikasını düzenle</span><span>{section==='privacy'?'−':'+'}</span></button>
-  <button type="button" className="password-toggle" disabled={disabled} aria-expanded={section==='activity'} onClick={()=>setSection(v=>v==='activity'?null:'activity')}><span>Giriş ve ziyaret kayıtları</span><span>{section==='activity'?'−':'+'}</span></button>
+  <button type="button" className="password-toggle" disabled={disabled} aria-expanded={section==='activity'} onClick={()=>setSection(v=>v==='activity'?null:'activity')}><span>Aktivite kayıtları</span><span>{section==='activity'?'−':'+'}</span></button>
   {section==='activity'?<AccessHistory/>:section&&<Manager key={section} privacy={section==='privacy'} onBusyChange={onBusyChange}/>}
  </>}</section>
 }

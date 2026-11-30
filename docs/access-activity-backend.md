@@ -1,6 +1,21 @@
 # Giriş ve site açılışı kayıtları — bağımsız backend
 
-Bu ilk aktivite aşaması yalnız giriş ve sayfa açılışlarını kapsar. İçerik/yorum/tepki/arkadaşlık işlem geçmişi ve hesap bazlı ekleme engelleri henüz bu yeni kayıt sistemine aktarılmadı. Eski Supabase günlükleri kopyalanmadı; kurulumdan önceki olaylar uydurulmaz.
+Aktivite geçmişi giriş ve sayfa açılışlarının yanında içerik, yorum, tepki ve arkadaşlık işlemlerini de kapsar. Hesap bazlı ekleme engelleri henüz aktarılmadı. Eski Supabase günlükleri kopyalanmadı; kurulumdan önceki olaylar uydurulmaz.
+
+## İşlem kayıtları (018)
+
+`backend/migrations/018_operation_activity.sql`, mevcut tabloya olay türleri ve sınırlı `details` alanı ekler. `require_actor` doğrulanmış kullanıcıyı yalnız mevcut transaction için belirler; tablo tetikleyicileri gerçek değişiklikleri aynı transaction içinde kaydeder. İstek geri alınırsa kayıt da geri alınır. Runtime rolü tabloları doğrudan değiştiremez; HTTP isteğinden aktör kimliği kabul edilmez. Aktör bağlamı sonraki bağlantı kullanımına taşınmaz. Kimlik doğrulanmamış bakım/aktarım işlemleri kullanıcı aktivitesi gibi gösterilmez.
+
+- İçerik ekleme, güncelleme ve silme: başlık (en fazla 200 karakter), kategori ve içerik kimliği. Manuel, katalog ve müzik akışları aynı tabloda kapsanır. İlerleme, afiş ve favori değişimleri içerik güncellemesi olarak görünür.
+- Yorum/yanıt ekleme ve yorum silme: içerik, yorum ve varsa üst yorum kimliği. Yorum metni kopyalanmaz.
+- İçerik/yorum tepkileri: önceki ve yeni tepki; kaldırılınca yeni değer null olur. Aynı tepkinin tekrarı olay oluşturmaz.
+- Arkadaşlık isteği, kabul (açık hesaba doğrudan ekleme dahil) ve kaldırma: diğer kullanıcı adı, önceki/yeni durum. Gelen isteğin reddi ve gönderilen isteğin iptali kaldırma olayıdır.
+
+Yalnız revision değişmesi kayıt üretmez. İçerik silinmesinin zincirleme temizlediği yorum/tepkiler veya silinen yorumun tepkilerinin temizlenmesi ayrı kullanıcı işlemleri gibi yazılmaz. Önceden kaydedilmiş işlem bilgileri içerik silinse de 90 günlük süre içinde kalır. Eski kayıtların temizliği yeni işlem kaydında da çalışır.
+
+Admin ekranının adı **Profilim → Admin → Aktivite kayıtları** oldu. Kullanıcı ve olay filtreleri korunur; işlem ayrıntıları da listelenir. Normal kullanıcıya dönen yorum/tepki API'leri değişmedi; anonim kimlikler yalnız yetkili admin geçmişinde aktör olarak görülebilir. Geçmiş API'si her istekte admin yetkisini kontrol eder. Gizlilik metni gerçek veri işleme uygulamalarıyla uyumlu tutulmalıdır.
+
+`tests/independentOperationActivity.test.js`: gerçek PostgreSQL fonksiyonlarıyla değişiklikler, tekrarlar, yetkisiz işlemler, rollback, anonim görünüm, silme zincirleri, özel metinlerin günlüğe kopyalanmaması ve bakım işlemlerinin yanlış kullanıcıya bağlanmaması.
 
 ## Olaylar
 
