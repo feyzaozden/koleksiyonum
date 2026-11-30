@@ -15,7 +15,7 @@ function Dialog({title,onClose,children,busy=false}){
  useEffect(()=>{const el=ref.current,opener=document.activeElement;el.showModal();return()=>{el.close();if(opener?.isConnected)opener.focus({preventScroll:true})}},[])
  return <dialog ref={ref} className="add-item-dialog" onCancel={e=>{e.preventDefault();if(!busy)onClose()}}><div className="add-item-dialog-heading"><h2>{title}</h2><button type="button" disabled={busy} aria-label="Kapat" onClick={onClose}>×</button></div>{children}</dialog>
 }
-export default function MusicLibrary({userId,ownItems,onNew,onEdit,onDelete,onSaved}){
+export default function MusicLibrary({userId,ownItems,onNew,onEdit,onDelete,onSaved,onFavorite,favoriteBusy=false}){
  const own=!userId,lock=useRef(false)
  const [lists,setLists]=useState([]),[selected,setSelected]=useState(null),[current,setCurrent]=useState(null),[songs,setSongs]=useState([])
  const [attempt,setAttempt]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false)
@@ -56,7 +56,7 @@ export default function MusicLibrary({userId,ownItems,onNew,onEdit,onDelete,onSa
    <h3>{current?.name||(own?'Eklediğim şarkılar':'Eklediği şarkılar')}</h3>{current?.has_cover&&<img className="independent-playlist-cover" src={cover(current)} alt="Liste kapağı"/>}{current?.description&&<p className="independent-playlist-description">{current.description}</p>}
    <input className="independent-playlist-search" type="search" aria-label="Listede şarkı ara" placeholder="Listede ara" value={search} onChange={e=>setSearch(e.target.value)}/>
    <div className="items-grid">{displayed.map(item=><article className="item-card" key={item.id}>
-    {own&&<ItemMenu item={item} onEdit={()=>onEdit(item)} onDelete={()=>onDelete(item)} onPlaylist={()=>setPicker(item)} onRemoveFromPlaylist={current?()=>membership('remove',item):undefined}/>}
+    {own&&<ItemMenu item={item} onFavorite={onFavorite} favoriteBusy={favoriteBusy} onEdit={()=>onEdit(item)} onDelete={()=>onDelete(item)} onPlaylist={()=>setPicker(item)} onRemoveFromPlaylist={current?()=>membership('remove',item):undefined}/>}
     <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/><div className="item-body"><h4 className="item-title">{item.title}</h4><p className="item-meta">{item.creator}</p>{item.rating!=null&&<StarsDisplay rating={item.rating}/>} {item.note&&<ItemNote note={item.note}/>}<button type="button" className="btn-cancel" onClick={()=>setPlaying({item})}>▶ Dinle</button><ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload}/></div>
    </article>)}</div>
    {!songs.length&&<p>{own&&current?'Henüz şarkı yok. Eklediğim şarkılar bölümündeki üç noktadan bu listeye şarkı ekleyebilirsin.':'Henüz şarkı yok.'}</p>}{songs.length>0&&!displayed.length&&<p>Aramaya uygun şarkı yok.</p>}

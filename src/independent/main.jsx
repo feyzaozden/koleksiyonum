@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
 import FilterBar from '../components/FilterBar'
@@ -23,6 +23,7 @@ import NotificationsDialog from './NotificationsDialog'
 import useNotificationCount from './useNotificationCount'
 import MusicPlayer from './MusicPlayer'
 import MusicLibrary from './MusicLibrary'
+import Favorites from './Favorites'
 import { MusicCover } from './MusicSearch'
 
 function CollectionApp() {
@@ -43,6 +44,15 @@ function CollectionApp() {
   const [socialOpen, setSocialOpen] = useState(false)
   const [notificationsOpen,setNotificationsOpen] = useState(false)
   const [playing,setPlaying] = useState(null)
+  const favoriteLock=useRef(false)
+  const [favoriteBusy,setFavoriteBusy]=useState(false),[favoriteError,setFavoriteError]=useState('')
+  async function favorite(item,enabled){
+    if(favoriteLock.current)return false
+    favoriteLock.current=true;setFavoriteBusy(true);setFavoriteError('')
+    try{const data=await request('/api/collection/favorites/'+(enabled?'add':'remove'),undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item_id:String(item.id)})});setItems(previous=>previous.map(entry=>String(entry.id)===String(data.item.id)?data.item:entry));return true}
+    catch(err){setFavoriteError(err.message);return false}
+    finally{favoriteLock.current=false;setFavoriteBusy(false)}
+  }
   const notifications = useNotificationCount(Boolean(user))
   function reload() { setEditor(null); setDeleting(null); setAttempt(value => value + 1) }
   async function save(payload, existing, selected) {
@@ -90,15 +100,16 @@ function CollectionApp() {
     <section className="profile-hero">{user?.has_photo && <img className="independent-avatar" src={`/api/collection/profile/photo?v=${user.revision}`} alt="Profil fotoğrafın" />}<div><h1>{user?.display_name || 'Koleksiyonum'}</h1>{user?.username && <p>@{user.username}</p>}{user?.bio && <p style={{ whiteSpace: 'pre-wrap' }}>{user.bio}</p>}{user && !loading && !error && <button type="button" className="btn-cancel" onClick={() => setProfileOpen(true)}>Profilim</button>}</div></section>
     {user && <button type="button" className="btn-cancel" onClick={() => setSocialOpen(true)}>Keşfet ve arkadaşlar</button>}
     {user && <button type="button" className="btn-cancel notifications-toggle" title={notifications.error||'Bildirimlerim'} onClick={()=>{setNotificationsOpen(true);notifications.refresh()}}>🔔 Bildirimlerim{notifications.count>0&&<span className="notification-badge">{notifications.count}</span>}{notifications.error&&<span aria-label="Bildirimler güncellenemedi"> !</span>}</button>}
+    {user&&!loading&&!error&&<Favorites items={items} onItemSaved={saved=>setItems(previous=>previous.map(item=>String(item.id)===String(saved.id)?saved:item))} onFavorite={favorite} busy={favoriteBusy} error={favoriteError}/>}
     <div className="tabs">{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} className={'tab-btn' + (category === key ? ' active' : '')} aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>{value.emoji} {value.label}</button>)}</div>
     {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth-test">Giriş yap</a> : <button type="button" onClick={() => setAttempt(value => value + 1)}>Tekrar dene</button>}</div> : <>
-      {category==='muzik'?<MusicLibrary ownItems={items} onNew={()=>setEditor({category:'muzik',item:null})} onEdit={item=>setEditor({category:'muzik',item})} onDelete={setDeleting} onSaved={saved=>setItems(previous=>previous.map(item=>String(item.id)===String(saved.id)?saved:item))}/>:<>
+      {category==='muzik'?<MusicLibrary ownItems={items} onFavorite={favorite} favoriteBusy={favoriteBusy} onNew={()=>setEditor({category:'muzik',item:null})} onEdit={item=>setEditor({category:'muzik',item})} onDelete={setDeleting} onSaved={saved=>setItems(previous=>previous.map(item=>String(item.id)===String(saved.id)?saved:item))}/>:<>
       <div className="collection-toolbar"><button type="button" className="btn-add" onClick={() => setEditor({ category, item: null })}>+ Yeni ekle</button><button type="button" className="btn-cancel" onClick={reload}>Listeyi yenile</button></div>
       <p role="status">{notice}</p>
       {category !== 'muzik' && <StatsBar items={items.filter(item => item.category === category)} collectionItems={items.filter(item => item.category !== 'muzik')} labels={tab.statusLabels} />}
       <FilterBar category={category} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort} />
       <div className="items-grid">{visible.map(item => <article className="item-card" key={item.id}>
-        <ItemMenu item={item} onFinish={() => setFinishing(item)} onEdit={() => setEditor({ category: item.category, item })} onDelete={() => setDeleting(item)} />
+        <ItemMenu item={item} onFavorite={favorite} favoriteBusy={favoriteBusy} onFinish={() => setFinishing(item)} onEdit={() => setEditor({ category: item.category, item })} onDelete={() => setDeleting(item)} />
         {category==='muzik'?<MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/>: /^\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(item.poster_path || '') ? <div className="item-cover"><img src={`https://image.tmdb.org/t/p/w185${item.poster_path}`} alt={`${item.title} afişi`} loading="lazy" /></div> : <div className="item-emoji" aria-hidden="true">{item.emoji || tab.emoji}</div>}
         <div className="item-body"><h3 className="item-title">{item.title}</h3><p className="item-meta">{[item.creator, item.year].filter(Boolean).join(' · ')}</p>
           {category !== 'muzik' && <span className={'status-badge ' + item.status}>{tab.statusLabels[item.status]}</span>}

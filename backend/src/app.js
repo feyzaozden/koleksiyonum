@@ -8,6 +8,7 @@ import { createDiscussions } from './discussions.js'
 import { createNotifications } from './notifications.js'
 import { createMusic } from './music.js'
 import { createPlaylists } from './playlists.js'
+import { createFavorites } from './favorites.js'
 
 export function createApp(pool, options = {}) {
   const auth = options.origin ? createAuth(pool, options) : null
@@ -18,12 +19,14 @@ export function createApp(pool, options = {}) {
   const notifications = options.origin ? createNotifications(pool, options) : null
   const music = options.origin ? createMusic(pool, options) : null
   const playlists = options.origin ? createPlaylists(pool, options) : null
+  const favorites = options.origin ? createFavorites(pool, options) : null
   return createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'no-referrer')
     const path = new URL(req.url, 'http://localhost').pathname
+    if (path.startsWith('/api/collection/favorites/') && favorites) return favorites(req,res,path)
     if (path.startsWith('/api/collection/playlists/') && playlists) return playlists(req,res,path)
     if (path.startsWith('/api/collection/music/') && music) return music(req,res,path)
     if (path.startsWith('/api/collection/notifications/') && notifications) return notifications(req,res,path)
