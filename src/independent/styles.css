@@ -77,3 +77,10 @@ button.independent-favorite-empty { cursor:pointer; }
 .independent-notification-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
 .independent-notification-tabs button { min-height:44px; padding:10px; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:8px; }
 .independent-notification-tabs button[aria-pressed=true] { background:var(--surface2); font-weight:600; }
+.independent-activity-filters { display:flex; align-items:end; flex-wrap:wrap; gap:10px; margin:12px 0; }
+.independent-activity-filters label { flex:1 1 160px; min-width:0; }
+.independent-activity-filters input,.independent-activity-filters select { width:100%; box-sizing:border-box; }
+.independent-access-history { list-style:none; padding:0; display:grid; gap:10px; }
+.independent-access-history li { display:flex; flex-wrap:wrap; gap:8px 16px; padding:12px; border:1px solid var(--border); border-radius:8px; overflow-wrap:anywhere; }
+.independent-access-history li strong { width:100%; }
+.independent-access-history time,.independent-access-history small { color:var(--text-muted); }

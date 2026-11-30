@@ -25,6 +25,7 @@ import MusicPlayer from './MusicPlayer'
 import MusicLibrary from './MusicLibrary'
 import Favorites from './Favorites'
 import PolicyDialog from './PolicyDialog'
+import useSiteVisit from './useSiteVisit'
 import { MusicCover } from './MusicSearch'
 
 function CollectionApp() {
@@ -56,6 +57,7 @@ function CollectionApp() {
     finally{favoriteLock.current=false;setFavoriteBusy(false)}
   }
   const notifications = useNotificationCount(Boolean(user))
+  useSiteVisit(user?.id)
   function reload() { setEditor(null); setDeleting(null); setAttempt(value => value + 1) }
   async function save(payload, existing, selected) {
     let saved

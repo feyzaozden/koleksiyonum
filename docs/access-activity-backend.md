@@ -1,0 +1,43 @@
+# Giriş ve site açılışı kayıtları — bağımsız backend
+
+Bu ilk aktivite aşaması yalnız giriş ve sayfa açılışlarını kapsar. İçerik/yorum/tepki/arkadaşlık işlem geçmişi ve hesap bazlı ekleme engelleri henüz bu yeni kayıt sistemine aktarılmadı. Eski Supabase günlükleri kopyalanmadı; kurulumdan önceki olaylar uydurulmaz.
+
+## Olaylar
+
+| Olay | Kaynak | Anlamı |
+|---|---|---|
+| `auth_login` | `server` | Başarılı kimlik doğrulaması sonrası yeni oturum oluşturuldu. Yerel doğrulamasız kayıt laboratuvarında ilk kayıt sonrası otomatik oturum da buna dahildir. |
+| `site_opened` | `client_reported` | Oturumu açık kullanıcı bağımsız koleksiyon uygulamasını yeni bir HTML belgesinde açtı. |
+| `page_reloaded` | `client_reported` | Aynı uygulama tarayıcıda yenilendi. |
+
+Başarısız giriş, `/auth/session` kontrolü ve parola değişikliğiyle yapılan oturum döndürme yeni giriş kaydı oluşturmaz. Uygulama içi kategori değiştirme, Listeyi yenile ve modal açma yeni ziyaret değildir. Sekme kapatma güvenilir biçimde izlenmez. Açık sekmeye geri dönmek yeni açılış sayılmaz. BFCache aynı belgeyi geri getirirse aynı ziyaret kimliği korunur; yeni bir belge oluşursa back_forward bilgisiyle açılış kaydı olabilir.
+
+Tarayıcı bildirimleri kesin giriş kanıtı değildir. Ağ, engelleyici veya JavaScript kapalı olması nedeniyle eksik kalabilir; kullanıcı kendi bildirimlerini taklit edebilir. Bu nedenle kaynak ayrı saklanır ve admin ekranında gösterilir. Giriş kaydı ise tarayıcıdaki ziyaret bildiriminin başarısına bağlı değildir. İki tür kaydı toplayıp “giriş sayısı” diye yorumlama.
+
+## Teknik yapı
+
+- `backend/migrations/017_access_activity.sql`: `collection.access_activity` tablosu, giriş sarmalayıcısı, ziyaret kaydı ve admin listeleme fonksiyonları. Tablo RLS ile kapalıdır; uygulama rolü doğrudan okuyamaz/yazamaz.
+- Mevcut `accounts.issue_session` uygulaması iç fonksiyona taşınır; yeni sarmalayıcı yalnız başarılı oturumda kayıt ekler. Oturum ve kayıt aynı transaction içindedir. İç fonksiyonun runtime rolüne doğrudan çağrı yetkisi kaldırılır. Mevcut oturumlar silinmez.
+- `backend/src/activity.js`: giriş gerektiren ziyaret POST'u; kaynak/CSRF ve alan kontrolü. Kullanıcı kimliği oturumdan, zaman veritabanından gelir. Tarayıcı actor/action/origin/timestamp belirleyemez. Listeleme her istekte admin rolünü kontrol eder.
+- `src/independent/useSiteVisit.js`: belge başına rastgele UUID, görünür ve oturum açmış sayfada gönderim. Yerel depolama kullanılmaz. Sunucu kullanıcı+belge kimliğiyle tekilleştirir. React tekrarları ve yeniden denemeler aynı belgeyi çoğaltmaz. En fazla üç ağ denemesi yapılır; hata uygulamayı kullanmayı engellemez.
+- `src/independent/AccessHistory.jsx`: Profilim → Admin → Giriş ve ziyaret kayıtları. Tam kullanıcı adı (büyük/küçük harf duyarsız), olay türü, 50 kayıtlık sayfalama; tarihler açıkça Europe/Istanbul saatinde gösterilir. Boş kullanıcı filtresi tüm hesapları gösterir. Bulunamayan kullanıcı ile olay kaydı bulunmayan kullanıcı ayrı açıklanır.
+
+Parola, oturum anahtarı/hash'i, IP adresi, user-agent, sayfa URL'si, yazılan form içerikleri veya tıklama kaydı saklanmaz. Belge UUID'si oturum anahtarı değildir; admin API'si bunu da döndürmez.
+
+## Saklama ve sınırlar
+
+Önceki sistemdeki 90 günlük süre korunur. Admin yalnız son 90 günü görür. Daha eski kayıtlar yeni başarılı giriş veya yeni ziyaret kaydı sırasında temizlenir; bu aşamada ayrı bir zamanlanmış gece temizliği yoktur. Site kullanılmazsa eski satırların fiziksel temizliği bir sonraki yeni kayıtla yapılır. Bu temizlik içeriklere, yorumlara veya arkadaşlıklara dokunmaz.
+
+Ziyaretler hesap başına 15 dakikada 100 yeni belgeyle sınırlıdır. Aynı belgenin tekrar bildirimi kota dolu olsa da yeni kayıt oluşturmaz. Sunucu girişleri mevcut giriş denemesi sınırlarını kullanır.
+
+## Kontrol
+
+1. Deneme sitesinden çıkıp e-posta/şifreyle yeniden giriş yap: **Giriş / yeni oturum — Sunucu doğrulaması**.
+2. Koleksiyon sayfasını aç: **Site açıldı — Tarayıcı bildirimi**.
+3. Sayfayı yenile: **Sayfa yenilendi**; yeni giriş değil.
+4. Sekmeyi kapatıp yeni sekmede yeniden aç: yeni **Site açıldı**.
+5. Profilim → Admin → Giriş ve ziyaret kayıtları bölümünde kullanıcı adını ara.
+
+`tests/independentAccessActivity.test.js`: gerçek parola doğrulamasıyla başarılı/başarısız giriş, oturum kontrolü ve şifre değişikliği ayrımı, tekrar ziyaret tekilleştirme, sahte alan/CSRF reddi, hız sınırı, admin erişimi ve yetki iptali, kullanıcı/olay filtreleri, sayfalama, 90 günlük temizlik.
+
+Mobil Playwright kontrolü geçici yerel veritabanında yeni sayfa, yenileme, yeni sekme, uygulama içi yenilemenin tekilleştirilmesi ve admin filtrelerini doğrular. Gerçek kullanıcı adına sahte giriş yapılmadı veya test ziyareti yazılmadı.
