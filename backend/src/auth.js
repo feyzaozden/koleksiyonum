@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { hashPassword, verifyPassword } from './password.js'
+import { hashPassword, verifyPassword, canUpgradePassword } from './password.js'
 import { createLocalMail } from './local-mail.js'
 
 const digest = value => createHash('sha256').update(value).digest('hex')
@@ -141,7 +141,10 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
         return reply(201,{ ok:true, verification_required:true })
       }
       const next = randomBytes(32).toString('hex')
-      const result = await pool.query('SELECT accounts.issue_session($1,$2,$3,$4,$5) AS issued',[user.id,hash,digest(next),token ? digest(token) : null,allowLocalRegistration && !requireEmailVerification])
+      const upgradedHash = canUpgradePassword(body.password,hash) ? await hashPassword(body.password) : null
+      const result = upgradedHash
+        ? await pool.query('SELECT accounts.issue_session_with_upgrade($1,$2,$3,$4,$5,$6) AS issued',[user.id,hash,digest(next),token ? digest(token) : null,allowLocalRegistration && !requireEmailVerification,upgradedHash])
+        : await pool.query('SELECT accounts.issue_session($1,$2,$3,$4,$5) AS issued',[user.id,hash,digest(next),token ? digest(token) : null,allowLocalRegistration && !requireEmailVerification])
       if (!result.rows[0]?.issued) throw fail(401,'E-posta veya şifre yanlış ya da hesap girişe uygun değil.')
       res.setHeader('Set-Cookie',cookie(next))
       return reply(path === '/auth/register' ? 201 : 200,{ ok:true })
