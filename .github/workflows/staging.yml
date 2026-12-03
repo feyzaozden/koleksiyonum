@@ -35,6 +35,7 @@ jobs:
         run: |
           docker compose -f compose.staging.yaml config --quiet
           docker compose -f compose.production.yaml config --quiet
+          docker run --rm --network none --mount "type=bind,source=$GITHUB_WORKSPACE/deploy/production/Caddyfile,target=/etc/caddy/Caddyfile,readonly" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
           bash -n deploy/staging/deploy-ci.sh
           sh -n deploy/staging/start.sh
           sh -n deploy/staging/install-ci.sh
