@@ -1,3 +1,10 @@
+{
+    servers {
+        trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+        trusted_proxies_strict
+    }
+}
+
 test.koleksiyonum.com.tr {
     header {
         X-Robots-Tag "noindex, nofollow"
@@ -10,26 +17,32 @@ test.koleksiyonum.com.tr {
         path /health /health/db
     }
     handle @health {
-        reverse_proxy backend:3000
+        reverse_proxy koleksiyonum-staging-backend:3000 {
+            header_up X-Koleksiyonum-Client-IP {client_ip}
+        }
     }
     @auth {
         path /auth-test /auth-test.js /auth/register /auth/login /auth/logout /auth/session /auth/request-verification /auth/forgot-password /auth/verify-email /auth/reset-password
     }
     handle @auth {
-        reverse_proxy backend:3000
+        reverse_proxy koleksiyonum-staging-backend:3000 {
+            header_up X-Koleksiyonum-Client-IP {client_ip}
+        }
     }
     @collection {
         path /collection-app /collection-app/* /collection-test /collection-test.js /api/collection /api/collection/*
     }
     handle @collection {
-        reverse_proxy backend:3000
+        reverse_proxy koleksiyonum-staging-backend:3000 {
+            header_up X-Koleksiyonum-Client-IP {client_ip}
+        }
     }
     @home {
         method GET HEAD
         path /
     }
     handle @home {
-        respond "Koleksiyonum test sunucusu hazir. Uygulama tasima islemleri devam ediyor." 200
+        redir / /auth-test 302
     }
     handle {
         respond "Not found" 404

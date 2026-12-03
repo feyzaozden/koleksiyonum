@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
+import { isIP } from 'node:net'
 import { hashPassword, verifyPassword, canUpgradePassword } from './password.js'
 import { createLocalMail } from './local-mail.js'
 
@@ -21,7 +22,7 @@ async function bodyOf(req) {
   } catch { throw fail(400, 'Geçersiz istek.') }
 }
 
-export function createAuth(pool, { origin, allowLocalRegistration = false, requireEmailVerification = true, realMail = null } = {}) {
+export function createAuth(pool, { origin, allowLocalRegistration = false, requireEmailVerification = true, realMail = null, trustProxy = false } = {}) {
   const url = new URL(origin)
   if (url.origin !== origin) throw new Error('AUTH_ORIGIN must be an exact origin')
   const local = ['localhost','127.0.0.1','[::1]'].includes(url.hostname)
@@ -67,8 +68,10 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
         if (token) await pool.query('SELECT accounts.revoke_session($1)',[digest(token)])
         res.setHeader('Set-Cookie',cookie('',true)); return reply(200,{ ok:true })
       }
-      // Proxy headers are intentionally ignored until the trusted reverse proxy is configured.
-      await limit('ip:' + req.socket.remoteAddress,50)
+      // Only trust the dedicated header when the app is reachable through the configured Caddy proxy.
+      const proxiedIp = trustProxy ? req.headers['x-koleksiyonum-client-ip'] : ''
+      const clientIp = typeof proxiedIp === 'string' && isIP(proxiedIp) ? proxiedIp : req.socket.remoteAddress
+      await limit('ip:' + clientIp,50)
       const body = await bodyOf(req)
       if (path === '/auth/change-password') {
         if (!token) throw fail(401,'Oturumun sona erdi. Tekrar giriş yap.')

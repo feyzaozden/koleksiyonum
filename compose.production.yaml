@@ -50,6 +50,7 @@ services:
       PGPASSWORD: ${PROD_DB_APP_PASSWORD:?Production app password required}
       AUTH_ORIGIN: ${AUTH_ORIGIN:-https://koleksiyonum.com.tr}
       AUTH_LOCAL_REGISTRATION: ${AUTH_LOCAL_REGISTRATION:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
       MAIL_MODE: ${MAIL_MODE:-disabled}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-}
