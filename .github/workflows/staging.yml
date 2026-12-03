@@ -29,8 +29,12 @@ jobs:
         env:
           STAGING_DB_ADMIN_PASSWORD: ci-validation-only
           STAGING_DB_APP_PASSWORD: ci-validation-only
+          PROD_DB_ADMIN_PASSWORD: ci-validation-only
+          PROD_DB_APP_PASSWORD: ci-validation-only
+          BACKEND_IMAGE: koleksiyonum-backend:ci-validation
         run: |
           docker compose -f compose.staging.yaml config --quiet
+          docker compose -f compose.production.yaml config --quiet
           bash -n deploy/staging/deploy-ci.sh
           sh -n deploy/staging/start.sh
           sh -n deploy/staging/install-ci.sh
@@ -38,6 +42,8 @@ jobs:
           bash -n deploy/staging/configure-catalog.sh
           bash -n deploy/staging/configure-music.sh
           bash -n deploy/staging/grant-admin.sh
+          bash -n deploy/production/configure-mail.sh
+          sh -n deploy/production/start-db.sh
       - name: Test deploy failure handling in isolated container
         run: docker run --rm --network none --mount "type=bind,source=$GITHUB_WORKSPACE,target=/source,readonly" node:24-bookworm-slim bash /source/tests/staging-deploy.sh
   deploy:

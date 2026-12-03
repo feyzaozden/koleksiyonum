@@ -1,0 +1,82 @@
+name: koleksiyonum-production
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: collection_admin
+      POSTGRES_DB: collection_dev
+      POSTGRES_PASSWORD: ${PROD_DB_ADMIN_PASSWORD:?Production database admin password required}
+      APP_DB_PASSWORD: ${PROD_DB_APP_PASSWORD:?Production app password required}
+    volumes:
+      - production_postgres_data:/var/lib/postgresql/data
+      - ./backend/db/init.sh:/docker-entrypoint-initdb.d/01-app-user.sh:ro
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U collection_admin -d collection_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging: *logging
+
+  migrate:
+    profiles: [tools]
+    image: ${BACKEND_IMAGE:?Backend image must be selected}
+    command: [node, src/migrate.js]
+    environment:
+      PGHOST: db
+      PGDATABASE: collection_dev
+      PGUSER: collection_admin
+      PGPASSWORD: ${PROD_DB_ADMIN_PASSWORD:?Production database admin password required}
+    networks: [database]
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+  backend:
+    image: ${BACKEND_IMAGE:?Backend image must be selected}
+    environment:
+      PGHOST: db
+      PGDATABASE: collection_dev
+      PGUSER: collection_app
+      PGPASSWORD: ${PROD_DB_APP_PASSWORD:?Production app password required}
+      AUTH_ORIGIN: ${AUTH_ORIGIN:-https://koleksiyonum.com.tr}
+      AUTH_LOCAL_REGISTRATION: ${AUTH_LOCAL_REGISTRATION:-false}
+      MAIL_MODE: ${MAIL_MODE:-disabled}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_TEST_RECIPIENTS: ${MAIL_TEST_RECIPIENTS:-}
+      MAIL_ALLOW_ALL_RECIPIENTS: ${MAIL_ALLOW_ALL_RECIPIENTS:-false}
+      TMDB_READ_ACCESS_TOKEN: ${TMDB_READ_ACCESS_TOKEN:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+    networks:
+      - database
+      - web
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  database:
+    internal: true
+  web:
+    external: true
+    name: koleksiyonum-staging_web
+
+volumes:
+  production_postgres_data:
+    name: koleksiyonum-production_postgres_data

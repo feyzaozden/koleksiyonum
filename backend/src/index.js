@@ -11,6 +11,7 @@ if (!process.env.AUTH_ORIGIN) throw new Error('Missing configuration: AUTH_ORIGI
 const realMail = process.env.MAIL_MODE === 'resend' ? createResendMail(pool, {
   origin:process.env.AUTH_ORIGIN, apiKey:process.env.RESEND_API_KEY,
   from:process.env.MAIL_FROM, recipients:process.env.MAIL_TEST_RECIPIENTS,
+  allowAllRecipients:process.env.MAIL_ALLOW_ALL_RECIPIENTS === 'true',
 }) : null
 if (process.env.MAIL_MODE && !['disabled','resend'].includes(process.env.MAIL_MODE)) throw new Error('Invalid MAIL_MODE')
 const app = createApp(pool, { origin: process.env.AUTH_ORIGIN, allowLocalRegistration: process.env.AUTH_LOCAL_REGISTRATION === 'true', realMail })
