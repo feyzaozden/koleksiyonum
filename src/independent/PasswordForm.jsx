@@ -42,6 +42,6 @@ export default function PasswordForm({ disabled, onBusyChange }) {
       <PasswordRequirements password={password} id="new-password-rules" />
       <button type="submit" className="auth-btn" disabled={busy || disabled}>{busy ? 'İşleniyor…' : 'Şifremi güncelle'}</button>
     </form>
-    {error && <div role="alert" className="auth-error">{error.message}{error.status === 401 && <a href="/auth-test"> Giriş yap</a>}</div>}
+    {error && <div role="alert" className="auth-error">{error.message}{error.status === 401 && <a href="/auth"> Giriş yap</a>}</div>}
   </section>
 }

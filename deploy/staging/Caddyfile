@@ -22,7 +22,7 @@ test.koleksiyonum.com.tr {
         }
     }
     @auth {
-        path /auth-test /auth-test.js /auth/register /auth/login /auth/logout /auth/session /auth/request-verification /auth/forgot-password /auth/verify-email /auth/reset-password
+        path /auth /auth.js /auth-test /auth-test.js /auth/register /auth/login /auth/logout /auth/session /auth/request-verification /auth/forgot-password /auth/verify-email /auth/reset-password
     }
     handle @auth {
         reverse_proxy koleksiyonum-staging-backend:3000 {

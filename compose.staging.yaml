@@ -48,6 +48,7 @@ services:
       PGPASSWORD: ${STAGING_DB_APP_PASSWORD:?Staging app password required}
       AUTH_ORIGIN: https://test.koleksiyonum.com.tr
       AUTH_LOCAL_REGISTRATION: "false"
+      AUTH_PAGE_PATH: /auth-test
       TRUST_PROXY: "true"
       MAIL_MODE: ${MAIL_MODE:-disabled}
       RESEND_API_KEY: ${RESEND_API_KEY:-}

@@ -70,10 +70,16 @@ export function createApp(pool, options = {}) {
       }catch{res.writeHead(503);res.end('{"error":"page_unavailable"}')}
       return
     }
-    if (options.realMail && req.method === 'GET' && ['/auth-test','/auth-test.js'].includes(path)) {
+    const authPageAssets = {
+      '/auth-test':'../pages/auth-test.html',
+      '/auth-test.js':'../pages/auth-test.js',
+      '/auth':'../pages/auth.html',
+      '/auth.js':'../pages/auth.js',
+    }
+    if ((options.realMail || options.localRehearsal === true) && req.method === 'GET' && authPageAssets[path]) {
       try {
-        const html = path === '/auth-test'
-        const contents = await readFile(new URL(html ? '../pages/auth-test.html' : '../pages/auth-test.js',import.meta.url))
+        const html = path === '/auth-test' || path === '/auth'
+        const contents = await readFile(new URL(authPageAssets[path],import.meta.url))
         res.setHeader('Content-Type',html ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8')
         res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         res.end(contents)

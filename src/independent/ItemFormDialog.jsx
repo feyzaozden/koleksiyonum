@@ -80,7 +80,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
         {category !== 'muzik' && <div className="form-row"><div className="form-date-group"><span className="form-date-label">Başlangıç:</span><DateField label="Başlangıç tarihi" value={form.start_date} onChange={value => set('start_date', value)} max={localToday()} /></div><div className="form-date-group"><span className="form-date-label">Bitiş:</span><DateField label="Bitiş tarihi" value={form.end_date} onChange={value => set('end_date', value)} min={minimumEnd} max={localToday()} /></div></div>}
         <p>Puan (10 üzerinden)</p><StarInput name="manual-rating" value={form.rating} onChange={value => set('rating', value)} /><button type="button" className="btn-cancel" onClick={() => set('rating', null)}>Puanı kaldır</button>
       </fieldset>
-      {error && <div role="alert" className="auth-error"><p>{error.message}</p>{error.status === 401 && <a href="/auth-test">Giriş yap</a>}{item && [404, 409].includes(error.status) && <button type="button" className="btn-cancel" onClick={onReload}>Vazgeç ve güncel listeyi yükle</button>}</div>}
+      {error && <div role="alert" className="auth-error"><p>{error.message}</p>{error.status === 401 && <a href="/auth">Giriş yap</a>}{item && [404, 409].includes(error.status) && <button type="button" className="btn-cancel" onClick={onReload}>Vazgeç ve güncel listeyi yükle</button>}</div>}
       <div className="modal-actions"><button type="button" className="btn-cancel" onClick={onClose} disabled={busy}>Vazgeç</button><button type="submit" className="btn-add" disabled={busy || selecting}>{busy ? 'Kaydediliyor…' : item ? 'Kaydet' : '+ Ekle'}</button></div>
     </form>
   </dialog>
