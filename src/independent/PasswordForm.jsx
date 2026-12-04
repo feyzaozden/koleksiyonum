@@ -36,7 +36,7 @@ export default function PasswordForm({ disabled, onBusyChange }) {
     {message && <p role="status" className="password-success">{message}</p>}
     <form id="independent-password-form" className="auth-form" hidden={!expanded} onSubmit={submit}>
       <div className="auth-field"><label htmlFor="current-password">Mevcut şifre</label><input id="current-password" type="password" required maxLength={128} autoComplete="current-password" value={current} disabled={busy || disabled} onChange={e => setCurrent(e.target.value)} /></div>
-      <button type="button" className="btn-cancel" disabled={busy || disabled} onClick={forgot}>Şifremi unuttum</button>
+      <button type="button" className="workspace-forgot-link" disabled={busy || disabled} onClick={forgot}>Şifremi unuttum</button>
       <div className="auth-field"><label htmlFor="new-password">Yeni şifre</label><input id="new-password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={password} disabled={busy || disabled} onChange={e => setPassword(e.target.value)} aria-describedby="new-password-rules" /></div>
       <div className="auth-field"><label htmlFor="confirm-password">Yeni şifre tekrar</label><input id="confirm-password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={confirmation} disabled={busy || disabled} onChange={e => setConfirmation(e.target.value)} aria-describedby="new-password-rules" /></div>
       <PasswordRequirements password={password} id="new-password-rules" />

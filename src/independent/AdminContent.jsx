@@ -4,17 +4,30 @@ import PrivacyContent from '../components/PrivacyContent'
 import AccessHistory from './AccessHistory'
 import AccountControls from './AccountControls'
 
+const sections = [
+ ['announcements', 'Duyurular'],
+ ['privacy', 'Gizlilik politikasını düzenle'],
+ ['activity', 'Aktivite kayıtları'],
+ ['accounts', 'Hesap yönetimi'],
+]
+
 export default function AdminContent({disabled,onBusyChange}){
  const [allowed,setAllowed]=useState(false),[open,setOpen]=useState(false),[section,setSection]=useState(null)
  useEffect(()=>{const controller=new AbortController();readContent('permission',{},controller.signal).then(data=>{if(!controller.signal.aborted)setAllowed(data.admin)}).catch(()=>{});return()=>controller.abort()},[])
  if(!allowed)return null
- return <section className="profile-password" aria-label="Admin"><button type="button" className="password-toggle" disabled={disabled} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span>Admin</span><span>{open?'−':'+'}</span></button>{open&&<>
-  <button type="button" className="password-toggle" disabled={disabled} aria-expanded={section==='announcements'} onClick={()=>setSection(v=>v==='announcements'?null:'announcements')}><span>Duyurular</span><span>{section==='announcements'?'−':'+'}</span></button>
-  <button type="button" className="password-toggle" disabled={disabled} aria-expanded={section==='privacy'} onClick={()=>setSection(v=>v==='privacy'?null:'privacy')}><span>Gizlilik politikasını düzenle</span><span>{section==='privacy'?'−':'+'}</span></button>
-  <button type="button" className="password-toggle" disabled={disabled} aria-expanded={section==='activity'} onClick={()=>setSection(v=>v==='activity'?null:'activity')}><span>Aktivite kayıtları</span><span>{section==='activity'?'−':'+'}</span></button>
-  <button type="button" className="password-toggle" disabled={disabled} aria-expanded={section==='accounts'} onClick={()=>setSection(v=>v==='accounts'?null:'accounts')}><span>Hesap yönetimi</span><span>{section==='accounts'?'−':'+'}</span></button>
-  {section==='accounts'?<AccountControls onBusyChange={onBusyChange}/>:section==='activity'?<AccessHistory/>:section&&<Manager key={section} privacy={section==='privacy'} onBusyChange={onBusyChange}/>}
- </>}</section>
+ return <section className="profile-password" aria-label="Admin">
+  <button type="button" className="password-toggle" disabled={disabled} aria-expanded={open} aria-controls="workspace-admin-sections" onClick={()=>setOpen(v=>!v)}><span>Admin</span><span aria-hidden="true">{open?'−':'+'}</span></button>
+  <div id="workspace-admin-sections" className="workspace-admin-sections" hidden={!open}>
+   {open && sections.map(([key, title]) => <div className="workspace-admin-section" key={key}>
+    <button type="button" className="password-toggle" disabled={disabled} aria-expanded={section===key} aria-controls={`admin-${key}`} onClick={()=>setSection(value=>value===key?null:key)}>
+     <span>{title}</span><span aria-hidden="true">{section===key?'−':'+'}</span>
+    </button>
+    <div id={`admin-${key}`} className="workspace-admin-content" hidden={section!==key}>
+     {section===key && (key==='accounts' ? <AccountControls onBusyChange={onBusyChange}/> : key==='activity' ? <AccessHistory/> : <Manager privacy={key==='privacy'} onBusyChange={onBusyChange}/>)}
+    </div>
+   </div>)}
+  </div>
+ </section>
 }
 function Manager({privacy,onBusyChange}){
  const [entries,setEntries]=useState([]),[draft,setDraft]=useState(null),[preview,setPreview]=useState(false),[deleting,setDeleting]=useState(null)
