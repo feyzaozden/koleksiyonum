@@ -39,8 +39,6 @@ function MonthlyActivityList({ title, items, dateField, showRating = false, load
 }
 
 export default function StatsBar({ items, collectionItems = items, labels, loading = false, error = false }) {
-  const currentMonth = useMemo(() => getCurrentMonth(), [])
-  const [selectedMonth, setSelectedMonth] = useState(currentMonth)
   const counts = {
     tumu: items.length,
     bekliyor: items.filter((i) => i.status === 'bekliyor').length,
@@ -52,24 +50,6 @@ export default function StatsBar({ items, collectionItems = items, labels, loadi
     : error ? 'Veriler alınamadı'
       : completion.total === 0 ? 'Henüz içerik yok'
         : `${completion.completed} / ${completion.total} içerik tamamlandı`
-  const monthlyCompletion = getMonthlyCompletionStats(collectionItems, selectedMonth)
-  const monthlyLabel = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' })
-    .format(new Date(`${selectedMonth}-01T12:00:00`))
-  const datedMonths = collectionItems.flatMap((item) => [item.start_date, item.end_date])
-    .filter(Boolean)
-    .map((date) => date.slice(0, 7))
-  const earliestMonth = datedMonths.length ? datedMonths.reduce((earliest, month) => month < earliest ? month : earliest) : currentMonth
-  const hasPreviousMonth = selectedMonth > earliestMonth
-  const hasNextMonth = selectedMonth < currentMonth
-
-  function changeMonth(offset) {
-    setSelectedMonth((month) => {
-      const [year, value] = month.split('-').map(Number)
-      const next = new Date(year, value - 1 + offset, 1)
-      return getCurrentMonth(next)
-    })
-  }
-
   return (
     <>
       <details className="collection-overview">
@@ -98,31 +78,57 @@ export default function StatsBar({ items, collectionItems = items, labels, loadi
         >
           <span style={{ width: `${completion.percentage ?? 0}%` }} />
         </div>
-        <details className="monthly-completion">
-          <summary>
-            <span>Aylık etkinlik</span>
-            <span className="monthly-completion-summary-counts">
-              {loading || error ? '—' : `${monthlyCompletion.started.length} başladı · ${monthlyCompletion.completed.length} tamamlandı`}
-            </span>
-            <span className="monthly-completion-month">{monthlyLabel}</span>
-          </summary>
-          <div className="monthly-completion-details">
-            <div className="monthly-completion-controls" aria-label="Etkinlik ayı seçimi">
-              <button type="button" aria-label="Önceki ay" disabled={!hasPreviousMonth} onClick={() => changeMonth(-1)}>‹</button>
-              <input type="month" aria-label="Etkinlik ayı" min={earliestMonth} max={currentMonth} value={selectedMonth} onChange={(event) => {
-                if (event.target.value) setSelectedMonth(event.target.value)
-              }} />
-              <button type="button" aria-label="Sonraki ay" disabled={!hasNextMonth} onClick={() => changeMonth(1)}>›</button>
-            </div>
-            <div className="monthly-activity-grid">
-              <MonthlyActivityList title="Bu ay başladıklarım" items={monthlyCompletion.started} dateField="start_date" loading={loading} error={error} />
-              <MonthlyActivityList title="Bu ay bitirdiklerim" items={monthlyCompletion.completed} dateField="end_date" showRating loading={loading} error={error} />
-            </div>
-            {!loading && !error && <p className="monthly-completion-note">Başlangıç ve bitiş tarihleri ayın listelerini belirler. Tarih girilmemiş içerikler gösterilmez.</p>}
-          </div>
-        </details>
+        <MonthlyActivity collectionItems={collectionItems} loading={loading} error={error} />
       </section>
       </details>
     </>
+  )
+}
+
+export function MonthlyActivity({ collectionItems, loading = false, error = false }) {
+  const currentMonth = useMemo(() => getCurrentMonth(), [])
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth)
+  const monthlyCompletion = getMonthlyCompletionStats(collectionItems, selectedMonth)
+  const monthlyLabel = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' })
+    .format(new Date(`${selectedMonth}-01T12:00:00`))
+  const datedMonths = collectionItems.flatMap((item) => [item.start_date, item.end_date])
+    .filter(Boolean)
+    .map((date) => date.slice(0, 7))
+  const earliestMonth = datedMonths.length ? datedMonths.reduce((earliest, month) => month < earliest ? month : earliest) : currentMonth
+  const hasPreviousMonth = selectedMonth > earliestMonth
+  const hasNextMonth = selectedMonth < currentMonth
+
+  function changeMonth(offset) {
+    setSelectedMonth((month) => {
+      const [year, value] = month.split('-').map(Number)
+      const next = new Date(year, value - 1 + offset, 1)
+      return getCurrentMonth(next)
+    })
+  }
+
+  return (
+  <details className="monthly-completion">
+    <summary>
+      <span>Aylık etkinlik</span>
+      <span className="monthly-completion-summary-counts">
+        {loading || error ? '—' : `${monthlyCompletion.started.length} başladı · ${monthlyCompletion.completed.length} tamamlandı`}
+      </span>
+      <span className="monthly-completion-month">{monthlyLabel}</span>
+    </summary>
+    <div className="monthly-completion-details">
+      <div className="monthly-completion-controls" aria-label="Etkinlik ayı seçimi">
+        <button type="button" aria-label="Önceki ay" disabled={!hasPreviousMonth} onClick={() => changeMonth(-1)}>‹</button>
+        <input type="month" aria-label="Etkinlik ayı" min={earliestMonth} max={currentMonth} value={selectedMonth} onChange={(event) => {
+          if (event.target.value) setSelectedMonth(event.target.value)
+        }} />
+        <button type="button" aria-label="Sonraki ay" disabled={!hasNextMonth} onClick={() => changeMonth(1)}>›</button>
+      </div>
+      <div className="monthly-activity-grid">
+        <MonthlyActivityList title="Bu ay başladıklarım" items={monthlyCompletion.started} dateField="start_date" loading={loading} error={error} />
+        <MonthlyActivityList title="Bu ay bitirdiklerim" items={monthlyCompletion.completed} dateField="end_date" showRating loading={loading} error={error} />
+      </div>
+      {!loading && !error && <p className="monthly-completion-note">Başlangıç ve bitiş tarihleri ayın listelerini belirler. Tarih girilmemiş içerikler gösterilmez.</p>}
+    </div>
+  </details>
   )
 }

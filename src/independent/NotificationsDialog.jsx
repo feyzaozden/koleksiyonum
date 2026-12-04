@@ -4,17 +4,12 @@ import ItemEngagement from './ItemEngagement'
 import useEngagement from './useEngagement'
 import Announcements from './Announcements'
 
-export default function NotificationsDialog({onClose,onRead,onFriend,counts}){
+export default function NotificationsDialog({onRead,onFriend,counts}){
  const [tab,setTab]=useState('personal')
- const dialog=useRef(null),locked=useRef(false)
+ const locked=useRef(false)
  const [entries,setEntries]=useState([]),[busy,setBusy]=useState(true),[error,setError]=useState('')
  const [more,setMore]=useState(false),[attempt,setAttempt]=useState(0),[target,setTarget]=useState(null)
  const engagement=useEngagement(target?.item?[target.item]:[])
- useEffect(()=>{
-  const element=dialog.current,opener=document.activeElement,overflow=document.body.style.overflow
-  element.showModal();document.body.style.overflow='hidden'
-  return()=>{element.close();document.body.style.overflow=overflow;if(opener?.isConnected)opener.focus({preventScroll:true})}
- },[])
  useEffect(()=>{
   const controller=new AbortController();setBusy(true);setError('')
   readNotifications('list',{},controller.signal).then(data=>{if(!controller.signal.aborted){setEntries(data.entries);setMore(data.entries.length===30)}})
@@ -31,8 +26,8 @@ export default function NotificationsDialog({onClose,onRead,onFriend,counts}){
   if(data.kind==='friend'||data.kind==='friend_request'){onFriend(data.kind==='friend'?{id:data.profile_id}:null);return}
   setTarget(data)
  })
- return <dialog ref={dialog} className="add-item-dialog notifications-dialog" aria-labelledby="notifications-title" onCancel={event=>{event.preventDefault();if(!busy&&!locked.current)onClose()}}>
-  <div className="add-item-dialog-heading"><h2 id="notifications-title">Bildirimlerim</h2><button type="button" disabled={busy} aria-label="Kapat" onClick={onClose}>×</button></div>
+ return <section className="workspace-subpage notifications-dialog" aria-labelledby="notifications-title">
+  <div className="add-item-dialog-heading"><h2 id="notifications-title">Bildirimlerim</h2></div>
   {error&&<p role="alert">{error}</p>}
   <div className="independent-notification-tabs"><button type="button" disabled={busy} aria-pressed={tab==='personal'} onClick={()=>setTab('personal')}>Bildirimler {counts?.personal||''}</button><button type="button" disabled={busy} aria-pressed={tab==='news'} onClick={()=>setTab('news')}>Yenilikler {counts?.news||''}</button></div>
   {tab==='news'?<Announcements onRead={onRead}/>:<>
@@ -53,5 +48,5 @@ export default function NotificationsDialog({onClose,onRead,onFriend,counts}){
   </>}
   </>}
   {busy&&<p role="status">Yükleniyor…</p>}
- </dialog>
+ </section>
 }

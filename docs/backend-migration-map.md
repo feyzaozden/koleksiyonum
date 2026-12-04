@@ -1,5 +1,7 @@
 # Bağımsız backend geçiş haritası
 
+**Güncel not (30 Kasım 2026):** Aşağıdaki tablo ilk mimari planın tarihsel durumudur. Bağımsız backend migration'ları artık `019_account_controls.sql` sürümüne ulaştı; uygulama özellikleri taşındı, gerçek veriler henüz taşınmadı. Güncel veri uyumluluğu ve ilk prova sonuçları için [veri taşıma provası](migration-rehearsal.md) belgesini kullan.
+
 Bu envanter repodaki schema.sql, migration dosyaları ve frontend çağrılarından çıkarıldı.
 Canlı veritabanının birebir dökümü değildir. Gerçek taşıma öncesi şema farkları ve kayıt sayıları ayrıca doğrulanacak.
 

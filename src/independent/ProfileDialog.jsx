@@ -6,8 +6,8 @@ import PrivacyForm from './PrivacyForm'
 import MyComments from './MyComments'
 import AdminContent from './AdminContent'
 
-export default function ProfileDialog({ onClose, onSaved }) {
-  const dialog = useRef(null), locked = useRef(false)
+export default function ProfileDialog({ onSaved }) {
+  const locked = useRef(false)
   const [profile, setProfile] = useState(null), [error, setError] = useState(null)
   const [busy, setBusy] = useState(false), [attempt, setAttempt] = useState(0)
   async function photoChange(file) {
@@ -27,11 +27,6 @@ export default function ProfileDialog({ onClose, onSaved }) {
     finally { locked.current = false; setBusy(false) }
   }
   useEffect(() => {
-    const element = dialog.current, opener = document.activeElement, overflow = document.body.style.overflow
-    element.showModal(); document.body.style.overflow = 'hidden'
-    return () => { element.close(); document.body.style.overflow = overflow; if (opener?.isConnected) opener.focus({ preventScroll: true }) }
-  }, [])
-  useEffect(() => {
     const controller = new AbortController()
     setProfile(null); setError(null)
     request('/api/collection/profile', controller.signal).then(data => {
@@ -48,13 +43,13 @@ export default function ProfileDialog({ onClose, onSaved }) {
     try {
       const { username, display_name, bio, revision } = profile
       const data = await request('/api/collection/profile', undefined, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, display_name, bio, revision }) })
-      onSaved(data.profile); onClose()
+      onSaved(data.profile); setProfile(data.profile)
     } catch (err) { setError(err) }
     finally { locked.current = false; setBusy(false) }
   }
   const set = (key, value) => setProfile(previous => ({ ...previous, [key]: value }))
-  return <dialog ref={dialog} className="add-item-dialog" aria-labelledby="profile-dialog-title" onCancel={event => { event.preventDefault(); if (!locked.current) onClose() }}>
-    <div className="add-item-dialog-heading"><h2 id="profile-dialog-title">Profilim</h2><button type="button" disabled={busy} onClick={onClose} aria-label="Kapat">×</button></div>
+  return <section className="workspace-subpage" aria-labelledby="profile-dialog-title">
+    <div className="add-item-dialog-heading"><h2 id="profile-dialog-title">Profilim</h2></div>
     {!profile && !error && <p role="status">Profil yükleniyor…</p>}
     {profile && <form className="add-form" onSubmit={submit}><fieldset disabled={busy} style={{ border: 0, padding: 0 }}>
       <div className="independent-avatar-controls">
@@ -67,11 +62,11 @@ export default function ProfileDialog({ onClose, onSaved }) {
       <small id="username-help">{USERNAME_HINT}</small>
       <label>Ad soyad<input required maxLength={80} autoComplete="name" value={profile.display_name} onChange={event => set('display_name', event.target.value)} /></label>
       <label>Biyografi<textarea maxLength={160} rows={3} value={profile.bio} onChange={event => set('bio', event.target.value)} /></label>
-    </fieldset><div className="modal-actions"><button type="button" className="btn-cancel" disabled={busy} onClick={onClose}>Vazgeç</button><button type="submit" className="btn-save" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Kaydet'}</button></div></form>}
+    </fieldset><div className="modal-actions"><button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>Vazgeç</button><button type="submit" className="btn-save" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Kaydet'}</button></div></form>}
     {error && <div className="auth-error" role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth">Giriş yap</a> : <button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>{profile ? 'Değişikliklerden vazgeç ve güncel profili yükle' : 'Tekrar dene'}</button>}</div>}
     {profile && <PrivacyForm profile={profile} disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} onSaved={saved => { setProfile(previous => ({ ...previous, is_public:saved.is_public, revision:saved.revision })); onSaved(saved) }} />}
     {profile && <PasswordForm disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <MyComments disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <AdminContent disabled={busy} onBusyChange={value=>{locked.current=value;setBusy(value)}}/>}
-  </dialog>
+  </section>
 }

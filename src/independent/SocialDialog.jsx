@@ -9,8 +9,8 @@ import Favorites from './Favorites'
 
 const labels = { accepted:'Arkadaşsınız', incoming:'Gelen istek', outgoing:'İstek bekliyor', none:'Arkadaş ekle' }
 const api = (operation, data, signal) => request('/api/collection/social/' + operation + '?' + new URLSearchParams(data), signal)
-export default function SocialDialog({ onClose, initialTarget=null }) {
-  const dialog = useRef(null), locked = useRef(false)
+export default function SocialDialog({ initialTarget=null }) {
+  const locked = useRef(false)
   const [mode,setMode] = useState('connections'), [query,setQuery] = useState(''), [people,setPeople] = useState([])
   const [page,setPage] = useState(0), [attempt,setAttempt] = useState(0), [busy,setBusy] = useState(false)
   const [loading,setLoading] = useState(false), [error,setError] = useState(''), [target,setTarget] = useState(initialTarget)
@@ -18,11 +18,6 @@ export default function SocialDialog({ onClose, initialTarget=null }) {
   const [menu,setMenu] = useState(null), [confirm,setConfirm] = useState(null)
   const engagement = useEngagement(items)
   const [playing,setPlaying]=useState(null)
-  useEffect(() => {
-    const element = dialog.current, opener = document.activeElement, overflow = document.body.style.overflow
-    element.showModal(); document.body.style.overflow = 'hidden'
-    return () => { element.close(); document.body.style.overflow = overflow; if (opener?.isConnected) opener.focus({preventScroll:true}) }
-  }, [])
   useEffect(() => {
     const close = event => { if (!event.target.closest('.social-actions')) setMenu(null) }
     document.addEventListener('pointerdown',close)
@@ -65,8 +60,8 @@ export default function SocialDialog({ onClose, initialTarget=null }) {
     } catch (err) { setError(err.message) }
     finally { locked.current = false; setBusy(false) }
   }
-  return <dialog ref={dialog} className="add-item-dialog social-dialog" aria-labelledby="social-title" onCancel={event => { event.preventDefault(); if (menu) setMenu(null); else if (confirm) setConfirm(null); else if (!locked.current) onClose() }}>
-    <div className="add-item-dialog-heading"><h2 id="social-title">{target ? 'Profil' : 'Keşfet ve arkadaşlar'}</h2><button type="button" disabled={busy} onClick={onClose} aria-label="Kapat">×</button></div>
+  return <section className="workspace-subpage social-dialog" aria-labelledby="social-title">
+    <div className="add-item-dialog-heading"><h2 id="social-title">{target ? 'Profil' : 'Keşfet ve arkadaşlar'}</h2></div>
     {target ? <button type="button" className="btn-cancel" onClick={() => {setTarget(null);setItemPage(0)}}>← Kişilere dön</button> : <>
       <div className="social-tabs"><button type="button" aria-pressed={mode==='connections'} onClick={() => {setMode('connections');setPage(0)}}>Arkadaşlar ve istekler</button><button type="button" aria-pressed={mode==='search'} onClick={() => {setMode('search');setPage(0)}}>Kullanıcı ara</button></div>
       {mode==='search' && <label>Kullanıcı adı<input type="search" value={query} maxLength={30} placeholder="En az 2 karakter" onChange={event => {setQuery(event.target.value);setPage(0)}} /></label>}
@@ -90,5 +85,5 @@ export default function SocialDialog({ onClose, initialTarget=null }) {
     </>}
     {confirm && <div role="group" aria-label="Arkadaşlık işlemini onayla"><p>@{confirm.username}: {confirm.relationship==='accepted'?'Arkadaşlığı kaldırmak':confirm.relationship==='incoming'?'İsteği reddetmek':'İsteği geri çekmek'} istiyor musun?</p><button type="button" disabled={busy} onClick={() => setConfirm(null)}>Vazgeç</button><button type="button" disabled={busy} onClick={() => act('remove',confirm)}>Onayla</button></div>}
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)}/>}
-  </dialog>
+  </section>
 }

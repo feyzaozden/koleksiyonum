@@ -43,12 +43,12 @@ export default function MusicLibrary({userId,ownItems,onNew,onEdit,onDelete,onSa
  const cover=p=>'/api/collection/playlists/cover?id='+p.id+'&v='+p.revision
  const membership=(op,item)=>act(()=>write(op,{id:current.id,revision:current.revision,item_id:String(item.id)}))
  return <section className="independent-playlists" aria-label="Müzik koleksiyonu">
-  <div className="music-collection-toolbar">
-   {selected&&<button type="button" onClick={()=>{setSelected(null);setSearch('')}}>← Çalma listeleri</button>}
-   {own&&!selected&&<><button type="button" onClick={()=>openEditor(null)}>+ Çalma listesi</button><button type="button" onClick={onNew}>+ Yeni ekle</button></>}
-   {selected&&<button type="button" disabled={loading||!songs.length} onClick={()=>setPlaying({queue:songs})}>▶ Listeyi dinle</button>}
-   {own&&current&&<button type="button" disabled={busy||loading} onClick={()=>openEditor(current)}>Listeyi düzenle</button>}
-   {own&&selected==='all'&&<button type="button" onClick={onNew}>+ Yeni ekle</button>}
+  <div className="independent-music-toolbar">
+   {selected&&<button type="button" className="btn-cancel" onClick={()=>{setSelected(null);setSearch('')}}>← Çalma listeleri</button>}
+   {own&&!selected&&<button type="button" className="btn-add" onClick={()=>openEditor(null)}>+ Çalma listesi</button>}
+   {selected&&<button type="button" className="btn-cancel" disabled={loading||!songs.length} onClick={()=>setPlaying({queue:songs})}>▶ Listeyi dinle</button>}
+   {own&&current&&<button type="button" className="btn-cancel" disabled={busy||loading} onClick={()=>openEditor(current)}>Listeyi düzenle</button>}
+   {own&&(!selected||selected==='all')&&<button type="button" className="btn-add" onClick={onNew}>+ Yeni ekle</button>}
   </div>
   {error&&<p role="alert">{error} <button type="button" onClick={refresh}>Yenile</button></p>}{notice&&<p role="status">{notice}</p>}{loading&&<p role="status">Listeler yükleniyor…</p>}
   {!selected&&!loading&&<div className="playlist-card-grid"><button type="button" className="playlist-card" onClick={()=>setSelected('all')}><span className="playlist-cover">♫</span><strong>{own?'Eklediğim şarkılar':'Eklediği şarkılar'}</strong></button>{lists.map(p=><button type="button" className="playlist-card" key={p.id} onClick={()=>setSelected(p.id)}><span className="playlist-cover">{p.has_cover?<img src={cover(p)} alt="" loading="lazy"/>:'♫'}</span><strong>{p.name}</strong><small>{p.song_count} şarkı</small>{p.description&&<p>{p.description}</p>}</button>)}</div>}

@@ -3,7 +3,7 @@ import DateField from '../components/DateField'
 import StarInput from '../components/StarInput'
 import CatalogSearch from './CatalogSearch'
 import MusicSearch from './MusicSearch'
-import { request } from './client'
+
 import { TABS } from '../constants/tabs'
 import { datesFromForm, displayDate, itemYearError, localToday, parseDate } from '../utils/itemDates'
 
@@ -14,7 +14,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
   const [selecting, setSelecting] = useState(false)
-  const selection = useRef(null)
+
   const [form, setForm] = useState(() => ({
     title: item?.title || '', creator: item?.creator || '', year: item?.year || '',
     status: item?.status || 'bekliyor', note: item?.note || '', rating: item?.rating || null,
@@ -24,22 +24,15 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
     const element = dialog.current, opener = document.activeElement, overflow = document.body.style.overflow
     element.showModal(); document.body.style.overflow = 'hidden'
     element.querySelector('input')?.focus({ preventScroll: true })
-    return () => { selection.current?.abort(); element.close(); document.body.style.overflow = overflow; if (opener?.isConnected) opener.focus({ preventScroll: true }) }
+    return () => { element.close(); document.body.style.overflow = overflow; if (opener?.isConnected) opener.focus({ preventScroll: true }) }
   }, [])
   const set = (key, value) => setForm(previous => ({ ...previous, [key]: value }))
   let minimumEnd
   const catalogLocked = Boolean(selected || ['tmdb','youtube','musicbrainz'].includes(item?.source))
-  async function choose(result) {
-    selection.current?.abort()
-    const controller = new AbortController(); selection.current = controller
-    setSelecting(true); setError(null)
-    try {
-      const metadata = await request(`/api/collection/catalog?category=${category}&id=${result.id}`, controller.signal)
-      if (controller.signal.aborted) return
-      setSelected(metadata)
-      setForm(previous => ({ ...previous, title: metadata.title, creator: metadata.creator || '', year: metadata.year || '' }))
-    } catch (err) { if (!controller.signal.aborted) setError(err) }
-    finally { if (!controller.signal.aborted) setSelecting(false) }
+  function choose(metadata) {
+    setSelected(metadata)
+    setForm(previous => ({ ...previous, title: metadata.title, creator: metadata.creator || '', year: metadata.year || '' }))
+    setSelecting(false)
   }
   try { minimumEnd = parseDate(form.start_date) || undefined } catch { /* incomplete date */ }
   async function submit(event) {
@@ -65,7 +58,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
     onClick={event => { if (event.target === event.currentTarget && !saving.current) { const rect = dialog.current.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose() } }}>
     <div className="add-item-dialog-heading"><h2 id="manual-item-title">{TABS[category].label} {item ? 'düzenle' : 'ekle'}</h2><button type="button" onClick={onClose} disabled={busy} aria-label="Kapat">×</button></div>
     <form className="add-form" onSubmit={submit}>
-      {!item && ['film','dizi'].includes(category) && !selected && <CatalogSearch category={category} onSelect={choose} disabled={busy || selecting} />}
+      {!item && ['film','dizi'].includes(category) && !selected && <CatalogSearch category={category} onSelect={choose} onPendingChange={setSelecting} disabled={busy || selecting} />}
       {!item && category==='muzik' && !selected && <MusicSearch disabled={busy} onSelect={song=>{setSelected(song);setForm(previous=>({...previous,title:song.title,creator:song.creator||'',year:song.year||''}))}}/>}
       {selecting && <p role="status">İçerik bilgileri alınıyor…</p>}
       {selected && <p>{selected.title} seçildi. <button type="button" className="btn-cancel" disabled={busy} onClick={() => setSelected(null)}>Seçimi kaldır / elle ekle</button></p>}
