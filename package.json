@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1",
+    "backup:pull": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pull-backups.ps1"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",
