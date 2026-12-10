@@ -1,0 +1,89 @@
+/* koleksiyonum — tasarım değişkenleri
+   Kural: renk, font, boşluk, köşe ve gölge değerleri yalnızca buradan gelir.
+   Bileşen CSS'inde #hex, rgb() veya sabit renk yazılmaz. */
+
+:root {
+  /* Zemin ve yüzeyler (şu anki görünümden alındı) */
+  --ink: #1b1a19;            /* kenar çubuğu */
+  --paper: #f7f1e8;          /* sayfa zemini */
+  --surface: #fffdf8;        /* kartlar */
+  --line: #e6ded2;           /* ince çizgiler */
+  --forest: #223530;         /* ana buton, seçili sekme */
+  --forest-hover: #2f4a42;
+  --mint: #dcebe4;           /* yumuşak vurgu, avatar zemini */
+
+  /* Metin */
+  --text: #1f2a27;
+  --text-muted: #6b6a66;
+  --text-on-dark: #f7f1e8;
+  --star: #d99a00;           /* puan yıldızı */
+
+  /* Tür renkleri: renk = içerik türü.
+     Dolu zeminde beyaz yazı okunur; küçük metinde -soft zemin + --text kullan. */
+  --book: #a56700;    --book-soft: #fbefd0;
+  --film: #0b6b8a;    --film-soft: #d5ebf2;
+  --series: #c23b2a;  --series-soft: #f8ddd8;
+  --music: #7a4fd6;   --music-soft: #e7def9;
+
+  /* Yazı tipleri (npm: @fontsource-variable/fraunces, @fontsource-variable/plus-jakarta-sans) */
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-body: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+
+  /* Yazı ölçeği */
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.5rem, 1.2rem + 1vw, 2rem);      /* sayfa başlığı */
+  --text-hero: clamp(1.375rem, 1rem + 1.2vw, 2.25rem); /* öne çıkan kart başlığı */
+
+  /* Boşluk */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Köşe */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Gölge: kartta yok, yalnızca hover ve öne çıkan kartta */
+  --shadow-lift: 0 10px 28px -14px rgb(34 53 48 / 0.35);
+
+  /* Hareket */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 180ms;
+
+  /* Bileşen yüksekliği */
+  --control-h: 36px;
+}
+
+/* Tür seçici: öğeye data-type="film" ver, içinde var(--type) ve var(--type-soft) kullan */
+[data-type="book"]   { --type: var(--book);   --type-soft: var(--book-soft); }
+[data-type="film"]   { --type: var(--film);   --type-soft: var(--film-soft); }
+[data-type="series"] { --type: var(--series); --type-soft: var(--series-soft); }
+[data-type="music"]  { --type: var(--music);  --type-soft: var(--music-soft); }
+
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--paper);
+}
+
+h1, h2, h3, .logo {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
