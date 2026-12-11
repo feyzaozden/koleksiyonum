@@ -13,7 +13,7 @@ import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
 import { progressSummary } from '../utils/progress'
 import { Avatar, DateText, ItemCover, Rating, StatusBadge } from '../components/ui'
-import { LogOut, Menu, Search, SearchX, X } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem } from './client'
 import ItemProgress, { ProgressDialog } from '../components/ItemProgress'
 import ItemFormDialog from './ItemFormDialog'
@@ -253,7 +253,7 @@ function CollectionApp() {
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
     {page === 'privacy' && <PolicyPage />}
-    {page === 'home' && <footer className="app-footer workspace-footer"><div className="workspace-footer-links"><span className="workspace-footer-brand">© 2026 Koleksiyonum</span><details className="app-footer-credits"><summary>Kaynaklar</summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Müzik bilgileri: <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>. Kapaklar: <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>. Video araması ve oynatma: YouTube.</p></div></details></div><a className="workspace-footer-policy" href="#gizlilik-politikasi">Gizlilik politikası</a></footer>}
+    {page === 'home' && <footer className="app-footer workspace-footer"><p className="workspace-footer-brand"><strong>koleksiyonum<span aria-hidden="true">.</span></strong> © 2026</p><nav className="workspace-footer-links" aria-label="Alt bilgi"><details className="app-footer-credits"><summary>Kaynaklar<ChevronDown size={14} aria-hidden="true" /></summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Müzik bilgileri: <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>. Kapaklar: <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>. Video araması ve oynatma: YouTube.</p></div></details><a className="workspace-footer-policy" href="#gizlilik-politikasi">Gizlilik politikası</a></nav></footer>}
   </main>
   {friendsOpen && user && <FriendsPanel onClose={() => setFriendsOpen(false)} onFriend={person => { setFriendsOpen(false); openFriend(person) }} />}
   </div>
