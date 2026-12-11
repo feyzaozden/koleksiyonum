@@ -14,13 +14,13 @@
 
   /* Metin */
   --text: #1f2a27;
-  --text-muted: #6b6a66;
+  --text-muted: #63625e;     /* 4.5:1 için koyulaştırıldı (eski #6b6a66, nane zeminde 4.4:1 kalıyordu) */
   --text-on-dark: #f7f1e8;
   --star: #d99a00;           /* puan yıldızı */
 
   /* Tür renkleri: renk = içerik türü.
      Dolu zeminde beyaz yazı okunur; küçük metinde -soft zemin + --text kullan. */
-  --book: #a56700;    --book-soft: #fbefd0;
+  --book: #986000;    --book-soft: #fbefd0;   /* koyulaştırıldı (eski #a56700): açık yazıyla 4.1 → 4.7:1 */
   --film: #0b6b8a;    --film-soft: #d5ebf2;
   --series: #c23b2a;  --series-soft: #f8ddd8;
   --music: #7a4fd6;   --music-soft: #e7def9;
