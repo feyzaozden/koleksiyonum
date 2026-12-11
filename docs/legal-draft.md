@@ -21,7 +21,7 @@ Koleksiyonum; kitap, film ve dizileri kişisel koleksiyonlara ekleme, ilerleme t
 - Oturum ve güvenlik: oturum bilgileri; altyapı hizmetlerinde işlenebilen IP, istek ve hata kayıtları. Kapsam ve saklama süreleri canlı panel ayarlarından doğrulanmalıdır.
 - Destek: iletişim adresine gönderilen mesajlar ve talebin çözülmesi için gerekli bilgiler.
 
-Bu bilgiler hesabı çalıştırmak, kullanıcının kayıtlarını saklamak, arkadaşlık paylaşımını sağlamak, hesap güvenliğini korumak ve destek taleplerini karşılamak için kullanılır. Parola, kimlik doğrulama amacıyla Supabase Auth'a iletilir; uygulamanın profil ve koleksiyon tablolarında tutulmaz.
+Bu bilgiler hesabı çalıştırmak, kullanıcının kayıtlarını saklamak, arkadaşlık paylaşımını sağlamak, hesap güvenliğini korumak ve destek taleplerini karşılamak için kullanılır. Parola açık hâliyle saklanmaz; Koleksiyonum sunucusunda geri çevrilemez biçimde (scrypt) özetlenerek tutulur.
 
 ### 3. Diğer kullanıcıların görebildiği bilgiler
 
@@ -31,18 +31,17 @@ E-posta adresi, uygulamanın diğer kullanıcılara gösterdiği profil alanlar�
 
 ### 4. Hizmet sağlayıcılar ve veri akışı
 
-- Supabase: hesap doğrulama, profil/koleksiyon/arkadaşlık veritabanı ve profil fotoğrafı depolama.
-- Vercel: web uygulamasının ve film arama sunucu fonksiyonunun çalıştırılması.
-- Resend: önceki kurulum bilgisine göre kayıt doğrulama ve şifre sıfırlama gibi hesap e-postalarının gönderilmesi; canlı SMTP ayarı doğrulanmalı.
+- OVH: Koleksiyonum'un kendi sunucusu (web uygulaması, hesap doğrulama, profil/koleksiyon/arkadaşlık veritabanı, profil fotoğrafları ve yedekler) bu sağlayıcının kiralık sunucusunda çalışır. Sunucunun bulunduğu ülke sözleşme kayıtlarından doğrulanmalıdır.
+- Resend: kayıt doğrulama ve şifre sıfırlama gibi hesap e-postalarının gönderilmesi; canlı e-posta ayarı doğrulanmalı.
+- MusicBrainz, Cover Art Archive ve YouTube: müzik arama sorguları sunucu üzerinden gönderilir; kapaklar ve videolar tarayıcıdan bu hizmetlere doğrudan yüklenir.
 - TMDB: film arama sorgusu veya seçilen film kimliği sunucu üzerinden gönderilir. Bu isteklerde kullanıcının e-postası, parolası veya koleksiyon notları TMDB'ye eklenmez. Afişler tarayıcıdan TMDB görsel sunucusuna doğrudan yüklenir; bu bağlantı IP ve teknik istek bilgilerini sağlayıcıya iletir.
-- Google Fonts: mevcut tasarım yazı tiplerini Google sunucularından yükler; tarayıcı bu hizmetlere teknik bağlantı kurar.
 - Gmail: destek adresine gönderilen mesajlar bu hizmet üzerinden alınır ve yanıtlanır.
 
 Sağlayıcıların veri işleme konumları, alt işleyenleri ve sözleşmeleri ayrıca incelenmelidir. Bu taslak, KVKK madde 9 kapsamında uygun güvencelerin kurulduğunu veya yurt dışına aktarım şartlarının tamamlandığını iddia etmez. Sadece kayıt kutucuğunun işaretlenmesi bu konuyu çözmez.
 
 ### 5. Tarayıcı depolaması ve ölçümleme
 
-Mevcut Supabase istemcisinin oturum yönetimi tarayıcı yerel depolamasından yararlanır. Bu depolama çerezle aynı teknik mekanizma değildir. İncelenen kaynak kodunda Google Analytics, Vercel Analytics veya reklam entegrasyonu bulunmadı. Bu bulgu, canlı panellerde ya da başka bir katmanda ölçümleme bulunmadığını tek başına kanıtlamaz. Reklam/analiz kullanımı işletenden doğrulanmadan kesin bir yokluk beyanı yayımlanmamalıdır.
+Oturum, yalnızca giriş yapılmasını sağlamak için kullanılan bir çerezle (HttpOnly, 7 gün) tutulur. Yazı tipleri Koleksiyonum sunucusundan yüklenir. İncelenen kaynak kodunda Google Analytics veya reklam entegrasyonu bulunmadı. Bu bulgu, canlı panellerde ya da başka bir katmanda ölçümleme bulunmadığını tek başına kanıtlamaz. Reklam/analiz kullanımı işletenden doğrulanmadan kesin bir yokluk beyanı yayımlanmamalıdır.
 
 ### 6. Saklama ve silme
 

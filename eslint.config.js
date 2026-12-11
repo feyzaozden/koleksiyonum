@@ -6,6 +6,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
   { ignores: ['dist', 'node_modules', 'backend/node_modules', 'backend/pages/collection-ui', '.local-dev'] },
+  // Flat config yalnızca .js/.mjs/.cjs dosyalarına bakar; arayüz kodu .jsx olduğu için açıkça eklenir.
+  { files: ['**/*.{js,jsx,mjs,cjs}'] },
   js.configs.recommended,
   react.configs.flat.recommended,
   {
@@ -26,4 +28,6 @@ export default [
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
+  // Uygulamanın giriş dosyası bir şey dışa aktarmaz; hızlı yenileme uyarısı burada anlamsız.
+  { files: ['src/independent/main.jsx'], rules: { 'react-refresh/only-export-components': 'off' } },
 ]
