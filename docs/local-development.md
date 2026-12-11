@@ -15,8 +15,9 @@ Tarayıcıda **http://localhost:5173/collection-app** adresini aç ve örnek hes
 
 ## Neler var
 
-- **Docker gerekmez.** Veritabanı PGlite ile Node'un içinde çalışır ve `.local-dev/db` klasöründe kalır
-  (Git'e girmez). Canlı veya test sitesinin verisine bağlanmaz.
+- **Docker gerekmez.** Veritabanı PGlite ile Node'un içinde çalışır ve OneDrive dışında,
+  `%LOCALAPPDATA%\koleksiyonum\dev-db` klasöründe kalır. Canlı veya test sitesinin verisine bağlanmaz.
+  Bozulursa (ör. bilgisayar `npm run dev` açıkken kapandıysa) bir sonraki açılışta örnek verilerle kendiliğinden yeniden kurulur.
 - **Backend canlıdakiyle aynı kod**, aynı migration'lar. Yeni bir migration eklenince `npm run dev` onu kendisi uygular.
 - **Örnek veriler:** ilk açılışta 3 kullanıcı, dört türden 14 içerik (bekleyen/devam eden/biten,
   puanlı/puansız, ilerlemeli, uzun başlıklı), arkadaşlıklar, yorumlar ve bildirimler yüklenir.

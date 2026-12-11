@@ -1,5 +1,6 @@
 // Yerel geliştirme: `npm run dev` → http://localhost:5173/collection-app
-// - Veritabanı: PGlite (Node içinde çalışan PostgreSQL), .local-dev/db klasöründe kalıcı. Docker gerekmez.
+// - Veritabanı: PGlite (Node içinde çalışan PostgreSQL), %LOCALAPPDATA%\koleksiyonum\dev-db klasöründe kalıcı.
+//   Docker gerekmez. Açılamazsa (bozulduysa) kendiliğinden örnek verilerle yeniden kurulur.
 // - Backend: backend/src/app.js, canlıdakiyle aynı kod ve aynı migration'lar.
 // - Arayüz: Vite; CSS/JSX değişiklikleri sayfa yenilenmeden görünür.
 // - İlk açılışta örnek kullanıcılar ve içerikler yüklenir. Sıfırdan başlamak için: npm run dev:reset
@@ -7,6 +8,7 @@ import { createServer } from 'node:http'
 import { readFile, readdir, rm, mkdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import path from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { createServer as createVite, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -15,16 +17,33 @@ import { seed, DEMO } from './dev-seed.mjs'
 const PORT = 5173
 const origin = `http://localhost:${PORT}`
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
-const dataDir = fileURLToPath(new URL('../.local-dev/db', import.meta.url))
+// Veritabanı OneDrive dışında durur: OneDrive'ın çok sayıda küçük dosyayı yazılırken eşitlemesi onu bozabilir.
+const dataDir = process.env.LOCALAPPDATA
+  ? path.join(process.env.LOCALAPPDATA, 'koleksiyonum', 'dev-db')
+  : fileURLToPath(new URL('../.local-dev/db', import.meta.url))
 
 // TMDB / YouTube aramaları için .env.local'deki anahtarlar (yoksa arama çalışmaz, gerisi çalışır).
 const env = loadEnv('development', rootDir, '')
 for (const key of ['TMDB_READ_ACCESS_TOKEN', 'YOUTUBE_API_KEY']) if (env[key] && !process.env[key]) process.env[key] = env[key]
 const { createApp } = await import('../backend/src/app.js')
 
+async function openDatabase() {
+  await mkdir(dataDir, { recursive: true })
+  const database = new PGlite(dataDir)
+  await database.query('SELECT 1')
+  return database
+}
 if (process.argv.includes('--reset')) await rm(dataDir, { recursive: true, force: true })
-await mkdir(dataDir, { recursive: true })
-const db = new PGlite(dataDir)
+let db
+try {
+  db = await openDatabase()
+} catch {
+  // Bir önceki oturum düzgün kapanmadıysa (terminal penceresi kapatıldı, bilgisayar kapandı) veritabanı
+  // dosyaları bozulabilir. Yerel veriler yalnızca örnek veri olduğu için sıfırdan kurulur.
+  console.log('Yerel veritabanı açılamadı (bir önceki oturum düzgün kapanmamış). Örnek verilerle yeniden kuruluyor.')
+  await rm(dataDir, { recursive: true, force: true })
+  db = await openDatabase()
+}
 
 // Sunucudaki backend/db/init.sh ve backend/src/migrate.js ile aynı adımlar.
 await db.exec(`DO $$ BEGIN
@@ -116,7 +135,8 @@ console.log(`
 `)
 
 let closing = false
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, async () => {
+// SIGHUP: Windows'ta terminal penceresi kapatılınca gelir; veritabanını düzgün kapatmak için birkaç saniye verir.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, async () => {
   if (closing) return
   closing = true
   await vite.close()
