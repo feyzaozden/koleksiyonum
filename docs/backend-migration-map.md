@@ -47,13 +47,9 @@ Günlük 100 sınırı, otomatik dedupe hesaplama, gelecekte tarih engeli, ilerl
 
 ## Migration kullanımı
 
-Bu dosyalar Supabase SQL Editor'a yapıştırılmaz. Yalnızca yerel bağımsız PostgreSQL'e uygulanır:
-
-```powershell
-docker compose -f compose.backend.yaml --env-file .env.backend.local --profile tools run --rm --build migrate
-```
+Bu dosyalar elle uygulanmaz. Yerelde `npm run dev` bekleyen migration'ları her açılışta kendisi uygular
+(bkz. [local-development.md](local-development.md)); test ve canlı sunucuda yayın sırasında otomatik çalışır.
 
 Her SQL dosyası transaction içinde çalışır. Başarılı sürümler backend_meta.migrations tablosuna
 checksum ile kaydolur; aynı komut tekrarında atlanır. Uygulanmış dosya değiştirilmez, yeni numaralı dosya eklenir.
 Migration admin kimliğiyle tek seferlik çalışır; normal backend bu admin parolasını almaz.
-Yerel şema şu anda boş: gerçek kullanıcı veya koleksiyon aktarılmadı.

@@ -3,7 +3,6 @@ dist
 .env
 .env.local
 *.local
-supabase/.temp/
 backups/
 *.dump
 backend/pages/collection-ui/

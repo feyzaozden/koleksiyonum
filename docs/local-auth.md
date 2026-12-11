@@ -50,10 +50,8 @@ SQL fonksiyonları yalnız güvenilir backend rolü içindir; internetten doğru
 
 ## Güncellemek
 
-```powershell
-docker compose -f compose.backend.yaml --env-file .env.backend.local --profile tools run --rm --build migrate
-docker compose -f compose.backend.yaml --env-file .env.backend.local up -d --build backend
-```
+`npm run dev` her açılışta yeni migration'ları uygular; ayrı bir güncelleme komutu yoktur
+(bkz. [local-development.md](local-development.md)).
 
 Test: `node --test tests/independentAuth.test.js tests/independentRecovery.test.js backend/tests/health.test.js`
 

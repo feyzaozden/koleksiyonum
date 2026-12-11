@@ -8,7 +8,6 @@
     "dev": "node scripts/dev.mjs",
     "dev:reset": "node scripts/dev.mjs --reset",
     "build": "vite build --config vite.independent.config.js",
-    "preview": "vite preview",
     "lint": "eslint .",
     "release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1",
     "backup:pull": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pull-backups.ps1",
@@ -17,11 +16,9 @@
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
-    "@supabase/supabase-js": "^2.45.4",
     "lucide-react": "^1.89.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.26.2"
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
