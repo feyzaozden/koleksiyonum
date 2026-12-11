@@ -1,0 +1,36 @@
+# Dependabot: haftada bir paket güncellemelerini kontrol eder ve staging'e pull request açar.
+# PR'lar master'a değil staging'e gelir: master yalnızca `npm run release` ile güncellenir.
+# Küçük güncellemeler tek PR'da toplanır. Not: GitHub'ın ayrı "security updates" PR'ları bu ayara uymaz ve
+# master'a açılır; o yüzden depo ayarlarında yalnızca "Dependabot alerts" açık, "security updates" kapalı tutulur.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: staging
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Europe/Istanbul }
+    open-pull-requests-limit: 5
+    groups:
+      frontend-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /backend
+    target-branch: staging
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Europe/Istanbul }
+    open-pull-requests-limit: 5
+    groups:
+      backend-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: staging
+    schedule: { interval: monthly }
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /backend
+    target-branch: staging
+    schedule: { interval: monthly }
