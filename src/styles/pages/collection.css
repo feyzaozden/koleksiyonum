@@ -1,0 +1,36 @@
+.workspace :is(.workspace-subpage,.workspace-rank,.workspace-library) :is(button,input,textarea,select,a):focus-visible { outline:2px solid #708979; outline-offset:2px; }
+.workspace-library { padding:var(--space-6) clamp(20px,3vw,40px); }
+.workspace-library > h1 { margin:0 0 20px; font-size:34px; }
+.workspace-library > .tabs, .workspace-library > .main { max-width:none; margin-inline:0; padding-inline:0; }
+.workspace-library > .tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--space-3); margin:0 0 var(--space-4); }
+.workspace-library > .tabs .tab-btn { justify-content:center; min-width:0; padding:14px var(--space-2); border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); color:var(--forest); box-shadow:none; font-size:clamp(14px,1.6vw,19px); font-weight:700; }
+.workspace-library > .tabs .tab-btn.active { background:var(--forest); border-color:var(--forest); color:var(--text-on-dark); }
+/* Genel .tab-btn hover etkisi bu sekmelerde de görünür (eski dosya sırasında öyleydi). */
+.workspace-library > .tabs .tab-btn:not(.active):hover { background:var(--active-pale); color:var(--active); border-color:var(--active-light); }
+.workspace-status-counts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 var(--space-4); }
+.workspace-status-counts > div { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--space-1) var(--space-2); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-pill); padding:6px 10px; color:var(--forest); }
+.workspace-status-counts dt { font-size:13px; font-weight:600; }
+.workspace-status-counts dd { margin:0; font-size:16px; font-weight:700; }
+@media (max-width:520px) {
+  .workspace-library > .tabs, .workspace-status-counts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.workspace-library .filter-bar input, .workspace-library .filter-bar select { border-radius:var(--radius-md); background:var(--surface); }
+/* Arama kutusunun gölgesi korunur (eski sıralamada .filter-bar kuralı bunu eziyordu); yalnızca select gölgesiz. */
+.workspace-library .filter-bar select { box-shadow:none; }
+.workspace-library .filter-bar input[type="search"] { border-radius:var(--radius-pill); }
+.workspace-library .independent-playlists .independent-music-toolbar { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--space-2); margin:var(--space-4) 0; }
+.workspace-library .independent-playlists .independent-music-toolbar > .btn-cancel,
+.workspace-library .independent-playlists .item-body > .btn-cancel { border-radius:var(--radius-pill); }
+.workspace-library .independent-playlists .independent-music-toolbar > .btn-cancel { background:var(--surface); border:1px solid var(--line); color:var(--forest); }
+.workspace-library .independent-playlists .independent-playlist-search { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-pill); padding:var(--space-2) 14px; box-shadow:none; }
+.workspace-library .item-card { background:var(--surface); border-color:var(--line); border-radius:var(--radius-md); box-shadow:none; }
+.workspace-library .item-card:hover { border-color:#9dbcae; box-shadow:var(--shadow-hover); }.independent-collection .collection-toolbar { display: flex; gap: .75rem; justify-content: flex-end; flex-wrap: wrap; margin: 1rem 0; }
+.independent-collection .item-card:has(.item-overflow-toggle[aria-expanded="true"]) { z-index: 5; overflow: visible; }
+.independent-collection .add-item-dialog .form-row > label,
+.independent-collection .add-item-dialog fieldset > label { display: flex; flex-direction: column; gap: .4rem; flex: 1; min-width: 0; margin-bottom: .8rem; }
+.independent-collection .add-item-dialog input,
+.independent-collection .add-item-dialog select,
+.independent-collection .add-item-dialog textarea { font: inherit; max-width: 100%; }
+.independent-collection .add-item-dialog textarea { width: 100%; min-height: 5rem; resize: vertical; }
+.independent-collection .add-item-dialog .form-row { flex-wrap: wrap; }
+@media (max-width: 600px) { .independent-collection .add-item-dialog .form-row > label { flex-basis: 100%; } }

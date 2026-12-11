@@ -1,0 +1,39 @@
+.eyebrow { text-transform:uppercase; letter-spacing:.14em; font-size:.72rem; font-weight:700; color:var(--kitap)!important; }
+.social-tabs { display:flex; flex-wrap:wrap; gap:var(--space-2); margin:var(--space-5) 0; }
+.social-tabs button { font:inherit; font-size:.82rem; padding:10px var(--space-4); border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); color:var(--text); cursor:pointer; }
+.profile-avatar { display:inline-flex; align-items:center; justify-content:center; font-size:2.2rem; background:var(--kitap-pale); border-radius:20px; width:72px; height:72px; flex-shrink:0; }
+@media (max-width:520px) {
+  .profile-avatar { width:56px; height:56px; font-size:1.8rem; }
+}
+.profile-avatar { background:var(--line); }
+.profile-avatar { overflow: hidden; border-radius: 50%; }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.independent-avatar { width: 96px; height: 96px; flex: 0 0 96px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: var(--surface2); font-size: 2rem; }
+.independent-avatar-controls { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; margin-bottom: 1rem; }
+.social-tabs, .social-pagination { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.social-dialog button, .social-dialog input { font: inherit; }
+.social-people { padding: 0; list-style: none; }
+.social-people > li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--border); padding: .8rem 0; }
+.social-person { text-align: left; background: transparent; border: 0; min-width: 0; overflow-wrap: anywhere; }
+.social-person span { display: block; font-size: .9em; opacity: .8; }
+.social-actions { display: flex; align-items: center; gap: .3rem; position: relative; flex-shrink: 0; }
+.social-menu { position: absolute; right: 0; top: calc(100% + .3rem); background: var(--surface, var(--surface)); border: 1px solid var(--border); padding: .5rem; z-index: 4; border-radius: .5rem; box-shadow: 0 4px 16px #0002; min-width: 160px; }
+.social-items article { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.social-items img { width: 70px; height: 105px; object-fit: cover; border-radius: .4rem; }
+.social-items h4 { margin: .3rem 0; }
+@media(max-width: 500px) { .social-people > li { flex-wrap: wrap; } .social-actions { margin-left: auto; } }
+.discussion-actions, .discussion-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.discussion-heading { justify-content: space-between; }
+.discussion-actions button, .independent-comments button { font: inherit; padding: .35rem .55rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface, var(--surface)); color: inherit; cursor: pointer; }
+.discussion-actions button[aria-pressed="true"] { border-color: var(--active); background: var(--active-pale); }
+.discussion-actions button:disabled { opacity: .6; cursor: default; }
+.independent-comments { margin-top: .7rem; border-top: 1px solid var(--border); padding-top: .6rem; }
+.discussion-entry { padding: .75rem 0; border-bottom: 1px solid var(--border); }
+.discussion-reply { margin-left: 1rem; border-left: 2px solid var(--border); padding-left: .6rem; }
+.discussion-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0; }
+.independent-comments textarea { width: 100%; min-height: 5rem; font: inherit; resize: vertical; }
+.independent-comments form { margin-top: .8rem; }
+.independent-comments .discussion-anonymous { display: flex; flex-direction: row; align-items: center; gap: .4rem; margin: .5rem 0; }
+.independent-comments input[type="checkbox"] { width: auto; }
+.notification-badge { margin-left: .4rem; border-radius: var(--radius-md); background: var(--active); color: var(--text-on-dark); padding: .1rem .45rem; }
+.discussion-focused { outline: 2px solid var(--active); outline-offset: 2px; border-radius: .4rem; }

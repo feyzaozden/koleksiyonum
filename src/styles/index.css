@@ -1,0 +1,22 @@
+/* Koleksiyonum stilleri — sıra önemlidir: sonra gelen, eşit özgüllükteki kuralı ezer.
+   tokens      : tasarım değişkenleri (renk, yazı, boşluk, köşe, gölge)
+   base        : sıfırlama, sayfa zemini, odak çizgisi, eski değişkenler
+   layout      : iskelet — kenar çubuğu, üst çubuk, arkadaşlar paneli, alt bilgi, alt sayfa çerçevesi
+   components/ : birden çok sayfada kullanılan parçalar (buton, form, filtre, içerik kartı, pencere, müzik, sosyal)
+   pages/      : yalnızca tek bir sayfaya ait kurallar; bileşenleri o sayfada özelleştirir */
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './components/buttons.css';
+@import './components/forms.css';
+@import './components/filters.css';
+@import './components/item-card.css';
+@import './components/dialogs.css';
+@import './components/music.css';
+@import './components/social.css';
+@import './pages/home.css';
+@import './pages/collection.css';
+@import './pages/discover.css';
+@import './pages/ranking.css';
+@import './pages/profile.css';
+@import './pages/notifications.css';

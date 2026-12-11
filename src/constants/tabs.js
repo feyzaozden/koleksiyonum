@@ -13,7 +13,7 @@ export const TABS = {
     creatorLabel: 'Yönetmen / Yapımcı',
     emojis: ['🎬', '🎥', '🍿', '🎞️', '🎭'],
     statusLabels: { bekliyor: 'İzlenecek', devam: 'İzleniyor', bitti: 'İzlendi' },
-    colorVar: 'film',
+    colorVar: 'legacy-film',
   },
   dizi: {
     label: 'Dizi',
