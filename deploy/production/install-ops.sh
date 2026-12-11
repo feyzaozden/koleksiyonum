@@ -7,11 +7,12 @@
 set -euo pipefail
 [[ $(id -u) == 0 ]] || { echo 'Run with: sudo bash deploy/production/install-ops.sh'; exit 1; }
 cd "$(dirname "$0")"
-for f in backup.sh restore-test.sh release.sh; do bash -n "$f"; done
+for f in backup.sh restore-test.sh release.sh ops-status.sh; do bash -n "$f"; done
 
 install -o root -g root -m 755 backup.sh /usr/local/sbin/koleksiyonum-backup
 install -o root -g root -m 755 restore-test.sh /usr/local/sbin/koleksiyonum-restore-test
 install -o root -g root -m 755 release.sh /usr/local/sbin/koleksiyonum-release
+install -o root -g root -m 755 ops-status.sh /usr/local/bin/koleksiyonum-ops-status
 
 cat > /etc/systemd/system/koleksiyonum-backup.service <<'UNIT'
 [Unit]
@@ -37,8 +38,31 @@ Persistent=true
 WantedBy=timers.target
 UNIT
 
+cat > /etc/systemd/system/koleksiyonum-restore-test.service <<'UNIT'
+[Unit]
+Description=Koleksiyonum restore drill (newest backup into a throwaway container)
+Requires=docker.service
+After=docker.service koleksiyonum-backup.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/koleksiyonum-restore-test
+UNIT
+
+cat > /etc/systemd/system/koleksiyonum-restore-test.timer <<'UNIT'
+[Unit]
+Description=Weekly Koleksiyonum restore drill
+
+[Timer]
+OnCalendar=Sun *-*-* 04:30:00 Europe/Istanbul
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+
 systemctl daemon-reload
-systemctl enable --now koleksiyonum-backup.timer
+systemctl enable --now koleksiyonum-backup.timer koleksiyonum-restore-test.timer
 install -d -o root -g ubuntu -m 750 /var/backups/koleksiyonum
-echo 'Installed. Next backup:'
-systemctl list-timers koleksiyonum-backup.timer --no-pager | head -2
+echo 'Installed. Next runs:'
+systemctl list-timers 'koleksiyonum-*' --no-pager | head -3
