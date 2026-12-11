@@ -67,7 +67,6 @@ function CollectionApp() {
   const [sort, setSort] = useState('newest')
   const [editor, setEditor] = useState(null)
   const [deleting, setDeleting] = useState(null)
-  const [notice, setNotice] = useState('')
   const [finishing, setFinishing] = useState(null)
   const [playing,setPlaying] = useState(null)
   const favoriteLock=useRef(false)
@@ -89,7 +88,6 @@ function CollectionApp() {
     }else saved = selected ? await saveCatalogItem(payload, selected) : await saveItem(existing ? payload : { ...payload, emoji: TABS[payload.category].emoji }, existing)
     setItems(previous => existing ? previous.map(item => item.id === saved.id ? saved : item) : [saved, ...previous])
     if (!existing) { setSearch(''); setStatusFilter('tumu'); setSort('newest') }
-    setNotice(existing ? 'Değişiklikler kaydedildi.' : 'İçerik koleksiyonuna eklendi.')
   }
   async function progress(id, patch, snapshot) {
     const saved = await saveItem(patch, snapshot || items.find(item => item.id === id))
@@ -98,7 +96,6 @@ function CollectionApp() {
   async function remove() {
     await removeItem(deleting)
     setItems(previous => previous.filter(item => item.id !== deleting.id))
-    setNotice('İçerik silindi.')
   }
   useEffect(() => {
     const controller = new AbortController()
@@ -203,7 +200,6 @@ function CollectionApp() {
       tabs={<div className="type-tabs" role="group" aria-label="İçerik türü">{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} data-type={value.type} className="type-tab" aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>
         <span>{TAB_NAMES[key]}</span><span className="type-tab-count">{items.filter(item => item.category === key).length}</span>
       </button>)}</div>} />
-    <p role="status" className="notice">{notice}</p>
     <div className="main">
     {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth">Giriş yap</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>Tekrar dene</button>}</div>
     : category === 'muzik' ? <MusicLibrary ownItems={items} songs={visible} search={search} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />

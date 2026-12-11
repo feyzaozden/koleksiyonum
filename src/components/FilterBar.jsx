@@ -56,8 +56,8 @@ export default function FilterBar({ tabs, search, onSearchChange, statusFilter, 
   const statuses = [['tumu', 'Tümü'], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: counts?.[value] }))
   return <div className="library-toolbar" role="group" aria-label="Koleksiyon arama ve filtreleri">
     {tabs}
-    <SearchField className="library-search" value={search} onChange={onSearchChange} label={SEARCH_LABELS[category]} placeholder={SEARCH_LABELS[category]} />
     <div className={'library-controls' + (music ? ' is-single' : '')}>
+      <SearchField className="library-search" value={search} onChange={onSearchChange} label={SEARCH_LABELS[category]} placeholder={SEARCH_LABELS[category]} />
       {!music && <MenuSelect label="Durum" value={statusFilter} options={statuses} onChange={onStatusFilterChange} />}
       <MenuSelect label="Sırala" value={sort} options={SORTS.map(([value, label]) => ({ value, label }))} onChange={onSortChange} />
       {onNew && <button type="button" className="btn-add library-add" onClick={onNew}><Plus aria-hidden="true" />Yeni ekle</button>}

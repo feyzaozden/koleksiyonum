@@ -40,7 +40,7 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
  function refresh(){setAttempt(v=>v+1)}
  async function act(task){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await task();refresh()}catch(err){setError(err.message);if(err.status===409)refresh()}finally{lock.current=false;setBusy(false)}}
  function openEditor(p){setName(p?.name||'');setDescription(p?.description||'');setEditor(p||{});setChoosingSongs(false);setDeleting(false)}
- async function save(e){e.preventDefault();await act(async()=>{const data=await write(editor.id?'edit':'create',{...(editor.id?{id:editor.id,revision:current?.revision||editor.revision}:{}),name,description});setSelected(data.playlist.id);setEditor(null);setNotice('Liste kaydedildi.')})}
+ async function save(e){e.preventDefault();await act(async()=>{const data=await write(editor.id?'edit':'create',{...(editor.id?{id:editor.id,revision:current?.revision||editor.revision}:{}),name,description});setSelected(data.playlist.id);setEditor(null)})}
  const cover=p=>'/api/collection/playlists/cover?id='+p.id+'&v='+p.revision
  const membership=(op,item)=>act(()=>write(op,{id:current.id,revision:current.revision,item_id:String(item.id)}))
  async function playList(p){setError('');try{const detail=await read('get',{id:p.id});const queue=normalize(detail.items);if(queue.length)setPlaying({queue});else setNotice('Bu listede henüz şarkı yok.')}catch(err){setError(err.message)}}
@@ -89,7 +89,7 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
     {deleting&&<div role="group"><p>“{current.name}” listesini silmek istiyor musun? Şarkıların koleksiyonunda kalır.</p><button type="button" disabled={busy} onClick={()=>setDeleting(false)}>Vazgeç</button><button type="button" disabled={busy||loading} onClick={()=>act(async()=>{await write('delete',{id:current.id,revision:current.revision});setDeleting(false);setEditor(null);setSelected(null)})}>Listeyi sil</button></div>}
    </>}
   </Dialog>}
-  {picker&&<Dialog title="Çalma listesine ekle" busy={busy} onClose={()=>setPicker(null)}>{error&&<p role="alert">{error}</p>}{lists.map(p=><button type="button" className="btn-cancel" disabled={busy||loading} key={p.id} onClick={()=>act(async()=>{await write('add',{id:p.id,revision:p.revision,item_id:String(picker.id)});setPicker(null);setNotice('Şarkı listeye eklendi.')})}>{p.name}</button>)}{!lists.length&&<p>Önce bir çalma listesi oluştur.</p>}</Dialog>}
+  {picker&&<Dialog title="Çalma listesine ekle" busy={busy} onClose={()=>setPicker(null)}>{error&&<p role="alert">{error}</p>}{lists.map(p=><button type="button" className="btn-cancel" disabled={busy||loading} key={p.id} onClick={()=>act(async()=>{await write('add',{id:p.id,revision:p.revision,item_id:String(picker.id)});setPicker(null)})}>{p.name}</button>)}{!lists.length&&<p>Önce bir çalma listesi oluştur.</p>}</Dialog>}
   {playing&&<MusicPlayer {...playing} onClose={()=>setPlaying(null)} onSaved={item=>{onSaved?.(item);refresh()}}/>}
  </section>
 }
