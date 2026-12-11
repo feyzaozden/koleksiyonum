@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { CircleCheck, Heart, HeartOff, ListMinus, ListPlus, MoreHorizontal, Pencil, Search, Trash2 } from 'lucide-react'
 
+// Kartın "⋯" menüsü. Sıra: Düzenle, Bitirdim, Favoriler, IMDb (film/dizi), çalma listesi (müzik), Sil.
 export default function ItemMenu({ item, onEdit, onDelete, onFinish, onPlaylist, onRemoveFromPlaylist, onFavorite, favoriteBusy=false }) {
   const [open, setOpen] = useState(false)
   const root = useRef(null), button = useRef(null), id = useId()
@@ -11,17 +12,18 @@ export default function ItemMenu({ item, onEdit, onDelete, onFinish, onPlaylist,
     document.addEventListener('pointerdown', outside); document.addEventListener('keydown', escape)
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
   }, [open])
+  const run = action => () => { action(); setOpen(false) }
+  const screen = ['film', 'dizi'].includes(item.category)
   return <div className="item-overflow" ref={root} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
-    <button type="button" ref={button} className="item-overflow-toggle" aria-label={`${item.title} işlemleri`} aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}><MoreHorizontal aria-hidden="true" /></button>
+    <button type="button" ref={button} className="item-overflow-toggle" aria-label={`${item.title} için seçenekler`} aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}><MoreHorizontal aria-hidden="true" /></button>
     {open && <div className="item-overflow-panel" id={id}>
-      {onFavorite && <button type="button" disabled={favoriteBusy} onClick={() => { onFavorite(item, !item.featured_at); setOpen(false) }}>{item.featured_at ? 'Favorilerden çıkar' : 'Favorilere ekle'}</button>}
-      {onPlaylist && <button type="button" onClick={() => { onPlaylist(); setOpen(false) }}>Çalma listesine ekle</button>}
-      {onRemoveFromPlaylist && <button type="button" onClick={() => { onRemoveFromPlaylist(); setOpen(false) }}>Listeden çıkar</button>}
-      {onFinish && item.category !== 'muzik' && item.status !== 'bitti' && <button type="button" onClick={() => { onFinish(); setOpen(false) }}>{item.category === 'dizi' ? 'Diziyi bitirdim' : 'Bitirdim'}</button>}
-      {item.category !== 'muzik' && <a className="imdb" href={`https://www.imdb.com/find?q=${encodeURIComponent(item.title)}&s=tt`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>IMDb’de ara</a>}
-      <a className="yt" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(item.category === 'muzik' ? [item.creator, item.title].filter(Boolean).join(' ') : item.title + ' fragman trailer')}`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>YouTube’da ara</a>
-      <button type="button" className="edit" onClick={() => { onEdit(); setOpen(false) }}>Düzenle</button>
-      <button type="button" className="delete" onClick={() => { onDelete(); setOpen(false) }}>Sil</button>
+      <button type="button" onClick={run(onEdit)}><Pencil aria-hidden="true" />Düzenle</button>
+      {onFinish && item.category !== 'muzik' && item.status !== 'bitti' && <button type="button" onClick={run(onFinish)}><CircleCheck aria-hidden="true" />{item.category === 'dizi' ? 'Diziyi bitirdim' : 'Bitirdim'}</button>}
+      {onFavorite && <button type="button" disabled={favoriteBusy} onClick={run(() => onFavorite(item, !item.featured_at))}>{item.featured_at ? <HeartOff aria-hidden="true" /> : <Heart aria-hidden="true" />}{item.featured_at ? 'Favorilerden çıkar' : 'Favorilere ekle'}</button>}
+      {screen && <a href={`https://www.imdb.com/find?q=${encodeURIComponent(item.title)}&s=tt`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}><Search aria-hidden="true" />IMDb’de ara</a>}
+      {onPlaylist && <button type="button" onClick={run(onPlaylist)}><ListPlus aria-hidden="true" />Çalma listesine ekle</button>}
+      {onRemoveFromPlaylist && <button type="button" onClick={run(onRemoveFromPlaylist)}><ListMinus aria-hidden="true" />Listeden çıkar</button>}
+      <button type="button" className="delete" onClick={run(onDelete)}><Trash2 aria-hidden="true" />Sil</button>
     </div>}
   </div>
 }

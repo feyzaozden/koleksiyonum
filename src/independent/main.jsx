@@ -8,22 +8,19 @@ import ImdbOverview from './ImdbOverview'
 import FilterBar from '../components/FilterBar'
 import { MonthlyActivity } from '../components/StatsBar'
 import { FriendsTile, RecentCarousel } from './HomeOverview'
-import ItemNote from '../components/ItemNote'
+import CollectionCard from '../components/CollectionCard'
 import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
-import { progressSummary } from '../utils/progress'
-import { Avatar, DateText, ItemCover, Rating, StatusBadge } from '../components/ui'
+import { Avatar } from '../components/ui'
 import { ChevronDown, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem } from './client'
-import ItemProgress, { ProgressDialog } from '../components/ItemProgress'
+import { ProgressDialog } from '../components/ItemProgress'
 import ItemFormDialog from './ItemFormDialog'
-import ItemMenu from './ItemMenu'
 import DeleteConfirm from '../components/DeleteConfirm'
 import tmdbLogo from '../../public/tmdb.svg?inline'
 import ProfileDialog from './ProfileDialog'
 import SocialDialog from './SocialDialog'
 import useEngagement from './useEngagement'
-import ItemEngagement from './ItemEngagement'
 import NotificationsDialog from './NotificationsDialog'
 import useNotificationCount from './useNotificationCount'
 import MusicPlayer from './MusicPlayer'
@@ -201,40 +198,19 @@ function CollectionApp() {
       </div>}
     </section>}
     <section className="workspace-library" hidden={page !== 'collection'} aria-label="Koleksiyonum" data-type={tab.type}>
-    <div className="type-tabs" role="group" aria-label="İçerik türü">{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} data-type={value.type} className="type-tab" aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>
-      <value.Icon aria-hidden="true" /><span>{value.label}</span><span className="type-tab-count">{items.filter(item => item.category === key).length}</span>
-    </button>)}</div>
+    <FilterBar category={category} counts={statusCounts} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort}
+      onNew={!loading && !error ? () => setEditor({ category, item: null }) : undefined}
+      tabs={<div className="type-tabs" role="group" aria-label="İçerik türü">{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} data-type={value.type} className="type-tab" aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>
+        <span>{TAB_NAMES[key]}</span><span className="type-tab-count">{items.filter(item => item.category === key).length}</span>
+      </button>)}</div>} />
+    <p role="status" className="notice">{notice}</p>
     <div className="main">
-    {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth">Giriş yap</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>Tekrar dene</button>}</div> : <>
-      {category==='muzik'?<MusicLibrary ownItems={items} onFavorite={favorite} favoriteBusy={favoriteBusy} onNew={()=>setEditor({category:'muzik',item:null})} onEdit={item=>setEditor({category:'muzik',item})} onDelete={setDeleting} onSaved={saved=>setItems(previous=>previous.map(item=>String(item.id)===String(saved.id)?saved:item))}/>:<>
-      <p role="status" className="notice">{notice}</p>
-      <FilterBar category={category} counts={statusCounts} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort} onNew={() => setEditor({ category, item: null })} />
-      <div className="items-grid">{visible.map(item => <article className="item-card" key={item.id} data-type={tab.type}>
-        <ItemCover item={item} className="item-card-cover" alt={item.title + ' afişi'} />
-        <div className="item-body">
-          <div className="item-head">
-            <div className="item-heading">
-              <h3 className="item-title">{item.title}</h3>
-              {(item.creator || item.year) && <p className="item-meta">{[item.creator, item.year].filter(Boolean).join(' · ')}</p>}
-            </div>
-            <div className="item-head-actions">
-              <StatusBadge category={item.category} status={item.status} />
-              <ItemMenu item={item} onFavorite={favorite} favoriteBusy={favoriteBusy} onFinish={() => setFinishing(item)} onEdit={() => setEditor({ category: item.category, item })} onDelete={() => setDeleting(item)} />
-            </div>
-          </div>
-          {(progressSummary(item) || item.rating != null || item.start_date || item.end_date) && <p className="item-facts">
-            {progressSummary(item) && <span>{progressSummary(item)}</span>}
-            <Rating value={item.rating} />
-            {item.start_date && <span>Başladı: <DateText value={item.start_date} /></span>}
-            {item.end_date && <span>Bitti: <DateText value={item.end_date} /></span>}
-          </p>}
-          {item.note && <ItemNote note={item.note} />}
-          <div className="item-footer">
-            <ItemProgress item={item} isOwner onSave={(id, patch) => progress(id, patch, item)} />
-            <ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} />
-          </div>
-        </div>
-      </article>)}</div>
+    {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth">Giriş yap</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>Tekrar dene</button>}</div>
+    : category === 'muzik' ? <MusicLibrary ownItems={items} songs={visible} search={search} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
+    : <>
+      <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} engagement={engagement}
+        menu={{ onFavorite: favorite, favoriteBusy, onFinish: () => setFinishing(item), onEdit: () => setEditor({ category: item.category, item }), onDelete: () => setDeleting(item) }}
+        onProgress={(id, patch) => progress(id, patch, item)} />)}</div>
       {!visible.length && <div className="empty">
         {search || statusFilter !== 'tumu' ? <SearchX aria-hidden="true" className="empty-icon" /> : <tab.Icon aria-hidden="true" className="empty-icon" />}
         <h3>{search || statusFilter !== 'tumu' ? 'Eşleşen içerik bulunamadı' : 'Koleksiyon boş'}</h3>
@@ -242,7 +218,6 @@ function CollectionApp() {
           ? <button type="button" className="btn-cancel empty-clear-filters" onClick={() => { setSearch(''); setStatusFilter('tumu') }}>Filtreleri temizle</button>
           : <p>İlk içeriğini eklemek için “Yeni ekle” butonunu kullan.</p>}
       </div>}
-      </>}
     </>}
     </div>
     </section>
@@ -259,6 +234,7 @@ function CollectionApp() {
   </div>
 }
 
+const TAB_NAMES = { kitap: 'Kitaplar', film: 'Filmler', dizi: 'Diziler', muzik: 'Müzik' }
 const PAGE_TITLES = { collection: 'Koleksiyonum', discover: 'Keşfet', ranking: 'Sıralama', profile: 'Profilim', notifications: 'Bildirimlerim', privacy: 'Gizlilik politikası' }
 
 function openFriend(person) {

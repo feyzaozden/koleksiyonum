@@ -22,7 +22,7 @@ export default function ItemNote({ note }) {
     return () => { active = false; observer.disconnect() }
   }, [note, expanded])
   return <div className="item-note-block">
-    <p ref={paragraph} id={id} className={'item-note' + (expanded ? '' : ' item-note-clamped')}>&quot;{note}&quot;</p>
+    <p ref={paragraph} id={id} className={'item-note' + (expanded ? '' : ' item-note-clamped')}>{note}</p>
     {overflows && <button type="button" className="item-note-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(value => !value)}>{expanded ? 'Daha az göster' : 'Devamını göster'}</button>}
   </div>
 }

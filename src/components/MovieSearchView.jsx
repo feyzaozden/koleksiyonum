@@ -2,7 +2,7 @@ import { Film, Tv } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 
-export default function MovieSearchView({ getMovies, category = 'film', onSelect, onPendingChange, onManual, disabled, initialQuery = '', posterMode = false }) {
+export default function MovieSearchView({ getMovies, category = 'film', onSelect, onPendingChange, onManual, disabled, initialQuery = '', posterMode = false, allowManual = true }) {
   const isSeries = category === 'dizi'
   const queryId = useId()
   const label = isSeries ? 'Dizi' : 'Film'
@@ -69,7 +69,7 @@ export default function MovieSearchView({ getMovies, category = 'film', onSelect
   return <section className="movie-search" aria-label={`${label} arama`} onKeyDown={(e) => e.stopPropagation()}>
     <div className="movie-search-heading">
       <label htmlFor={queryId}>{manual ? (isSeries ? 'Dizini elle ekle' : 'Filmini elle ekle') : `${label} ara`}</label>
-      {!posterMode && <button type="button" className="movie-search-switch" disabled={disabled || selecting} onClick={() => {
+      {!posterMode && allowManual && <button type="button" className="movie-search-switch" disabled={disabled || selecting} onClick={() => {
         setManual(!manual); setQuery(''); setSelected(''); onManual?.()
       }}>{manual ? `${label} aramaya dön` : 'Kendim eklemek istiyorum'}</button>}
     </div>
@@ -78,7 +78,7 @@ export default function MovieSearchView({ getMovies, category = 'film', onSelect
         autoComplete="off" value={query} disabled={disabled || selecting} onChange={(e) => { setQuery(e.target.value); setSelected('') }} />
       <div role="status" aria-live="polite">
         {selecting ? `${label} bilgileri alınıyor…` : loading ? `${plural} aranıyor…` : selected}
-        {!loading && searched && !results.length && `${label} bulunamadı. Özgün adıyla arayabilir veya elle ekleyebilirsin.`}
+        {!loading && searched && !results.length && (allowManual ? `${label} bulunamadı. Özgün adıyla arayabilir veya elle ekleyebilirsin.` : `${label} bulunamadı. Özgün adıyla aramayı dene.`)}
       </div>
       {error && <div className="auth-error" role="alert">{error} <button type="button" className="movie-search-switch" disabled={selecting || disabled} onClick={() => setRetry((value) => value + 1)}>Tekrar dene</button></div>}
       {results.length > 0 && <ul className="movie-search-results" aria-label={`Bulunan ${isSeries ? 'diziler' : 'filmler'}`}>

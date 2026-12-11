@@ -79,7 +79,7 @@ export function ProgressDialog({ item, finish, onClose, onSave }) {
   </dialog>
 }
 
-export default function ItemProgress({ item, isOwner, onSave }) {
+export default function ItemProgress({ item, isOwner, onSave, bar = true }) {
   const [mode, setMode] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -110,7 +110,7 @@ export default function ItemProgress({ item, isOwner, onSave }) {
       if (series && p.position != null && !lastEpisode) advance()
       else { setUndo(null); setMode('edit') }
     }}>{p.position == null ? 'İlerleme ekle' : series && !lastEpisode ? 'Bölümü bitirdim' : 'İlerlemeyi güncelle'}</button>}
-    {item.status !== 'bitti' && !series && p.position != null && p.total > 0 && <progress value={p.position} max={p.total} aria-label={`${item.title} ilerlemesi`} />}
+    {bar && item.status !== 'bitti' && !series && p.position != null && p.total > 0 && <progress value={p.position} max={p.total} aria-label={`${item.title} ilerlemesi`} />}
     {undo && <span className="progress-undo" role="status">Bölüm güncellendi. <button type="button" disabled={busy} onClick={() => advance(true)}>Geri al</button></span>}
     {error && <p className="auth-error" role="alert">{error}</p>}
     {mode && <ProgressDialog item={item} finish={mode === 'finish'} onClose={() => setMode(null)} onSave={onSave} />}

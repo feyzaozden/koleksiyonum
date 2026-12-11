@@ -49,7 +49,7 @@
 /* Puan girişi */
 .star-input { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
 .star-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.star-input label { display: grid; place-items: center; width: 28px; height: 28px; color: var(--line); cursor: pointer; transition: color var(--dur) var(--ease); }
+.star-input label { display: grid; place-items: center; width: 28px; height: 28px; color: var(--line-dashed); cursor: pointer; transition: color var(--dur) var(--ease); }
 .star-input label .lucide { width: 22px; height: 22px; fill: currentColor; }
 .star-input label:hover, .star-input label:hover ~ label, .star-input input:checked ~ label { color: var(--star); }
 .star-input input:focus-visible + label { outline: 2px solid var(--accent); border-radius: var(--radius-sm); }

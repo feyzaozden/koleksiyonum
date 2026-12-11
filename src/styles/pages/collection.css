@@ -1,8 +1,37 @@
 /* Koleksiyonum */
 .workspace-library .main { min-width: 0; }
+.workspace-library > .notice:not(:empty) { margin: calc(var(--space-2) * -1) 0 var(--space-3); }
+.workspace-library:has(.music-player[open]) { padding-bottom: 280px; }
 
 /* İçerik ekleme / düzenleme penceresi */
-.add-item-dialog .add-form > p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.add-item-dialog .add-form fieldset > .btn-cancel { align-self: flex-start; margin-top: calc(var(--space-3) * -1); }
-.add-item-dialog .add-form fieldset > .field-label { margin-bottom: calc(var(--space-3) * -1); }
-@media (max-width: 600px) { .form-row > label { flex-basis: 100%; } }
+.add-item-dialog .add-form { gap: var(--space-4); }
+.add-item-dialog .add-form fieldset { gap: var(--space-4); }
+.catalog-box { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--surface-2); }
+.catalog-box .movie-search { padding-bottom: 0; border-bottom: 0; }
+.catalog-box .movie-search-heading label { font-size: var(--text-sm); font-weight: 600; color: var(--text); }
+.catalog-box input[type="search"], .catalog-box .music-search-bar input { border-color: transparent; background: var(--surface); }
+.catalog-box .movie-search-results { display: grid; gap: 2px; border: 0; }
+.catalog-box .movie-search-results li + li { border-top: 0; }
+.catalog-box .movie-search-result { padding: var(--space-2); border-radius: var(--radius-md); background: transparent; }
+.catalog-box .movie-search-result:hover { background: var(--surface); }
+.catalog-box .movie-search-result img, .catalog-box .movie-search-poster { width: 30px; height: 45px; border-radius: 4px; }
+.catalog-box .music-result { border: 0; background: transparent; border-radius: var(--radius-md); }
+.catalog-box .music-result:hover:not(:disabled) { background: var(--surface); }
+.catalog-picked { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--accent-soft); font-size: var(--text-sm); }
+.catalog-picked .lucide { width: 18px; height: 18px; flex: none; }
+.catalog-picked span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.catalog-hint { color: var(--text-muted); font-size: var(--text-sm); }
+.link-button { padding: var(--space-1) 0; border: 0; background: none; color: var(--text-muted); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; }
+.link-button:hover { color: var(--text); }
+.form-row-title { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-3); }
+.add-item-dialog .form-row-title > label { flex: none; }
+.rating-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.rating-row .field-label { color: var(--text-muted); font-weight: 500; }
+.rating-row strong { font-size: var(--text-sm); font-weight: 600; }
+.add-item-dialog .form-date-label { color: var(--text-muted); font-weight: 500; }
+.add-item-dialog .date-segments { border-color: var(--line-strong); border-radius: var(--radius-md); }
+@media (max-width: 600px) {
+  .form-row > label { flex-basis: 100%; }
+  .form-row-title { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .form-row-title > label:first-child { grid-column: 1 / -1; }
+}

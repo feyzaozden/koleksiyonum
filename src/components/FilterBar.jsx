@@ -1,31 +1,66 @@
-import { Plus } from 'lucide-react'
+// Koleksiyonum araç çubuğu: tür sekmeleri, arama, "Durum" ve "Sırala" açılır menüleri;
+// "Yeni ekle" bu iki menünün hemen altında, ikisinin toplam genişliğinde durur.
+import { useEffect, useId, useRef, useState } from 'react'
+import { Check, ChevronDown, Plus } from 'lucide-react'
 import { TABS } from '../constants/tabs'
-import { Chip, SearchField, Select } from './ui'
+import { SearchField } from './ui'
 
 const SORTS = [
   ['newest', 'En yeni'],
   ['oldest', 'En eski'],
   ['az', 'A → Z'],
   ['za', 'Z → A'],
-  ['rating_high', 'Puan (yüksekten düşüğe)'],
-  ['rating_low', 'Puan (düşükten yükseğe)'],
+  ['rating_high', 'Yüksek puan'],
+  ['rating_low', 'Düşük puan'],
 ]
 
-export default function FilterBar({ search, onSearchChange, statusFilter, onStatusFilterChange, sort, onSortChange, category, counts, onNew }) {
-  const music = category === 'muzik'
-  const statuses = [['tumu', 'Tümü'], ...Object.entries(TABS[category].statusLabels)]
-  return <div className="filter-bar" role="group" aria-label="Koleksiyon arama ve filtreleri">
-    {!music && <div className="chip-row" role="group" aria-label="Duruma göre filtrele">
-      {statuses.map(([value, label]) => <Chip key={value} selected={statusFilter === value} count={counts?.[value]} onClick={() => onStatusFilterChange(value)}>{label}</Chip>)}
+const SEARCH_LABELS = { kitap: 'Kitaplarında ara', film: 'Filmlerinde ara', dizi: 'Dizilerinde ara', muzik: 'Müziklerinde ara' }
+
+/** "Durum: Tümü ⌄" biçiminde açılır seçim; seçenekler menüde, yanında sayı. */
+function MenuSelect({ label, value, options, onChange }) {
+  const [open, setOpen] = useState(false)
+  const root = useRef(null), button = useRef(null), id = useId()
+  const current = options.find(option => option.value === value) || options[0]
+  useEffect(() => {
+    if (!open) return
+    root.current.querySelector('[aria-checked="true"]')?.focus()
+    const outside = event => { if (!root.current?.contains(event.target)) setOpen(false) }
+    const keys = event => {
+      if (event.key === 'Escape') { setOpen(false); button.current?.focus() }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        const list = [...root.current.querySelectorAll('[role="menuitemradio"]')]
+        const index = list.indexOf(document.activeElement)
+        list[(index + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', outside); document.addEventListener('keydown', keys)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', keys) }
+  }, [open])
+  return <div className="menu-select" ref={root}>
+    <button type="button" ref={button} className="menu-select-button" aria-haspopup="menu" aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>
+      <span className="menu-select-label">{label}:</span><strong>{current.label}</strong><ChevronDown aria-hidden="true" />
+    </button>
+    {open && <div className="menu-select-panel" role="menu" id={id} aria-label={label}>
+      {options.map(option => <button type="button" role="menuitemradio" key={option.value} aria-checked={option.value === value}
+        onClick={() => { onChange(option.value); setOpen(false); button.current?.focus() }}>
+        <span>{option.label}</span>
+        {option.count != null ? <span className="menu-select-count">{option.count}</span> : option.value === value && <Check aria-hidden="true" />}
+      </button>)}
     </div>}
-    <div className="toolbar">
-      <SearchField className="toolbar-search" value={search} onChange={onSearchChange}
-        label={music ? 'Şarkı, sanatçı, albüm veya not ara' : 'Başlık, yazar veya nota göre ara'}
-        placeholder={music ? 'Şarkı, sanatçı, albüm veya not ara…' : 'Başlık, yazar veya not ara…'} />
-      <Select aria-label="Sıralama ölçütü" value={sort} onChange={(event) => onSortChange(event.target.value)}>
-        {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </Select>
-      {onNew && <button type="button" className="btn-add" onClick={onNew}><Plus aria-hidden="true" />Yeni ekle</button>}
+  </div>
+}
+
+export default function FilterBar({ tabs, search, onSearchChange, statusFilter, onStatusFilterChange, sort, onSortChange, category, counts, onNew }) {
+  const music = category === 'muzik'
+  const statuses = [['tumu', 'Tümü'], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: counts?.[value] }))
+  return <div className="library-toolbar" role="group" aria-label="Koleksiyon arama ve filtreleri">
+    {tabs}
+    <SearchField className="library-search" value={search} onChange={onSearchChange} label={SEARCH_LABELS[category]} placeholder={SEARCH_LABELS[category]} />
+    <div className={'library-controls' + (music ? ' is-single' : '')}>
+      {!music && <MenuSelect label="Durum" value={statusFilter} options={statuses} onChange={onStatusFilterChange} />}
+      <MenuSelect label="Sırala" value={sort} options={SORTS.map(([value, label]) => ({ value, label }))} onChange={onSortChange} />
+      {onNew && <button type="button" className="btn-add library-add" onClick={onNew}><Plus aria-hidden="true" />Yeni ekle</button>}
     </div>
   </div>
 }

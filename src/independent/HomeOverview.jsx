@@ -1,19 +1,13 @@
 // Ana Sayfa: son eklenen 5 içeriğin kaydırmalı kartı, favoriler, aylık etkinlik ve arkadaşlar.
 import { useEffect, useRef, useState } from 'react'
 import { TABS } from '../constants/tabs'
-import { progressSummary } from '../utils/progress'
+import { progressPercent, progressSummary } from '../utils/progress'
 import { coverTone } from '../utils/cover'
 import { formatDate } from '../utils/format'
 import { Avatar, DateText, ItemCover, Rating } from '../components/ui'
 import { loadFriends, loadFriendItems } from './friendCollections'
 
 const photo = id => '/api/collection/social/photo?user_id=' + encodeURIComponent(id)
-
-function progressPercent(item) {
-  const p = item.progress || {}
-  if (item.category === 'dizi') return p.seasons && p.season ? Math.min(100, Math.round(p.season / p.seasons * 100)) : null
-  return p.total && p.position != null ? Math.min(100, Math.round(p.position / p.total * 100)) : null
-}
 
 /** Son eklenen 5 içerik: touchpad'de ya da parmakla yana kaydırılır, kart yerine oturur. */
 export function RecentCarousel({ items, onOpen }) {

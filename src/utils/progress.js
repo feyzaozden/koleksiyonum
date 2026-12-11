@@ -37,3 +37,10 @@ export function progressSummary(item) {
   if (item.category === 'kitap') return `${p.position}${p.total ? ` / ${p.total}` : ''} sayfa`
   return `${p.position}. dakika`
 }
+
+// İlerleme çubuğu için yüzde: kitap/film konum ÷ toplam, dizi sezon ÷ toplam sezon. Hesaplanamıyorsa null.
+export function progressPercent(item) {
+  const p = item.progress || {}
+  if (item.category === 'dizi') return p.seasons && p.season ? Math.min(100, Math.round(p.season / p.seasons * 100)) : null
+  return p.total && p.position != null ? Math.min(100, Math.round(p.position / p.total * 100)) : null
+}
