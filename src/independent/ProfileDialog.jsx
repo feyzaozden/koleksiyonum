@@ -6,6 +6,26 @@ import PrivacyForm from './PrivacyForm'
 import MyComments from './MyComments'
 import AdminContent from './AdminContent'
 import { Avatar } from '../components/ui'
+import { ImageUp, Trash2, X } from 'lucide-react'
+
+/** "Profil fotoğrafını değiştir" penceresi: Fotoğraf yükle / Fotoğrafı kaldır. */
+function PhotoDialog({ hasPhoto, onFile, onRemove, onClose }) {
+  const dialog = useRef(null), input = useRef(null)
+  useEffect(() => {
+    const element = dialog.current, opener = document.activeElement
+    element.showModal()
+    return () => { element.close(); if (opener?.isConnected) opener.focus({ preventScroll: true }) }
+  }, [])
+  return <dialog ref={dialog} className="delete-dialog photo-dialog" aria-labelledby="photo-dialog-title" onCancel={event => { event.preventDefault(); onClose() }}
+    onClick={event => { if (event.target === event.currentTarget) onClose() }}>
+    <div className="photo-dialog-head"><h2 id="photo-dialog-title">Profil fotoğrafı</h2><button type="button" className="icon-button" aria-label="Kapat" onClick={onClose}><X aria-hidden="true" /></button></div>
+    <div className="photo-dialog-options">
+      <input ref={input} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) onFile(file) }} />
+      <button type="button" onClick={() => input.current?.click()}><ImageUp aria-hidden="true" /><span><strong>Fotoğraf yükle</strong><small>JPG, PNG veya WebP, en fazla 5 MB</small></span></button>
+      <button type="button" className="is-danger" disabled={!hasPhoto} onClick={onRemove}><Trash2 aria-hidden="true" /><span><strong>Fotoğrafı kaldır</strong><small>{hasPhoto ? 'Baş harfin gösterilir' : 'Şu an fotoğraf yok'}</small></span></button>
+    </div>
+  </dialog>
+}
 
 export default function ProfileDialog({ onSaved }) {
   const locked = useRef(false)
@@ -13,7 +33,6 @@ export default function ProfileDialog({ onSaved }) {
   const [busy, setBusy] = useState(false), [attempt, setAttempt] = useState(0)
   const [photoMenuOpen, setPhotoMenuOpen] = useState(false)
   const [usernameTouched, setUsernameTouched] = useState(false)
-  const photoInput = useRef(null)
   const usernameError = usernameTouched && profile ? validateUsername(profile.username) : null
   async function photoChange(file) {
     if (locked.current) return
@@ -59,12 +78,9 @@ export default function ProfileDialog({ onSaved }) {
       <div className="independent-avatar-controls">
         <Avatar className="independent-avatar" name={profile.display_name || profile.username} src={profile.has_photo ? `/api/collection/profile/photo?v=${profile.revision}` : null} />
         <div className="workspace-photo-options">
-          <button type="button" className="btn-cancel" aria-expanded={photoMenuOpen} aria-controls="profile-photo-options" onClick={() => setPhotoMenuOpen(value => !value)}>Profil fotoğrafını değiştir</button>
-          <div id="profile-photo-options" hidden={!photoMenuOpen}>
-            <button type="button" className="btn-cancel" onClick={() => photoInput.current?.click()}>Fotoğraf yükle</button>
-            <button type="button" className="btn-cancel" disabled={!profile.has_photo} onClick={() => { setPhotoMenuOpen(false); photoChange(null) }}>Fotoğrafı kaldır</button>
-          </div>
-          <input ref={photoInput} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) { setPhotoMenuOpen(false); photoChange(file) } }} />
+          <button type="button" className="btn-cancel" aria-haspopup="dialog" onClick={() => setPhotoMenuOpen(true)}>Profil fotoğrafını değiştir</button>
+          {photoMenuOpen && <PhotoDialog hasPhoto={profile.has_photo} onClose={() => setPhotoMenuOpen(false)}
+            onFile={file => { setPhotoMenuOpen(false); photoChange(file) }} onRemove={() => { setPhotoMenuOpen(false); photoChange(null) }} />}
         </div>
       </div>
       <label>Kullanıcı adı<input autoCapitalize="none" autoCorrect="off" spellCheck={false} value={profile.username} onBlur={() => setUsernameTouched(true)} onChange={event => set('username', normalizeUsername(event.target.value))} aria-invalid={Boolean(usernameError)} aria-describedby={usernameError ? 'profile-username-error' : undefined} /></label>
