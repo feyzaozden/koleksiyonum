@@ -4,7 +4,7 @@
 
 - `staging` dalına push → lint + testler → Docker build → SSH ile imaj gönderimi → migration → backend değişimi → sağlık kontrolü.
 - master/staging hedefli PR → yalnız test. PR kodu sunucu anahtarını alamaz.
-- Deploy yalnız staging dalından yapılır. Ana siteyi güncellemez. master'a push mevcut Vercel yayınını tetikleyebileceğinden bu çalışma staging dalından gönderilmeli.
+- Deploy yalnız staging dalından yapılır. Ana siteyi güncellemez. Canlıya çıkış ve master'ın güncellenmesi `npm run release` ile yapılır (docs/production-operations.md).
 - Docker imajı commit SHA ile etiketlenir. Registry/PAT gerekmez, sıkıştırılmış imaj SSH ile taşınır.
 - GitHub concurrency ve sunucudaki flock eşzamanlı deploy'u önler.
 - Uygulama sağlık kontrolü başarısızsa önceki imaj geri alınır. Migrationlar otomatik geri alınmaz; geriye uyumlu olmalı. Migration öncesi yedek, gerçek veri taşınmadan ayrıca kurulmalı.
