@@ -17,6 +17,12 @@ $sshOptions = @('-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', '-o', 'Connec
 New-Item -ItemType Directory -Force $dest | Out-Null
 $log = Join-Path $dest 'kontrol.log'
 
+# Runs a native command without PowerShell 5.1 turning its stderr into a terminating error.
+function Invoke-Quiet([scriptblock]$command) {
+  $ErrorActionPreference = 'Continue'
+  & $command 2>$null
+}
+
 function Write-Log([string]$text) {
   $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm') $text"
   Add-Content -Path $log -Value $line -Encoding UTF8
@@ -35,7 +41,7 @@ $problems = @()
 try {
   if (-not (Test-Path $key)) { throw "SSH anahtarı bulunamadı: $key" }
 
-  $names = ssh @sshOptions $server "ls -1 $remoteDir"
+  $names = Invoke-Quiet { ssh @sshOptions $server "ls -1 $remoteDir" }
   if ($LASTEXITCODE -ne 0) { throw 'Sunucuya bağlanılamadı (SSH). İnternet bağlantısını ve ssh-agent kurulumunu kontrol et.' }
   $dumps = @($names | Where-Object { $_ -match '^production-[0-9]{8}-[0-9]{6}-[a-z-]+\.dump$' })
   if ($dumps.Count -eq 0) { throw 'Sunucuda hiç yedek yok.' }
@@ -44,9 +50,9 @@ try {
   foreach ($name in $dumps) {
     $local = Join-Path $dest $name
     if (Test-Path $local) { continue }
-    scp -q @sshOptions "${server}:$remoteDir/$name" "$local.partial"
+    Invoke-Quiet { scp -q @sshOptions "${server}:$remoteDir/$name" "$local.partial" }
     if ($LASTEXITCODE -ne 0) { throw "$name indirilemedi." }
-    scp -q @sshOptions "${server}:$remoteDir/$name.sha256" "$local.sha256"
+    Invoke-Quiet { scp -q @sshOptions "${server}:$remoteDir/$name.sha256" "$local.sha256" }
     if ($LASTEXITCODE -ne 0) { throw "$name.sha256 indirilemedi." }
     $expected = ((Get-Content "$local.sha256" -Raw).Trim() -split '\s+')[0]
     $actual = (Get-FileHash "$local.partial" -Algorithm SHA256).Hash.ToLower()
@@ -57,7 +63,7 @@ try {
   Write-Log "İndirildi: $new yeni yedek. Klasör: $dest"
 
   $status = @{}
-  ssh @sshOptions $server 'koleksiyonum-ops-status' | ForEach-Object {
+  Invoke-Quiet { ssh @sshOptions $server 'koleksiyonum-ops-status' } | ForEach-Object {
     if ($_ -match '^([A-Z_]+)=(.*)$') { $status[$Matches[1]] = $Matches[2] }
   }
   if ($status.Count -eq 0) { throw 'Sunucudan durum bilgisi alınamadı (koleksiyonum-ops-status kurulu mu?).' }

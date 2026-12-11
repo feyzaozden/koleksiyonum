@@ -8,7 +8,8 @@ $server = 'ubuntu@15.235.94.106'
 $script = (Resolve-Path (Join-Path $PSScriptRoot 'pull-backups.ps1')).Path
 
 # Zamanlanmış görev şifre soramaz: anahtar ssh-agent'a yüklenmiş olmalı.
-ssh -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -i $key $server 'true' 2>$null
+# PowerShell 5.1 turns redirected stderr of a native command into an error; ignore it here.
+& { $ErrorActionPreference = 'Continue'; ssh -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -i $key $server 'true' 2>$null }
 if ($LASTEXITCODE -ne 0) {
   Write-Host 'Sunucuya şifresiz bağlanılamadı. Anahtarı bir kez ssh-agent''a yükle:'
   Write-Host '  1. PowerShell''i "Yönetici olarak çalıştır" ile aç ve şunu yaz:'
