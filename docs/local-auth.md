@@ -1,6 +1,6 @@
 # Bağımsız kayıt ve oturum denemesi
 
-Adres: http://localhost:3001/auth-lab
+Adres: http://localhost:5173/auth-lab (`npm run dev` ile; bkz. docs/local-development.md)
 
 Bu ekran Supabase kullanmaz. Canlı kullanıcılar burada yoktur. Farklı bir deneme şifresiyle
 test hesabı oluştur; gerçek hesabının şifresini kullanman gerekmez. E-posta gönderimi yoktur.
