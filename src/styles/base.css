@@ -1,7 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* tokens.css'te hata ve silme için renk yok. Bu değerler eskiden CSS'in birçok yerine dağılmıştı;
-   yeni değer eklenmedi, yalnızca tek yerde toplandı. Tasarım kararı bekliyor. */
+/* Hata ve silme renkleri: tokens.css'te karşılığı yok; bu kırmızı tonlarla kalınmasına karar verildi (11 Ara 2026).
+   Yalnızca hata mesajı ve silme işlemlerinde kullanılır, başka yerde kullanma. */
 :root {
   --legacy-danger: #a4422f;
   --legacy-danger-hover: #843323;
