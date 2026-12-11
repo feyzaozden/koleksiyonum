@@ -7,14 +7,14 @@
 .home-carousel-track { display: flex; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; border-radius: var(--radius-xl); scrollbar-width: none; }
 .home-carousel-track::-webkit-scrollbar { display: none; }
 .home-slide { flex: 0 0 100%; scroll-snap-align: start; display: flex; align-items: center; gap: var(--space-5); min-width: 0; padding: var(--space-5) var(--space-6); border-radius: var(--radius-xl); background: var(--slide, var(--cover-6)); color: var(--text-on-dark); }
-.home-slide-cover { width: 124px; height: 186px; border-radius: var(--radius-sm); box-shadow: 0 12px 24px -12px rgb(0 0 0 / .5); }
-.home-slide-cover.is-placeholder { background: color-mix(in srgb, var(--slide, var(--cover-6)) 70%, black); }
+.home-slide-cover { width: 124px; height: 186px; border-radius: var(--radius-sm); box-shadow: var(--shadow-lift); }
+.home-slide-cover.is-placeholder { background: color-mix(in srgb, var(--slide, var(--cover-6)) 70%, var(--text)); }
 .home-slide-body { flex: 1; min-width: 0; }
 .home-slide-meta { font-size: var(--text-sm); opacity: .85; }
 .home-slide-title { margin-top: var(--space-2); font-size: var(--text-hero); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .home-slide-sub { margin-top: var(--space-2); font-size: var(--text-base); opacity: .88; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-slide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-5); }
-.home-slide-progress { width: min(260px, 100%); height: 4px; border-radius: var(--radius-pill); background: rgb(255 255 255 / .25); }
+.home-slide-progress { width: min(260px, 100%); height: 4px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text-on-dark) 25%, transparent); }
 .home-slide-progress span { display: block; height: 100%; border-radius: inherit; background: var(--text-on-dark); }
 .home-slide .rating { color: var(--text-on-dark); }
 .home-slide-button { height: var(--control-h); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: var(--text-sm); font-weight: 600; transition: transform var(--dur) var(--ease); }
