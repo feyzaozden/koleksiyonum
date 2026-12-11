@@ -43,7 +43,7 @@ try {
 
   $names = Invoke-Quiet { ssh @sshOptions $server "ls -1 $remoteDir" }
   if ($LASTEXITCODE -ne 0) { throw 'Sunucuya bağlanılamadı (SSH). İnternet bağlantısını ve ssh-agent kurulumunu kontrol et.' }
-  $dumps = @($names | Where-Object { $_ -match '^production-[0-9]{8}-[0-9]{6}-[a-z-]+\.dump$' })
+  $dumps = @($names | Where-Object { $_ -cmatch '^production-[0-9]{8}-[0-9]{6}-[a-z-]+\.dump$' })
   if ($dumps.Count -eq 0) { throw 'Sunucuda hiç yedek yok.' }
 
   $new = 0
@@ -64,7 +64,7 @@ try {
 
   $status = @{}
   Invoke-Quiet { ssh @sshOptions $server 'koleksiyonum-ops-status' } | ForEach-Object {
-    if ($_ -match '^([A-Z_]+)=(.*)$') { $status[$Matches[1]] = $Matches[2] }
+    if ($_ -cmatch '^([A-Z_]+)=(.*)$') { $status[$Matches[1]] = $Matches[2] }
   }
   if ($status.Count -eq 0) { throw 'Sunucudan durum bilgisi alınamadı (koleksiyonum-ops-status kurulu mu?).' }
 

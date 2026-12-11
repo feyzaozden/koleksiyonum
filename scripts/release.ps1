@@ -22,7 +22,7 @@ if ($answer -ne 'evet') { Write-Host 'Vazgeçildi.'; exit 0 }
 $output = @()
 ssh -t -o IdentitiesOnly=yes -i $key $server 'sudo /usr/local/sbin/koleksiyonum-release' | Tee-Object -Variable output
 $code = $LASTEXITCODE
-$line = $output | Where-Object { $_ -match '^RELEASED_SHA=([0-9a-f]{40})' } | Select-Object -Last 1
+$line = $output | Where-Object { $_ -cmatch '^RELEASED_SHA=([0-9a-f]{40})' } | Select-Object -Last 1
 if ($code -ne 0 -or -not $line) { throw "Canlıya çıkış tamamlanmadı (çıkış kodu $code). master değiştirilmedi." }
 $sha = ([regex]::Match($line, '[0-9a-f]{40}')).Value
 
