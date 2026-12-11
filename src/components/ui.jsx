@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { ChevronDown, CircleCheck, Search, Star, X } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { formatDate, formatFullDate, formatRating } from '../utils/format'
+import { coverTone } from '../utils/cover'
 
-/** Tek boyutlu çip: --control-h, --radius-pill; seçili = --forest zemin. */
+/** Tek boyutlu çip: --pill-h, --radius-pill; seçili = --accent zemin. */
 export function Chip({ selected = false, count, icon: Icon, className = '', children, ...props }) {
   return <button type="button" className={'chip' + (className ? ' ' + className : '')} aria-pressed={selected} {...props}>
     {Icon && <Icon aria-hidden="true" className="chip-icon" />}
@@ -61,20 +62,19 @@ export function DateText({ value, prefix = '' }) {
 
 const POSTER = /^\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/
 
-/** Kapak ya da türe göre ikonlu --type-soft zemin. Boyut CSS'te sınıfla verilir. */
+/** Kapak görseli; yoksa içeriğin adının ve yaratıcısının yazılı olduğu renkli yer tutucu. Boyut CSS'te sınıfla verilir. */
 export function ItemCover({ item, className = '', alt = '' }) {
   const [failed, setFailed] = useState(false)
   const tab = TABS[item.category]
-  const Icon = tab?.Icon
   const poster = !failed && POSTER.test(item.poster_path || '')
-  return <span className={'item-cover' + (className ? ' ' + className : '')} data-type={tab?.type}>
+  return <span className={'item-cover' + (poster ? '' : ' is-placeholder') + (className ? ' ' + className : '')} data-type={tab?.type} style={{ '--type': coverTone(item) }}>
     {poster
       ? <img src={'https://image.tmdb.org/t/p/w185' + item.poster_path} alt={alt} loading="lazy" onError={() => setFailed(true)} />
-      : Icon && <Icon aria-hidden="true" className="item-cover-icon" />}
+      : <span className="item-cover-text" aria-hidden="true"><strong>{item.title}</strong>{item.creator && <small>{item.creator}</small>}</span>}
   </span>
 }
 
-/** Fotoğraf yoksa baş harfli --mint daire. */
+/** Fotoğraf yoksa baş harfli daire. */
 export function Avatar({ name, src, className = '' }) {
   const [failed, setFailed] = useState(false)
   return <span className={'avatar' + (className ? ' ' + className : '')} aria-hidden="true">

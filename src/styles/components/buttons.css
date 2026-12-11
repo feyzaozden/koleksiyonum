@@ -1,17 +1,18 @@
-/* Butonlar: ana eylem --forest (ekranda en fazla bir tane), ikincil yüzey + çizgi, tehlike, ikon */
+/* Butonlar: ana eylem --accent (ekranda en fazla bir tane), ikincil açık gri, tehlike, ikon */
 .btn-add, .btn-save, .auth-btn,
 .btn-cancel, .progress-primary, .btn-danger,
 :where(.workspace) button:not([class]) {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   min-height: var(--control-h); padding: 0 var(--space-4);
-  border: 1px solid var(--line); border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--text);
-  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; line-height: 1.2; white-space: nowrap; text-decoration: none;
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  background: var(--surface-2); color: var(--text);
+  font-family: var(--font); font-size: var(--text-sm); font-weight: 600; line-height: 1.2; white-space: nowrap; text-decoration: none;
   transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
-.btn-add, .btn-save, .auth-btn { border-color: var(--forest); background: var(--forest); color: var(--text-on-dark); }
-.btn-add:hover:not(:disabled), .btn-save:hover:not(:disabled), .auth-btn:hover:not(:disabled) { border-color: var(--forest-hover); background: var(--forest-hover); }
-.btn-cancel:hover:not(:disabled), .progress-primary:hover:not(:disabled), :where(.workspace) button:not([class]):hover:not(:disabled) { background: var(--mint); }
+.btn-add, .btn-save, .auth-btn { border-color: var(--accent); background: var(--accent); color: var(--text-on-dark); }
+.btn-add:hover:not(:disabled), .btn-save:hover:not(:disabled), .auth-btn:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); }
+.btn-cancel:hover:not(:disabled), .progress-primary:hover:not(:disabled), :where(.workspace) button:not([class]):hover:not(:disabled) { background: var(--accent-soft); }
+.workspace-content > section > .btn-cancel, .toolbar .btn-cancel { background: var(--surface); }
 .btn-danger { border-color: var(--legacy-danger); background: var(--legacy-danger); color: var(--text-on-dark); }
 .btn-danger:hover:not(:disabled) { border-color: var(--legacy-danger-hover); background: var(--legacy-danger-hover); }
 :is(.btn-add, .btn-save, .auth-btn, .btn-cancel, .progress-primary, .btn-danger, .chip, .type-tab, .icon-button, .top-button):active:not(:disabled) { transform: scale(.98); }
@@ -19,9 +20,9 @@
 
 .icon-button, .item-overflow-toggle, .add-item-dialog-heading button, .discussion-heading button {
   display: inline-grid; place-items: center; width: var(--control-h); height: var(--control-h); flex: none;
-  border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted);
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-muted);
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 :is(.icon-button, .item-overflow-toggle, .add-item-dialog-heading button, .discussion-heading button):hover:not(:disabled),
-.item-overflow-toggle[aria-expanded="true"] { background: var(--mint); color: var(--text); }
+.item-overflow-toggle[aria-expanded="true"] { background: var(--accent-soft); color: var(--text); }
 :is(.icon-button, .item-overflow-toggle, .add-item-dialog-heading button, .discussion-heading button) .lucide { width: 18px; height: 18px; }

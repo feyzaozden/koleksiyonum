@@ -1,9 +1,9 @@
 /* Koleksiyon filtreleri: tür sekmeleri, durum çipleri, arama + sıralama + Yeni ekle satırı */
-.type-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
-.type-tab { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-h); padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: var(--text-sm); font-weight: 600; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
-.type-tab .lucide { width: 16px; height: 16px; color: var(--type); }
-.type-tab:hover:not([aria-pressed="true"]) { background: var(--type-soft); }
-.type-tab[aria-pressed="true"] { border-color: var(--type); background: var(--type); color: var(--text-on-dark); }
+.type-tabs { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-md); background: var(--surface); }
+.type-tab { display: inline-flex; align-items: center; gap: var(--space-2); height: 38px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); color: var(--text); font-size: var(--text-sm); font-weight: 600; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.type-tab .lucide { display: none; }
+.type-tab:hover:not([aria-pressed="true"]) { background: var(--surface-2); }
+.type-tab[aria-pressed="true"] { background: var(--accent); color: var(--text-on-dark); }
 .type-tab[aria-pressed="true"] .lucide { color: inherit; }
 .type-tab-count { font-variant-numeric: tabular-nums; opacity: .8; }
 
@@ -11,7 +11,7 @@
 .filter-bar .toolbar { margin-bottom: 0; }
 
 .empty { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-7) var(--space-5); color: var(--text-muted); text-align: center; }
-.empty-icon { width: 40px; height: 40px; color: var(--type, var(--text-muted)); }
-.empty h3 { color: var(--text); font-family: var(--font-body); font-size: var(--text-base); }
+.empty-icon { width: 40px; height: 40px; color: var(--text-muted); }
+.empty h3 { color: var(--text); font-family: var(--font); font-size: var(--text-base); }
 .empty p { font-size: var(--text-sm); }
 .empty-clear-filters { margin-top: var(--space-2); }

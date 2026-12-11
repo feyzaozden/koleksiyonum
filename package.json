@@ -14,8 +14,7 @@
     "backup:schedule": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-backup-task.ps1"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.1",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/onest": "^5.3.2",
     "lucide-react": "^1.89.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

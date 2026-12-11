@@ -3,7 +3,7 @@ import { markNotificationRead, notificationText, readNotifications } from './not
 import ItemEngagement from './ItemEngagement'
 import useEngagement from './useEngagement'
 import Announcements from './Announcements'
-import { ArrowLeft, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus } from 'lucide-react'
+import { ArrowLeft, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus, X } from 'lucide-react'
 import { Chip, DateText, ItemCover } from '../components/ui'
 
 function kindIcon(entry){
@@ -16,7 +16,9 @@ function Message({entry}){
  return notificationText(entry).split(/“(.+?)”/).map((part,index)=>index%2?<strong key={index}>{part}</strong>:part)
 }
 
-export default function NotificationsDialog({onRead,onFriend,counts}){
+export default function NotificationsDialog({onRead,onFriend,counts,onClose}){
+ const panel=useRef(null),closeRef=useRef(onClose)
+ closeRef.current=onClose
  const [tab,setTab]=useState('personal'),[newsReload,setNewsReload]=useState(0)
  const locked=useRef(false)
  const [entries,setEntries]=useState([]),[busy,setBusy]=useState(true),[error,setError]=useState('')
@@ -28,6 +30,15 @@ export default function NotificationsDialog({onRead,onFriend,counts}){
    .catch(err=>{if(!controller.signal.aborted)setError(err.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)})
   return()=>controller.abort()
  },[attempt])
+ // Panel dışına tıklanınca ya da Esc'e basılınca kapanır.
+ useEffect(()=>{
+  const element=panel.current
+  const onKey=event=>{if(event.key==='Escape'){closeRef.current();element.closest('.notifications-anchor')?.querySelector('button')?.focus()}}
+  const onPointer=event=>{if(!element.closest('.notifications-anchor').contains(event.target))closeRef.current()}
+  document.addEventListener('keydown',onKey);document.addEventListener('pointerdown',onPointer)
+  element.focus({preventScroll:true})
+  return()=>{document.removeEventListener('keydown',onKey);document.removeEventListener('pointerdown',onPointer)}
+ },[])
  async function run(action){if(busy||locked.current)return;locked.current=true;setBusy(true);setError('');try{await action()}catch(err){setError(err.message)}finally{locked.current=false;setBusy(false)}}
  async function mark(entry){
   if(!entry.read_at){await markNotificationRead(entry.id);setEntries(previous=>previous.map(n=>n.id===entry.id?{...n,read_at:new Date().toISOString()}:n));onRead()}
@@ -38,8 +49,11 @@ export default function NotificationsDialog({onRead,onFriend,counts}){
   if(data.kind==='friend'||data.kind==='friend_request'){onFriend(data.kind==='friend'?{id:data.profile_id}:null);return}
   setTarget(data)
  })
- return <section className="workspace-subpage notifications-dialog" aria-labelledby="notifications-title">
-  <h2 id="notifications-title" className="sr-only">Bildirimlerim</h2>
+ const loadMore=()=>run(async()=>{const data=await readNotifications('list',{before_id:entries.at(-1).id});setEntries(previous=>[...new Map([...previous,...data.entries].map(n=>[n.id,n])).values()]);setMore(data.entries.length===30)})
+ // Aşağı kaydırınca eskiler kendiliğinden yüklenir.
+ const onScroll=event=>{const box=event.currentTarget;if(more&&!busy&&!target&&tab==='personal'&&box.scrollTop+box.clientHeight>=box.scrollHeight-80)loadMore()}
+ return <section ref={panel} id="notifications-panel" className="notifications-panel" aria-labelledby="notifications-title" tabIndex={-1} onScroll={onScroll}>
+  <div className="notifications-head"><h2 id="notifications-title">Bildirimler</h2><button type="button" className="icon-button" aria-label="Kapat" onClick={onClose}><X aria-hidden="true"/></button></div>
   {error&&<p role="alert">{error}</p>}
   <div className="toolbar">
    <div className="chip-row" role="group" aria-label="Bildirim listeleri">
@@ -65,7 +79,7 @@ export default function NotificationsDialog({onRead,onFriend,counts}){
       </button>
       {!entry.read_at&&<span className="unread-dot"><span className="sr-only">Okunmadı</span></span>}
     </li>})}</ul>
-    {more&&<button type="button" className="btn-cancel" disabled={busy} onClick={()=>run(async()=>{const data=await readNotifications('list',{before_id:entries.at(-1).id});setEntries(previous=>[...new Map([...previous,...data.entries].map(n=>[n.id,n])).values()]);setMore(data.entries.length===30)})}>Daha fazla</button>}
+    {more&&<button type="button" className="btn-cancel notifications-more" disabled={busy} onClick={loadMore}>Eskileri yükle</button>}
   </>}
   </>}
   {busy&&<p role="status">Yükleniyor…</p>}

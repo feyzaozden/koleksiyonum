@@ -1,41 +1,48 @@
-/* koleksiyonum — tasarım değişkenleri
+/* koleksiyonum — tasarım değişkenleri ("Pano" tasarımı, 11 Ara 2026)
    Kural: renk, font, boşluk, köşe ve gölge değerleri yalnızca buradan gelir.
    Bileşen CSS'inde #hex, rgb() veya sabit renk yazılmaz. */
 
 :root {
-  /* Zemin ve yüzeyler (şu anki görünümden alındı) */
-  --ink: #1b1a19;            /* kenar çubuğu */
-  --paper: #f7f1e8;          /* sayfa zemini */
-  --surface: #fffdf8;        /* kartlar */
-  --line: #e6ded2;           /* ince çizgiler */
-  --forest: #223530;         /* ana buton, seçili sekme */
-  --forest-hover: #2f4a42;
-  --mint: #dcebe4;           /* yumuşak vurgu, avatar zemini */
+  /* Zemin ve yüzeyler: açık gri zemin üstünde beyaz, yuvarlak kutular */
+  --bg: #f2f3f5;             /* sayfa zemini ve sol menü */
+  --surface: #ffffff;        /* kutular, kartlar, paneller */
+  --surface-2: #f5f6f8;      /* kutu içindeki alanlar: not, arama, ikincil buton */
+  --line: #eeeff2;           /* ince ayırıcı çizgiler */
+  --line-strong: #e2e4e8;    /* form alanı ve çerçeveli rozet kenarı */
+  --line-dashed: #c9cbd1;    /* "ekle" kutularının kesik çizgisi */
+
+  /* Vurgu: tek renk, koyu antrasit */
+  --accent: #18181b;         /* ana buton, seçili sekme, ilerleme çubuğu */
+  --accent-hover: #2e2e33;
+  --accent-soft: #ededef;    /* seçili satır, devam eden rozeti, açık panel butonu */
 
   /* Metin */
-  --text: #1f2a27;
-  --text-muted: #63625e;     /* 4.5:1 için koyulaştırıldı (eski #6b6a66, nane zeminde 4.4:1 kalıyordu) */
-  --text-on-dark: #f7f1e8;
-  --star: #d99a00;           /* puan yıldızı */
+  --text: #111318;
+  --text-muted: #4f535c;     /* beyaz ve gri zeminde en az 7:1 */
+  --text-faint: #9a9da5;     /* yalnızca etkin olmayan öğe (gelecek günler); bilgi taşıyan metinde kullanma */
+  --text-on-dark: #ffffff;
+  --star: #e0a100;           /* puan yıldızı (dekoratif; yanında her zaman "7/10" yazar) */
 
-  /* Tür renkleri: renk = içerik türü.
-     Dolu zeminde beyaz yazı okunur; küçük metinde -soft zemin + --text kullan. */
-  --book: #986000;    --book-soft: #fbefd0;   /* koyulaştırıldı (eski #a56700): açık yazıyla 4.1 → 4.7:1 */
-  --film: #0b6b8a;    --film-soft: #d5ebf2;
-  --series: #c23b2a;  --series-soft: #f8ddd8;
-  --music: #7a4fd6;   --music-soft: #e7def9;
+  /* İçerik renkleri: kapağı olmayan içeriğin yer tutucusu ve kaydırmalı kartın zemini.
+     Koyu ve doygunluğu düşük; üstünde beyaz yazı en az 7:1. */
+  --cover-1: #1f5c46;
+  --cover-2: #16324a;
+  --cover-3: #6b2e36;
+  --cover-4: #3e3a78;
+  --cover-5: #7a4a12;
+  --cover-6: #2c2f33;
 
-  /* Yazı tipleri (npm: @fontsource-variable/fraunces, @fontsource-variable/plus-jakarta-sans) */
-  --font-display: "Fraunces Variable", Georgia, serif;
-  --font-body: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  /* Yazı tipi: tek aile (npm: @fontsource-variable/onest) */
+  --font: "Onest Variable", system-ui, sans-serif;
 
   /* Yazı ölçeği */
+  --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
-  --text-2xl: clamp(1.5rem, 1.2rem + 1vw, 2rem);      /* sayfa başlığı */
-  --text-hero: clamp(1.375rem, 1rem + 1.2vw, 2.25rem); /* öne çıkan kart başlığı */
+  --text-2xl: clamp(1.375rem, 1.2rem + .6vw, 1.625rem);   /* sayfa başlığı */
+  --text-hero: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); /* kaydırmalı kartın başlığı */
 
   /* Boşluk */
   --space-1: 4px;
@@ -48,39 +55,41 @@
 
   /* Köşe */
   --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --radius-md: 14px;   /* buton, form alanı, menü satırı */
+  --radius-lg: 22px;   /* kutular ve kartlar */
+  --radius-xl: 28px;   /* kaydırmalı kart, pencereler */
   --radius-pill: 999px;
 
-  /* Gölge: kartta yok, yalnızca hover ve öne çıkan kartta */
-  --shadow-lift: 0 10px 28px -14px rgb(34 53 48 / 0.35);
+  /* Gölge: kutularda yok; açılan menü, panel ve pencerelerde var */
+  --shadow-soft: 0 1px 2px rgb(17 19 24 / .06);
+  --shadow-pop: 0 16px 40px rgb(17 19 24 / .16);
+  --shadow-lift: 0 24px 56px rgb(17 19 24 / .18);
+  --backdrop: rgb(17 19 24 / .24);
 
   /* Hareket */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur: 180ms;
 
   /* Bileşen yüksekliği */
-  --control-h: 36px;
+  --control-h: 44px;
+  --pill-h: 36px;     /* filtre çipi, küçük buton */
+  --chip-h: 28px;     /* durum rozeti */
 }
 
-/* Tür seçici: öğeye data-type="film" ver, içinde var(--type) ve var(--type-soft) kullan */
-[data-type="book"]   { --type: var(--book);   --type-soft: var(--book-soft); }
-[data-type="film"]   { --type: var(--film);   --type-soft: var(--film-soft); }
-[data-type="series"] { --type: var(--series); --type-soft: var(--series-soft); }
-[data-type="music"]  { --type: var(--music);  --type-soft: var(--music-soft); }
+/* İçerik türü: öğeye data-type ver; --type yalnızca kapak yer tutucusunda kullanılır */
+[data-type="book"]   { --type: var(--cover-1); }
+[data-type="film"]   { --type: var(--cover-2); }
+[data-type="series"] { --type: var(--cover-3); }
+[data-type="music"]  { --type: var(--cover-4); }
 
 body {
-  font-family: var(--font-body);
+  font-family: var(--font);
   color: var(--text);
-  background: var(--paper);
-}
-
-h1, h2, h3, .logo {
-  font-family: var(--font-display);
+  background: var(--bg);
 }
 
 :focus-visible {
-  outline: 2px solid var(--forest);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

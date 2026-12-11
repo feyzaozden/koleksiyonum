@@ -1,15 +1,15 @@
-/* Form alanları: input ve select --control-h + --radius-pill, textarea --radius-md; hepsi 1px --line, --surface zemin */
+/* Form alanları: input, select ve textarea --radius-md; hepsi 1px --line-strong, --surface zemin */
 :where(.workspace) :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
   width: 100%; min-width: 0; height: var(--control-h); padding: 0 var(--space-4);
-  border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--text);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--text);
   font-size: var(--text-sm); transition: border-color var(--dur) var(--ease);
 }
 :where(.workspace) textarea { height: auto; min-height: 96px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); line-height: 1.5; resize: vertical; }
 :where(.workspace) :is(input, select, textarea)::placeholder { color: var(--text-muted); }
 :where(.workspace) :is(input, select, textarea):hover:not(:disabled) { border-color: var(--text-muted); }
-:where(.workspace) :is(input, select, textarea):focus-visible { border-color: var(--forest); outline: 2px solid var(--forest); outline-offset: 1px; }
-:where(.workspace) input[readonly] { background: var(--paper); }
-:where(.workspace) :is(input[type="checkbox"], input[type="radio"]) { width: 18px; height: 18px; accent-color: var(--forest); }
+:where(.workspace) :is(input, select, textarea):focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+:where(.workspace) input[readonly] { background: var(--surface-2); border-color: transparent; }
+:where(.workspace) :is(input[type="checkbox"], input[type="radio"]) { width: 18px; height: 18px; accent-color: var(--accent); }
 
 /* Arama: soldaki ikon, sağda temizleme butonu */
 .search-field { position: relative; display: flex; align-items: center; min-width: 0; }
@@ -17,7 +17,7 @@
 .search-field input::-webkit-search-cancel-button { appearance: none; }
 .search-field-icon { position: absolute; left: var(--space-3); width: 18px; height: 18px; color: var(--text-muted); pointer-events: none; }
 .search-field-clear { position: absolute; right: var(--space-1); display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); }
-.search-field-clear:hover { background: var(--mint); color: var(--text); }
+.search-field-clear:hover { background: var(--accent-soft); color: var(--text); }
 .search-field-clear .lucide { width: 16px; height: 16px; }
 
 /* Seçim kutusu: native görünüm yok, ok lucide ChevronDown */
@@ -28,9 +28,9 @@
 .toolbar .select-field select { width: auto; max-width: 100%; }
 
 /* Formlar: etiket ile alan arası --space-2, gruplar arası --space-5 */
-.add-form, .auth-form { display: flex; flex-direction: column; gap: var(--space-5); }
-.add-form fieldset { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; border: 0; padding: 0; margin: 0; }
-.add-form label, .auth-field, .auth-form > label { display: grid; gap: var(--space-2); min-width: 0; font-size: var(--text-sm); font-weight: 600; color: var(--text); }
+.add-form, .auth-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.add-form fieldset { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; border: 0; padding: 0; margin: 0; }
+.add-form label, .auth-field, .auth-form > label { display: grid; gap: var(--space-2); min-width: 0; font-size: var(--text-sm); font-weight: 500; color: var(--text-muted); }
 .auth-field { display: flex; flex-direction: column; }
 .field-label { font-size: var(--text-sm); font-weight: 600; }
 .auth-field small { color: var(--text-muted); font-size: var(--text-sm); font-weight: 400; }
@@ -44,7 +44,7 @@
 .password-requirements ul { list-style: none; display: grid; gap: var(--space-1); }
 .password-requirements li { display: flex; align-items: center; gap: var(--space-2); }
 .password-requirements .lucide { width: 14px; height: 14px; }
-.password-requirements .is-met { color: var(--forest); font-weight: 600; }
+.password-requirements .is-met { color: var(--accent); font-weight: 600; }
 
 /* Puan girişi */
 .star-input { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
@@ -52,7 +52,7 @@
 .star-input label { display: grid; place-items: center; width: 28px; height: 28px; color: var(--line); cursor: pointer; transition: color var(--dur) var(--ease); }
 .star-input label .lucide { width: 22px; height: 22px; fill: currentColor; }
 .star-input label:hover, .star-input label:hover ~ label, .star-input input:checked ~ label { color: var(--star); }
-.star-input input:focus-visible + label { outline: 2px solid var(--forest); border-radius: var(--radius-sm); }
+.star-input input:focus-visible + label { outline: 2px solid var(--accent); border-radius: var(--radius-sm); }
 
 /* Film / dizi arama (katalog) */
 .movie-search { display: grid; gap: var(--space-2); min-width: 0; padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
@@ -62,8 +62,8 @@
 .movie-search-results { list-style: none; max-height: 330px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .movie-search-results li + li { border-top: 1px solid var(--line); }
 .movie-search-result { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding: var(--space-2) var(--space-3); border: 0; background: var(--surface); text-align: left; }
-.movie-search-result:hover { background: var(--mint); }
-.movie-search-result img, .movie-search-poster { width: 42px; height: 63px; flex: none; border-radius: var(--radius-sm); object-fit: cover; background: var(--type-soft, var(--mint)); color: var(--type, var(--forest)); }
+.movie-search-result:hover { background: var(--accent-soft); }
+.movie-search-result img, .movie-search-poster { width: 42px; height: 63px; flex: none; border-radius: var(--radius-sm); object-fit: cover; background: var(--type, var(--cover-6)); color: var(--type, var(--accent)); }
 .movie-search-poster { display: grid; place-items: center; }
 .movie-search-result-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .movie-search-result-text strong { display: block; font-size: var(--text-sm); }
@@ -76,7 +76,7 @@
 .date-field-wrapper { flex: 1; min-width: 0; }
 .date-field { position: relative; display: flex; align-items: center; min-width: 0; }
 .date-segments { display: flex; align-items: center; height: var(--control-h); padding: 0 44px 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
-.date-segments:focus-within { border-color: var(--forest); outline: 2px solid var(--forest); outline-offset: 1px; }
+.date-segments:focus-within { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
 .date-segment { display: flex; align-items: center; flex: none; white-space: nowrap; }
 .date-segments .date-segment input { width: 2.4ch; height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; text-align: center; outline: none; }
 .date-segments .date-segment:nth-child(3) input { width: 4.4ch; }
@@ -94,8 +94,8 @@
 .date-picker-panel .date-picker-toolbar input { flex: none; width: 6ch; height: 30px; padding: 0 var(--space-1); text-align: center; }
 .date-picker-panel button { display: grid; place-items: center; min-width: 0; height: 30px; padding: 0 2px; border: 0; border-radius: var(--radius-sm); background: transparent; font-size: var(--text-sm); }
 .date-picker-panel button .lucide { width: 16px; height: 16px; }
-.date-picker-panel button:hover:not(:disabled) { background: var(--mint); }
-.date-picker-panel button[aria-pressed="true"] { background: var(--forest); color: var(--text-on-dark); }
+.date-picker-panel button:hover:not(:disabled) { background: var(--accent-soft); }
+.date-picker-panel button[aria-pressed="true"] { background: var(--accent); color: var(--text-on-dark); }
 .date-picker-panel button:disabled { opacity: .3; }
 .date-picker-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
 .date-picker-grid > span { color: var(--text-muted); font-size: var(--text-sm); }

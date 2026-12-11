@@ -12,15 +12,17 @@ Bu kurallar arayüzle ilgili her görevde geçerlidir.
 - Yeni renk, yeni font veya sabit `#hex` / `px` renk değeri ekleme. Eksik bir değer gerekiyorsa dur ve sor.
 
 ## Renk anlamı
-- Renk içerik türünü gösterir: kitap, film, dizi, müzik. Öğeye `data-type` ver, içinde `var(--type)` ve `var(--type-soft)` kullan.
+- Tasarım "Pano": açık gri zemin (`--bg`), üstünde beyaz yuvarlak kutular (`--surface`), tek vurgu rengi koyu antrasit (`--accent`). Sayfaya başka renk ekleme.
+- Tür renkle gösterilmez; sekme, rozet ve kartlarda tür rengi yok. `--cover-1` … `--cover-6` yalnızca kapağı olmayan içeriğin yazılı yer tutucusunda ve kaydırmalı kartın zemininde kullanılır (`coverTone(item)`).
 - Durum (bekleyen / devam eden / biten) renkle değil biçimle gösterilir: bekleyen = çerçeveli rozet, devam eden = dolgulu nokta + açık zeminli rozet, biten = onay ikonu + rozet.
 - Durum etiketleri türe göre değişir: İzlenecek / İzleniyor / İzlendi (film, dizi), Okunacak / Okunuyor / Okundu (kitap), Dinlenecek / Dinleniyor / Dinlendi (müzik). "Bekliyor / Devam / Tamam" kullanılmaz.
-- Ana eylem butonu `--forest`. Bir ekranda en fazla bir dolu ana buton olsun.
+- Ana eylem butonu `--accent`. Bir ekranda en fazla bir dolu ana buton olsun.
 
 ## Bileşenler
 - İkon: yalnızca `lucide-react`. Arayüzde emoji kullanma.
-- Çip ve rozet: tek boyut, `--control-h` yükseklik, `--radius-pill`. Seçili çip = `--forest` zemin + `--text-on-dark` yazı.
-- Kart: `--surface` zemin, 1px `--line` kenar, `--radius-md`. Gölge yok; hover'da `--shadow-lift`.
+- Buton ve form alanı: `--control-h` yükseklik, `--radius-md`. Filtre çipi `--pill-h`, durum rozeti `--chip-h`; ikisi de `--radius-pill`. Seçili çip ve sekme = `--accent` zemin + `--text-on-dark` yazı.
+- Kutu ve kart: `--surface` zemin, kenar çizgisi yok, `--radius-lg`. Gölge yok; açılan menü ve panellerde `--shadow-pop`, yan panel ve pencerede `--shadow-lift`.
+- Bildirimler zilden açılan paneldir, Arkadaşlar sağdan açılan paneldir; ikisinin de ayrı sayfası yoktur.
 - Kartlar ve liste satırları arasındaki boşluk her yerde `--space-3`.
 - Input, textarea ve select: aynı yükseklik, aynı köşe, aynı genişlik mantığı. Native select görünümünü bırakma.
 - Her sayfanın kendi başlığı vardır. "Hoş geldin, ..." yalnızca Ana Sayfa'da görünür.

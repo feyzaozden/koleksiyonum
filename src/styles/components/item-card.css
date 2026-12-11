@@ -8,7 +8,7 @@
 .item-body { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .item-heading { min-width: 0; }
-.item-title { font-family: var(--font-body); font-size: var(--text-lg); font-weight: 700; line-height: 1.35; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.item-title { font-family: var(--font); font-size: var(--text-lg); font-weight: 700; line-height: 1.35; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .item-meta { margin-top: 2px; color: var(--text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .item-head-actions { display: flex; align-items: center; gap: var(--space-1); flex: none; }
 .item-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
@@ -21,24 +21,24 @@
 .item-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
 .item-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .item-progress:empty { display: none; }
-.item-progress progress { width: 120px; height: 6px; accent-color: var(--type, var(--forest)); }
+.item-progress progress { width: 120px; height: 6px; accent-color: var(--type, var(--accent)); }
 .progress-undo { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font-size: var(--text-sm); }
-.progress-undo button { border: 0; background: none; color: var(--forest); font-weight: 600; text-decoration: underline; }
+.progress-undo button { border: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; }
 .item-engagement { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .item-engagement:has(.independent-comments) { flex-basis: 100%; }
 .item-engagement > small, .item-engagement > p { color: var(--text-muted); font-size: var(--text-sm); }
 .discussion-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .discussion-actions button { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-h); padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; transition: background var(--dur) var(--ease), transform var(--dur) var(--ease); }
 .discussion-actions button .lucide { width: 16px; height: 16px; }
-.discussion-actions button:hover:not(:disabled) { background: var(--mint); }
+.discussion-actions button:hover:not(:disabled) { background: var(--accent-soft); }
 .discussion-actions button:active:not(:disabled) { transform: scale(.98); }
-.discussion-actions button[aria-pressed="true"] { border-color: var(--forest); background: var(--mint); color: var(--forest); }
+.discussion-actions button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
 /* "..." menüsü */
 .item-overflow { position: relative; }
 .item-overflow-panel { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 6; display: grid; width: 200px; padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-lift); animation: rise-in var(--dur) var(--ease); }
 .item-overflow-panel > a, .item-overflow-panel > button { display: block; width: 100%; min-height: 0; font-weight: 400; line-height: 1.4; white-space: normal; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); text-align: left; text-decoration: none; font-size: var(--text-sm); }
-.item-overflow-panel > :hover { background: var(--mint); }
+.item-overflow-panel > :hover { background: var(--accent-soft); }
 .item-overflow-panel > .delete { color: var(--legacy-danger); }
 .item-overflow-panel > .delete:hover { background: var(--legacy-danger-soft); }
 

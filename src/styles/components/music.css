@@ -5,7 +5,7 @@
 .music-search-bar input { flex: 1 1 200px; width: auto; }
 .music-results { display: grid; gap: var(--space-2); max-height: 340px; overflow-y: auto; }
 .music-result { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); text-align: left; }
-.music-result:hover:not(:disabled) { background: var(--mint); }
+.music-result:hover:not(:disabled) { background: var(--accent-soft); }
 .music-result > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .music-result strong, .music-result small, .music-result span > span { display: block; }
 .music-result small, .music-result span > span { color: var(--text-muted); font-size: var(--text-sm); }
@@ -19,7 +19,7 @@
 .playlist-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: var(--space-3); }
 .playlist-card { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); text-align: left; transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease); }
 .playlist-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); }
-.playlist-cover { display: grid; place-items: center; aspect-ratio: 1; width: 100%; overflow: hidden; border-radius: var(--radius-sm); background: var(--music-soft); color: var(--music); }
+.playlist-cover { display: grid; place-items: center; aspect-ratio: 1; width: 100%; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--cover-4); }
 .playlist-cover .lucide { width: 40%; height: 40%; }
 .playlist-cover img { width: 100%; height: 100%; object-fit: cover; }
 .playlist-card strong { overflow-wrap: anywhere; }
@@ -31,5 +31,5 @@
 .independent-playlist-search { max-width: 320px; margin-bottom: var(--space-4); }
 .playlist-song-picker { display: grid; gap: var(--space-2); max-height: 45vh; overflow-y: auto; }
 .playlist-song-picker label { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); font-weight: 400; }
-.playlist-song-picker label:has(input:checked) { background: var(--mint); }
+.playlist-song-picker label:has(input:checked) { background: var(--accent-soft); }
 .playlist-song-picker small { display: block; color: var(--text-muted); }

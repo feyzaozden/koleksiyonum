@@ -1,5 +1,4 @@
-import '@fontsource-variable/fraunces'
-import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/onest'
 import '../styles/index.css'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -13,7 +12,7 @@ import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
 import { progressSummary } from '../utils/progress'
 import { Avatar, DateText, ItemCover, Rating, StatusBadge } from '../components/ui'
-import { ArrowRight, Menu, Play, Search, SearchX, X } from 'lucide-react'
+import { ArrowRight, LogOut, Menu, Play, Search, SearchX, X } from 'lucide-react'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem } from './client'
 import ItemProgress, { ProgressDialog } from '../components/ItemProgress'
 import ItemFormDialog from './ItemFormDialog'
@@ -47,6 +46,7 @@ function CollectionApp() {
       window.scrollTo(0, 0)
       setMenuOpen(false)
       setFriendsOpen(false)
+      setNotificationsOpen(location.hash === '#bildirimlerim')
     }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
@@ -64,6 +64,7 @@ function CollectionApp() {
   const [search, setSearch] = useState('')
   const [topSearch, setTopSearch] = useState('')
   const [friendsOpen, setFriendsOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(() => location.hash === '#bildirimlerim')
   const [statusFilter, setStatusFilter] = useState('tumu')
   const [sort, setSort] = useState('newest')
   const [editor, setEditor] = useState(null)
@@ -131,23 +132,22 @@ function CollectionApp() {
   return <div className="workspace independent-collection">
     {menuOpen && <button type="button" className="workspace-overlay" aria-label="Menüyü kapat" onClick={() => setMenuOpen(false)} />}
     <aside id="workspace-sidebar" className={'workspace-sidebar' + (menuOpen ? ' is-open' : '')}>
-      <a className="workspace-brand" href="#ana-sayfa" onClick={() => setMenuOpen(false)}>koleksiyonum/</a>
+      <a className="workspace-brand" href="#ana-sayfa" onClick={() => setMenuOpen(false)}>koleksiyonum<span aria-hidden="true">.</span></a>
       <nav aria-label="Ana menü">
-        <a href="#ana-sayfa" aria-current={page === 'home' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="home" />Ana Sayfa</a>
+        <a href="#ana-sayfa" aria-current={page === 'home' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="home" />Ana sayfa</a>
         <a href="#koleksiyonum" aria-current={page === 'collection' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="books" />Koleksiyonum</a>
         {user && <>
           <a href="#kesfet" aria-current={page.startsWith('discover') ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="compass" />Keşfet</a>
           <a href="#siralama" aria-current={page === 'ranking' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="trophy" />Sıralama</a>
           <a href="#profilim" aria-current={page === 'profile' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="profile" />Profilim</a>
-          <a href="#bildirimlerim" aria-current={page === 'notifications' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="bell" />Bildirimlerim{unread && <span className="unread-dot"><span className="sr-only">{notifications.count} okunmamış bildirim</span></span>}</a>
         </>}
       </nav>
       {user && <div className="workspace-account">
-        <div className="workspace-identity">
+        <a className="workspace-identity" href="#profilim" onClick={() => setMenuOpen(false)}>
           <Avatar className="profile-avatar" name={user.display_name || user.username} src={user.has_photo ? '/api/collection/profile/photo?v=' + user.revision : null} />
-          <div><strong>{user.display_name}</strong><small>@{user.username}</small></div>
-        </div>
-        <button type="button" onClick={logout}><WorkspaceIcon name="logout" />Çıkış yap</button>
+          <span><strong>{user.display_name}</strong><small>@{user.username}</small></span>
+        </a>
+        <button type="button" className="workspace-logout" onClick={logout} aria-label="Çıkış yap" title="Çıkış yap"><LogOut aria-hidden="true" /></button>
         {logoutError && <p role="alert">{logoutError}</p>}
       </div>}
     </aside>
@@ -172,8 +172,11 @@ function CollectionApp() {
             event.currentTarget.form?.querySelector('input')?.focus()
           }}><X aria-hidden="true" /></button>}
         </form>}
-        <button type="button" className="top-button" aria-expanded={friendsOpen} aria-controls={friendsOpen ? 'workspace-friends' : undefined} onClick={() => setFriendsOpen(value => !value)}><WorkspaceIcon name="friends" /><span className="top-button-label">Arkadaşlar</span></button>
-        <button type="button" className="top-button top-icon-button" aria-label={unread ? `Bildirimlerim, ${notifications.count} okunmamış` : 'Bildirimlerim'} onClick={() => { location.hash = 'bildirimlerim' }}><WorkspaceIcon name="bell" />{unread && <span className="unread-dot" />}</button>
+        <button type="button" className="top-button top-icon-button" aria-label="Arkadaşlar" aria-expanded={friendsOpen} aria-controls={friendsOpen ? 'workspace-friends' : undefined} onClick={() => { setNotificationsOpen(false); setFriendsOpen(value => !value) }}><WorkspaceIcon name="friends" /></button>
+        <div className="notifications-anchor">
+          <button type="button" className="top-button top-icon-button" aria-label={unread ? `Bildirimler, ${notifications.count} okunmamış` : 'Bildirimler'} aria-expanded={notificationsOpen} aria-controls={notificationsOpen ? 'notifications-panel' : undefined} onClick={() => { setFriendsOpen(false); setNotificationsOpen(value => !value) }}><WorkspaceIcon name="bell" />{unread && <span className="unread-dot" />}</button>
+          {notificationsOpen && <NotificationsDialog counts={notifications.counts} onRead={notifications.refresh} onFriend={person => { setNotificationsOpen(false); openFriend(person) }} onClose={() => setNotificationsOpen(false)} />}
+        </div>
       </div>}
     </header>
     <main className="workspace-content">
@@ -249,7 +252,6 @@ function CollectionApp() {
 {page === 'profile' && user && <ProfileDialog onSaved={profile => setUser(previous => ({ ...previous, ...profile }))} />}
 {page.startsWith('discover') && user && <SocialDialog key={page} initialTarget={page.includes('/') ? { id: page.split('/')[1] } : null} />}
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
-{page === 'notifications' && user && <NotificationsDialog counts={notifications.counts} onRead={notifications.refresh} onFriend={openFriend} />}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
     {page === 'privacy' && <PolicyPage />}
     {page === 'home' && <footer className="app-footer workspace-footer"><div className="workspace-footer-links"><span className="workspace-footer-brand">© 2026 Koleksiyonum</span><details className="app-footer-credits"><summary>Kaynaklar</summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Müzik bilgileri: <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>. Kapaklar: <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>. Video araması ve oynatma: YouTube.</p></div></details></div><a className="workspace-footer-policy" href="#gizlilik-politikasi">Gizlilik politikası</a></footer>}
@@ -269,7 +271,7 @@ function workspacePage() {
   if (location.hash === '#kesfet') return 'discover'
   if (/^#kesfet\/[0-9a-f-]{36}$/i.test(location.hash)) return 'discover/' + location.hash.slice(8)
   if (location.hash === '#profilim') return 'profile'
-  if (location.hash === '#bildirimlerim') return 'notifications'
+  if (location.hash === '#bildirimlerim') return 'home'
   if (location.hash === '#siralama' || location.hash === '#imdb') return 'ranking'
   if (location.hash === '#gizlilik-politikasi') return 'privacy'
   return 'home'
