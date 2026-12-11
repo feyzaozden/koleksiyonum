@@ -1,0 +1,28 @@
+/* Çip ve rozet: tek boyut (--control-h), --radius-pill */
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-h); padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.chip:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--mint); }
+.chip[aria-pressed="true"] { border-color: var(--forest); background: var(--forest); color: var(--text-on-dark); }
+.chip-icon { width: 16px; height: 16px; }
+.chip-count { font-variant-numeric: tabular-nums; font-weight: 700; opacity: .8; }
+
+/* Durum: bekleyen = çerçeveli, devam eden = nokta + açık zemin, biten = onay ikonu + koyu zemin */
+.status-badge, .friend-badge { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-h); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.status-badge.is-bekliyor { border-color: var(--text-muted); color: var(--text); background: transparent; }
+.status-badge.is-devam, .friend-badge { background: var(--mint); color: var(--forest); }
+.status-badge.is-bitti { background: var(--forest); color: var(--text-on-dark); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.status-icon, .friend-badge .lucide { width: 16px; height: 16px; }
+
+/* Puan: yıldız her yerde --star */
+.rating { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rating-star { width: 1em; height: 1em; color: var(--star); fill: var(--star); }
+
+/* Avatar: fotoğraf yoksa baş harfli --mint daire */
+.avatar { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; overflow: hidden; border-radius: 50%; background: var(--mint); color: var(--forest); font-weight: 700; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Kapak: görsel ya da türe göre ikonlu --type-soft zemin */
+.item-cover { display: grid; place-items: center; flex: none; overflow: hidden; border-radius: var(--radius-sm); background: var(--type-soft, var(--mint)); color: var(--type, var(--forest)); }
+.item-cover img { width: 100%; height: 100%; object-fit: cover; }
+.item-cover-icon { width: 40%; height: 40%; max-width: 32px; max-height: 32px; }

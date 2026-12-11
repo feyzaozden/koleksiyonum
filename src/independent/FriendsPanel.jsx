@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import { loadFriends, loadFriendItems } from './friendCollections'
+import { Avatar, DateText } from '../components/ui'
+
+const photo = id => '/api/collection/social/photo?user_id=' + encodeURIComponent(id)
 
 export default function FriendsPanel({ onClose, onFriend }) {
   const [people, setPeople] = useState(null)
@@ -7,6 +11,16 @@ export default function FriendsPanel({ onClose, onFriend }) {
   const [activityError, setActivityError] = useState(false)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const panel = useRef(null), close = useRef(onClose)
+  useEffect(() => { close.current = onClose }, [onClose])
+  // Esc ile kapanır; açılınca odak panele gelir, kapanınca açan butona döner.
+  useEffect(() => {
+    const opener = document.activeElement
+    panel.current?.focus()
+    const escape = event => { if (event.key === 'Escape') close.current() }
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('keydown', escape); if (opener?.isConnected) opener.focus({ preventScroll: true }) }
+  }, [])
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
@@ -27,18 +41,21 @@ export default function FriendsPanel({ onClose, onFriend }) {
     load()
     return () => controller.abort()
   }, [attempt])
-  return <aside id="workspace-friends" className="workspace-friends" aria-labelledby="workspace-friends-title">
+  return <>
+  <div className="drawer-backdrop" aria-hidden="true" onClick={onClose} />
+  <aside id="workspace-friends" className="workspace-friends" aria-labelledby="workspace-friends-title" ref={panel} tabIndex={-1}>
     <div className="workspace-friends-heading">
       <h2 id="workspace-friends-title">Arkadaşlar</h2>
-      <button type="button" aria-label="Arkadaşlar panelini kapat" onClick={onClose}>×</button>
+      <button type="button" className="icon-button" aria-label="Arkadaşlar panelini kapat" onClick={onClose}><X aria-hidden="true" /></button>
     </div>
     {people?.length > 0 && <section className="workspace-friend-activity">
       <h3>Son aktiviteler</h3>
       {activityError ? <p>Son aktiviteler yüklenemedi.</p> : !recent ? <p role="status">Yükleniyor…</p>
         : recent.length ? <ul>{recent.map(item => <li key={item.id}>
           <button type="button" onClick={() => onFriend(item.owner)}>
-            <span><strong>{item.owner.display_name || item.owner.username}</strong><small>{item.title} koleksiyonuna eklendi.</small>
-              <small><time dateTime={item.added_at}>{new Date(item.added_at).toLocaleDateString('tr-TR')}</time></small></span>
+            <Avatar name={item.owner.display_name || item.owner.username} src={photo(item.owner.id)} />
+            <span><strong>{item.owner.display_name || item.owner.username}</strong><small><b>{item.title}</b> koleksiyonuna eklendi.</small>
+              <small><DateText value={item.added_at} /></small></span>
           </button>
         </li>)}</ul> : <p>Henüz gösterilecek ekleme yok.</p>}
       <h3>Arkadaş listesi</h3>
@@ -48,9 +65,10 @@ export default function FriendsPanel({ onClose, onFriend }) {
       : !people.length ? <p>Henüz arkadaşın yok.</p>
       : <ul>{people.map(person => <li key={person.id}>
         <button type="button" onClick={() => onFriend(person)}>
-          <span className="workspace-friend-initial" aria-hidden="true">{(person.display_name || person.username || '?').slice(0, 1).toLocaleUpperCase('tr')}</span>
+          <Avatar name={person.display_name || person.username} src={photo(person.id)} />
           <span><strong>{person.display_name || person.username}</strong><small>@{person.username}</small></span>
         </button>
       </li>)}</ul>}
   </aside>
+  </>
 }

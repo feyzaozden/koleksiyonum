@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { readDiscussion, writeDiscussion } from './discussionClient'
 import CommentsPanel from './CommentsPanel'
+import { MessageCircle, ThumbsDown, ThumbsUp } from 'lucide-react'
 
 export default function ItemEngagement({itemId,summary,error,onRetry,focus=null}) {
   const [value,setValue]=useState(summary),[open,setOpen]=useState(Boolean(focus)),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
@@ -20,9 +21,9 @@ export default function ItemEngagement({itemId,summary,error,onRetry,focus=null}
   }
   return <div className="item-engagement">
     {error?<p role="alert">{error} <button type="button" onClick={onRetry}>Tekrar dene</button></p>:!value?<small>İfadeler yükleniyor…</small>:<div className="discussion-actions">
-      <button type="button" disabled={busy||!value.can_react} aria-label="İçeriği beğen" aria-pressed={value.my_reaction===1} onClick={()=>vote(1)}>👍 {value.likes}</button>
-      <button type="button" disabled={busy||!value.can_react} aria-label="İçeriği beğenme" aria-pressed={value.my_reaction===-1} onClick={()=>vote(-1)}>👎 {value.dislikes}</button>
-      {value.can_comment&&<button type="button" aria-expanded={open} onClick={()=>setOpen(previous=>!previous)}>Yorumlar{value.comments>0?` (${value.comments})`:''}</button>}
+      <button type="button" disabled={busy||!value.can_react} aria-label="İçeriği beğen" aria-pressed={value.my_reaction===1} onClick={()=>vote(1)}><ThumbsUp aria-hidden="true"/>{value.likes}</button>
+      <button type="button" disabled={busy||!value.can_react} aria-label="İçeriği beğenme" aria-pressed={value.my_reaction===-1} onClick={()=>vote(-1)}><ThumbsDown aria-hidden="true"/>{value.dislikes}</button>
+      {value.can_comment&&<button type="button" aria-expanded={open} aria-label={'Yorumlar ('+value.comments+')'} onClick={()=>setOpen(previous=>!previous)}><MessageCircle aria-hidden="true"/>{value.comments}</button>}
     </div>}
     {message&&<p role="alert">{message}</p>}
     {open&&value?.can_comment&&<CommentsPanel itemId={itemId} focus={focus} onChanged={refresh} onClose={()=>setOpen(false)}/>}

@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { localToday } from '../utils/itemDates'
 
@@ -22,12 +23,12 @@ export default function DateCalendar({ value, min, max, onSelect }) {
   }
   return <div className="date-picker-panel" role="group" aria-label="Takvim" onKeyDown={(event) => { if (event.key === 'Enter') { event.stopPropagation(); if (event.target.tagName !== 'BUTTON') event.preventDefault() } }}>
     <div className="date-picker-toolbar">
-      <button type="button" aria-label="Önceki ay" disabled={!validYear || (year === 1 && month === 1)} onClick={() => moveMonth(-1)}>‹</button>
+      <button type="button" aria-label="Önceki ay" disabled={!validYear || (year === 1 && month === 1)} onClick={() => moveMonth(-1)}><ChevronLeft aria-hidden="true" /></button>
       <select aria-label="Takvim ayı" value={month} onChange={(event) => setMonth(Number(event.target.value))}>
         {MONTHS.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
       </select>
       <input aria-label="Takvim yılı" type="text" inputMode="numeric" maxLength={4} value={year || ''} onChange={(event) => { if (/^\d*$/.test(event.target.value)) setYear(Number(event.target.value)) }} />
-      <button type="button" aria-label="Sonraki ay" disabled={!validYear || (year === 9999 && month === 12)} onClick={() => moveMonth(1)}>›</button>
+      <button type="button" aria-label="Sonraki ay" disabled={!validYear || (year === 9999 && month === 12)} onClick={() => moveMonth(1)}><ChevronRight aria-hidden="true" /></button>
     </div>
     {validYear ? <div className="date-picker-grid">
       {['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pa'].map((day) => <span key={day} aria-hidden="true">{day}</span>)}

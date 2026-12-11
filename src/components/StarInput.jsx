@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { Star } from 'lucide-react'
 
 const VALUES = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
 
@@ -15,7 +16,7 @@ export default function StarInput({ name, value, onChange, className = 'star-inp
             checked={value === v}
             onChange={() => onChange(v)}
           />
-          <label htmlFor={`${name}-${v}`}>★</label>
+          <label htmlFor={`${name}-${v}`} aria-label={`${v}/10`}><Star aria-hidden="true" /></label>
         </Fragment>
       ))}
     </div>

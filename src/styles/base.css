@@ -1,30 +1,30 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* tokens.css'te hata ve silme için renk yok. Bu değerler eskiden CSS'in birçok yerine dağılmıştı;
+   yeni değer eklenmedi, yalnızca tek yerde toplandı. Tasarım kararı bekliyor. */
 :root {
-  --bg:var(--paper);--surface2:var(--mint);--border:var(--line);--border-strong:#a5afa0;
-  --shadow:0 3px 16px rgba(35,58,52,0.05);--shadow-hover:var(--shadow-lift);
-  --kitap:#315c4b;--kitap-light:#8da997;--kitap-pale:#dfe9df;--kitap-glow:rgba(49,92,75,0.14);
-  /* Eski film paleti; tokens.css'teki --film ile çakışmasın diye adı farklı. Tür renkleri data-type'a geçince silinecek. */
-  --legacy-film:#99543a;--legacy-film-light:#c9947c;--legacy-film-pale:#f1e2d7;--legacy-film-glow:rgba(153,84,58,0.14);
-  --dizi:#46657b;--dizi-light:#8ca8b8;--dizi-pale:#dfe8ed;--dizi-glow:rgba(70,101,123,0.14);
-  --gold:#f5c518;--gold-pale:#fff8e1;
-  --active:var(--kitap);--active-light:var(--kitap-light);--active-pale:var(--kitap-pale);--active-glow:var(--kitap-glow);
-  --radius:var(--radius-md);--radius-xs:7px;
+  --legacy-danger: #a4422f;
+  --legacy-danger-hover: #843323;
+  --legacy-danger-soft: #f1ded5;
+  --legacy-error-text: #991b1b;
+  --legacy-error-soft: #fee2e2;
+  --legacy-error-line: #fca5a5;
 }
-body { font-family:var(--font-body); background:var(--bg); color:var(--text); min-height:100vh; }
+
+body { min-height: 100vh; font-size: var(--text-base); line-height: 1.5; -webkit-font-smoothing: antialiased; }
 #root { min-height: 100vh; }
-.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-@keyframes spin { to { transform:rotate(360deg); } }
-@keyframes slideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-@keyframes modalIn { from { opacity:0; transform:translateY(16px) scale(0.97); } to { opacity:1; transform:none; } }
-:is(button,a,input,select,textarea):focus-visible { outline:3px solid var(--kitap); outline-offset:3px; }
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
-}
-body { background:radial-gradient(ellipse at 0 0, var(--line) 0, transparent 55%), radial-gradient(ellipse at 100% 80%, #e4d5c3 0, transparent 50%), var(--bg); background-attachment:fixed; }
-:root {
-  --muzik: #426b67;
-  --muzik-light: #72958e;
-  --muzik-pale: #e5eeea;
-  --muzik-glow: rgba(66,107,103,.15);
-}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+a { color: var(--forest); }
+img { display: block; max-width: 100%; }
+
+/* lucide ikonları metinle aynı boyda */
+.lucide { width: 1.15em; height: 1.15em; flex: none; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes slide-in-right { from { transform: translateX(100%); } }

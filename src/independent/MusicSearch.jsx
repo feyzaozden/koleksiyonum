@@ -1,9 +1,10 @@
 import { useEffect,useRef,useState } from 'react'
+import { Music } from 'lucide-react'
 import { request } from './client'
 export function MusicCover({releaseId,youtubeId}){
  const [failed,setFailed]=useState(null)
  const url=/^[A-Za-z0-9_-]{11}$/.test(youtubeId||'')?`https://i.ytimg.com/vi/${youtubeId}/mqdefault.jpg`:/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(releaseId||'')?`https://coverartarchive.org/release/${releaseId}/front-250`:null
- return <span className="music-cover">{url&&failed!==url?<img src={url} loading="lazy" alt="" onError={()=>setFailed(url)}/>:<span aria-hidden="true">🎵</span>}</span>
+ return <span className="music-cover item-cover" data-type="music">{url&&failed!==url?<img src={url} loading="lazy" alt="" onError={()=>setFailed(url)}/>:<Music aria-hidden="true" className="item-cover-icon"/>}</span>
 }
 export default function MusicSearch({onSelect,disabled,videoOnly=false,initialQuery=''}){
  const [source,setSource]=useState('youtube'),[query,setQuery]=useState(initialQuery.slice(0,100)),[results,setResults]=useState([]),[page,setPage]=useState(null)
@@ -19,7 +20,7 @@ export default function MusicSearch({onSelect,disabled,videoOnly=false,initialQu
   }catch(err){if(!current.signal.aborted)setError(err.message)}finally{if(!current.signal.aborted)setBusy(false)}
  }
  return <section className="music-search" aria-label="Şarkı ara">
-  {!videoOnly&&<div className="music-source-tabs">{[['youtube','YouTube’da ara'],['musicbrainz','Müzik kataloğu']].map(([value,label])=><button type="button" key={value} disabled={disabled} aria-pressed={source===value} className="btn-cancel" onClick={()=>{reset();setSource(value)}}>{label}</button>)}</div>}
+  {!videoOnly&&<div className="music-source-tabs">{[['youtube','YouTube’da ara'],['musicbrainz','Müzik kataloğu']].map(([value,label])=><button type="button" key={value} disabled={disabled} aria-pressed={source===value} className="chip" onClick={()=>{reset();setSource(value)}}>{label}</button>)}</div>}
   <div className="music-search-bar"><input aria-label="Şarkı veya sanatçı" placeholder="Şarkı veya sanatçı ara" value={query} maxLength={100} disabled={disabled} onChange={event=>{reset();setQuery(event.target.value)}} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();search()}}}/><button type="button" className="btn-save" disabled={disabled||busy||query.trim().length<2} onClick={()=>search()}>{busy?'Aranıyor…':'Ara'}</button></div>
   {error&&<p role="alert">{error}</p>}{searched&&!results.length&&<p>Sonuç bulunamadı. Sanatçı adıyla aramayı dene.</p>}
   <div className="music-results">{results.map((song,index)=><button type="button" className="music-result" key={song.id+':'+song.release_id+':'+index} disabled={disabled} onClick={()=>{controller.current?.abort();setBusy(false);onSelect(song)}}><MusicCover releaseId={song.release_id} youtubeId={song.source==='youtube'?song.id:null}/><span><strong>{song.title}</strong><span>{song.source==='youtube'?'Kanal: ':''}{song.creator}</span><small>{song.source==='youtube'?'YouTube':[song.album,song.year].filter(Boolean).join(' · ')||'Albüm bilgisi yok'}</small></span></button>)}</div>

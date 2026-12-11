@@ -42,7 +42,7 @@ export function ProgressDialog({ item, finish, onClose, onSave }) {
   }
   return <dialog className="delete-dialog progress-dialog" ref={dialog} aria-labelledby="progress-title" onCancel={(event) => { event.preventDefault(); if (!locked.current) onClose() }}>
     <form onSubmit={save}>
-      <h2 id="progress-title">{finish ? 'Tamamlandı olarak işaretle' : 'İlerlemeyi güncelle'}</h2>
+      <h2 id="progress-title">{finish ? 'Bitti olarak işaretle' : 'İlerlemeyi güncelle'}</h2>
       <p>{item.title}</p>
       <fieldset disabled={busy}>
         {isSeries ? (!finish && <>
@@ -88,8 +88,6 @@ export default function ItemProgress({ item, isOwner, onSave }) {
   const p = item.progress || {}
   const series = item.category === 'dizi'
   const lastEpisode = p.episodes?.[p.season] != null && p.position >= p.episodes[p.season]
-  const summary = series ? `${p.season || 1}. sezon · ${p.position}. bölüm`
-    : item.category === 'kitap' ? `${p.position}${p.total ? ` / ${p.total}` : ''} sayfa` : `${p.position}. dakika`
   useEffect(() => {
     if (!undo) return
     const timer = setTimeout(() => setUndo(null), 10000)
@@ -105,18 +103,15 @@ export default function ItemProgress({ item, isOwner, onSave }) {
     } catch (err) { setError(err.message || 'İlerleme kaydedilemedi.') }
     finally { locked.current = false; setBusy(false) }
   }
+  // Özet metni kartta gösterilir (progressSummary); burada yalnızca eylem ve ilerleme çubuğu var.
+  if (!isOwner && item.status === 'bitti') return null
   return <div className="item-progress">
-    <div className="progress-summary-row">
-    {p.position != null && !(item.category === 'film' && item.status === 'bitti') && <p>{summary}</p>}
     {isOwner && item.status !== 'bitti' && <button type="button" className="progress-primary" disabled={busy} onClick={() => {
       if (series && p.position != null && !lastEpisode) advance()
       else { setUndo(null); setMode('edit') }
-    }}>{p.position == null ? 'İlerleme ekle' : series && !lastEpisode ? 'Bölümü bitirdim' : 'Güncelle'}</button>}
-    </div>
+    }}>{p.position == null ? 'İlerleme ekle' : series && !lastEpisode ? 'Bölümü bitirdim' : 'İlerlemeyi güncelle'}</button>}
     {item.status !== 'bitti' && !series && p.position != null && p.total > 0 && <progress value={p.position} max={p.total} aria-label={`${item.title} ilerlemesi`} />}
-    {isOwner && item.status !== 'bitti' && <div className="progress-actions">
-      {undo && <span role="status">Bölüm güncellendi. <button type="button" disabled={busy} onClick={() => advance(true)}>Geri al</button></span>}
-    </div>}
+    {undo && <span className="progress-undo" role="status">Bölüm güncellendi. <button type="button" disabled={busy} onClick={() => advance(true)}>Geri al</button></span>}
     {error && <p className="auth-error" role="alert">{error}</p>}
     {mode && <ProgressDialog item={item} finish={mode === 'finish'} onClose={() => setMode(null)} onSave={onSave} />}
   </div>

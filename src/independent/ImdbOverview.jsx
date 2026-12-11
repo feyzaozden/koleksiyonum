@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { TABS } from '../constants/tabs'
 import { loadFriends, loadFriendItems } from './friendCollections'
-import WorkspaceIcon from './WorkspaceIcon'
+import { Chip, ItemCover, Rating, SearchField, Select } from '../components/ui'
 
 export default function ImdbOverview({ items, user }) {
   const [shared, setShared] = useState([])
@@ -40,42 +40,40 @@ export default function ImdbOverview({ items, user }) {
     const scores = entries.filter(item => item.rating != null).map(item => Number(item.rating))
     return { ...group, entries, average: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null }
   }).sort((a, b) => (b.average ?? -1) - (a.average ?? -1))
-  return <section className="workspace-home workspace-rank" aria-label="IMDb">
-    <div className="imdb-filters">
+  return <section className="workspace-home workspace-rank" aria-label="Sıralama">
+    <div className="chip-row" role="group" aria-label="Türe göre filtrele">
       {[['', 'Tümü'], ...Object.entries(TABS).map(([key, tab]) => [key, tab.label])].map(([key, label]) =>
-        <button type="button" key={key} className={'imdb-filter-btn' + (category === key ? ' active' : '')} aria-pressed={category === key} onClick={() => setCategory(key)}>{label}</button>)}
+        <Chip key={key} selected={category === key} onClick={() => setCategory(key)}>{label}</Chip>)}
     </div>
-    <div className="workspace-rank-controls">
-      <div className="discover-search" role="search">
-        <input type="search" aria-label="IMDb içerik ara" placeholder="İçerik ara…" value={search} onChange={event => setSearch(event.target.value)} />
-        {search && <button type="button" aria-label="Aramayı temizle" onClick={() => setSearch('')}><WorkspaceIcon name="close" /></button>}
-      </div>
-      <select className="imdb-user-select" aria-label="Kişiye göre filtrele" value={owner} onChange={event => setOwner(event.target.value)}>
+    <div className="toolbar">
+      <SearchField className="toolbar-search" value={search} onChange={setSearch} label="Sıralamada içerik ara" placeholder="İçerik ara…" />
+      <Select aria-label="Kişiye göre filtrele" value={owner} onChange={event => setOwner(event.target.value)}>
         <option value="">Ben ve arkadaşlarım</option>
         <option value={user.id}>Sadece ben</option>
         {[...people.values()].filter(person => person.id !== user.id).map(person =>
           <option key={person.id} value={person.id}>Ben ve {person.display_name || person.username}</option>)}
-      </select>
+      </Select>
     </div>
     {status === 'loading' && <p role="status">Arkadaşlarının koleksiyonları yükleniyor…</p>}
-    {status === 'error' && <p role="alert">Arkadaşlarının listesi yüklenemedi. <button type="button" onClick={() => { setStatus('loading'); setAttempt(value => value + 1) }}>Tekrar dene</button></p>}
-    <div className="imdb-list">{ranked.map(({ key, item, entries, average }, index) => <article className="imdb-card" key={key}>
-      <div className={'imdb-rank' + (index < 3 ? ' top3' : '')}>{index + 1}</div>
-      <div className="imdb-body">
-        <div className="workspace-rank-heading">
+    {status === 'error' && <p role="alert">Arkadaşlarının listesi yüklenemedi. <button type="button" className="btn-cancel" onClick={() => { setStatus('loading'); setAttempt(value => value + 1) }}>Tekrar dene</button></p>}
+    <ol className="rank-list">{ranked.map(({ key, item, entries, average }, index) => <li className="rank-card" key={key} data-type={TABS[item.category]?.type}>
+      <span className={'rank-number' + (index < 3 ? ' is-top' : '')}>{index + 1}</span>
+      <ItemCover item={item} className="rank-cover" />
+      <div className="rank-body">
+        <div className="rank-heading">
           <div>
-            <h2 className="imdb-title">{item.title}</h2>
-            <p className="imdb-meta">{[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}</p>
+            <h2 className="rank-title">{item.title}</h2>
+            <p className="rank-meta">{[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}</p>
           </div>
-          {average != null && <span className="workspace-rank-score" aria-label={`Ortalama puan ${average.toFixed(1)} / 10`}>★ {average.toFixed(1)}/10</span>}
+          {average != null && <span className="rank-score" title={`Ortalama puan: ${average.toFixed(1)}`}><Rating value={average} /></span>}
         </div>
-        <ul className="workspace-rank-notes">{entries.map(entry => <li className="imdb-note-item" key={entry.owner.id}>
+        <ul className="rank-notes">{entries.map(entry => <li className="rank-note" key={entry.owner.id}>
           <strong>@{entry.owner.username}</strong>
-          {entry.rating != null && <span>{entry.rating}/10</span>}
+          <Rating value={entry.rating} />
           {entry.note && <p>{entry.note}</p>}
         </li>)}</ul>
       </div>
-    </article>)}</div>
+    </li>)}</ol>
     {status === 'ready' && !ranked.length && <p>{query ? 'Aramana uyan içerik bulunamadı.' : 'Bu görünümde puanlı veya notlu içerik yok.'}</p>}
   </section>
 }

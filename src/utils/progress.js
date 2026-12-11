@@ -27,3 +27,13 @@ export function progressPatch(item, progress) {
   if (error) throw new Error(error)
   return { progress, ...(item.status === 'bekliyor' && progress.position != null ? { status: 'devam' } : {}) }
 }
+
+// Kartlarda görünen kısa özet: "1. sezon · 2. bölüm", "128 / 320 sayfa", "45. dakika". İlerleme yoksa boş.
+export function progressSummary(item) {
+  const p = item.progress || {}
+  if (p.position == null || item.category === 'muzik') return ''
+  if (item.category === 'film' && item.status === 'bitti') return ''
+  if (item.category === 'dizi') return `${p.season || 1}. sezon · ${p.position}. bölüm`
+  if (item.category === 'kitap') return `${p.position}${p.total ? ` / ${p.total}` : ''} sayfa`
+  return `${p.position}. dakika`
+}

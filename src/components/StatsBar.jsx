@@ -1,13 +1,9 @@
 import { useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getCompletionStats, getCurrentMonth, getMonthlyCompletionStats } from '../utils/collectionStats'
+import { TABS } from '../constants/tabs'
+import { DateText, Rating } from './ui'
 
-const CATEGORY_LABELS = { kitap: 'Kitap', film: 'Film', dizi: 'Dizi', muzik: 'Müzik' }
-const CATEGORY_EMOJIS = { kitap: '📚', film: '🎬', dizi: '📺', muzik: '🎵' }
-
-function formatActivityDate(value) {
-  return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
-    .format(new Date(`${value}T12:00:00`))
-}
 
 function MonthlyActivityList({ title, items, dateField, showRating = false, loading, error }) {
   return (
@@ -21,14 +17,14 @@ function MonthlyActivityList({ title, items, dateField, showRating = false, load
         <ul>
           {items.map((item) => (
             <li key={item.id}>
-              <span className="monthly-activity-icon" aria-hidden="true">{item.emoji || CATEGORY_EMOJIS[item.category]}</span>
+              {(() => { const tab = TABS[item.category]; return <span className="monthly-activity-icon" data-type={tab?.type} aria-hidden="true">{tab && <tab.Icon />}</span> })()}
               <div className="monthly-activity-item">
                 <strong>{item.title}</strong>
-                <span>{[CATEGORY_LABELS[item.category], item.creator, item.year].filter(Boolean).join(' · ')}</span>
+                <span>{[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}</span>
               </div>
               <div className="monthly-activity-meta">
-                <time dateTime={item[dateField]}>{formatActivityDate(item[dateField])}</time>
-                {showRating && <span>{item.rating == null ? 'Puanlanmadı' : `${item.rating}/10`}</span>}
+                <DateText value={item[dateField]} />
+                {showRating && (item.rating == null ? <span>Puanlanmadı</span> : <Rating value={item.rating} />)}
               </div>
             </li>
           ))}
@@ -117,11 +113,11 @@ export function MonthlyActivity({ collectionItems, loading = false, error = fals
     </summary>
     <div className="monthly-completion-details">
       <div className="monthly-completion-controls" aria-label="Etkinlik ayı seçimi">
-        <button type="button" aria-label="Önceki ay" disabled={!hasPreviousMonth} onClick={() => changeMonth(-1)}>‹</button>
+        <button type="button" aria-label="Önceki ay" disabled={!hasPreviousMonth} onClick={() => changeMonth(-1)}><ChevronLeft aria-hidden="true" /></button>
         <input type="month" aria-label="Etkinlik ayı" min={earliestMonth} max={currentMonth} value={selectedMonth} onChange={(event) => {
           if (event.target.value) setSelectedMonth(event.target.value)
         }} />
-        <button type="button" aria-label="Sonraki ay" disabled={!hasNextMonth} onClick={() => changeMonth(1)}>›</button>
+        <button type="button" aria-label="Sonraki ay" disabled={!hasNextMonth} onClick={() => changeMonth(1)}><ChevronRight aria-hidden="true" /></button>
       </div>
       <div className="monthly-activity-grid">
         <MonthlyActivityList title="Bu ay başladıklarım" items={monthlyCompletion.started} dateField="start_date" loading={loading} error={error} />

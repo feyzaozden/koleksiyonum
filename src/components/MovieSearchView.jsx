@@ -1,3 +1,4 @@
+import { Film, Tv } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 
@@ -83,7 +84,7 @@ export default function MovieSearchView({ getMovies, category = 'film', onSelect
       {results.length > 0 && <ul className="movie-search-results" aria-label={`Bulunan ${isSeries ? 'diziler' : 'filmler'}`}>
         {results.map((movie) => <li key={movie.id}>
           <button type="button" className="movie-search-result" disabled={disabled || selecting} onClick={() => choose(movie)}>
-            {movie.poster ? <img src={movie.poster} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} /> : <span className="movie-search-poster" aria-hidden="true">{isSeries ? '📺' : '🎬'}</span>}
+            {movie.poster ? <img src={movie.poster} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} /> : <span className="movie-search-poster" data-type={isSeries ? 'series' : 'film'} aria-hidden="true">{isSeries ? <Tv /> : <Film />}</span>}
             <span className="movie-search-result-text"><strong>{movie.title}</strong>
               <small>{movie.year || 'Yıl bilgisi yok'}{movie.originalTitle && movie.originalTitle !== movie.title ? ` · ${movie.originalTitle}` : ''}</small>
             </span><span className="movie-search-pick">Seç</span>

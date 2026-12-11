@@ -3,9 +3,21 @@ import { markNotificationRead, notificationText, readNotifications } from './not
 import ItemEngagement from './ItemEngagement'
 import useEngagement from './useEngagement'
 import Announcements from './Announcements'
+import { ArrowLeft, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus } from 'lucide-react'
+import { Chip, DateText, ItemCover } from '../components/ui'
+
+function kindIcon(entry){
+ if(entry.kind==='comment'||entry.kind==='reply')return MessageCircle
+ if(entry.kind==='friend'||entry.kind==='friend_request')return UserPlus
+ return entry.reaction===1?ThumbsUp:ThumbsDown
+}
+// İçerik adı kalın: metindeki “…” kısmı <strong> olur.
+function Message({entry}){
+ return notificationText(entry).split(/“(.+?)”/).map((part,index)=>index%2?<strong key={index}>{part}</strong>:part)
+}
 
 export default function NotificationsDialog({onRead,onFriend,counts}){
- const [tab,setTab]=useState('personal')
+ const [tab,setTab]=useState('personal'),[newsReload,setNewsReload]=useState(0)
  const locked=useRef(false)
  const [entries,setEntries]=useState([]),[busy,setBusy]=useState(true),[error,setError]=useState('')
  const [more,setMore]=useState(false),[attempt,setAttempt]=useState(0),[target,setTarget]=useState(null)
@@ -27,24 +39,33 @@ export default function NotificationsDialog({onRead,onFriend,counts}){
   setTarget(data)
  })
  return <section className="workspace-subpage notifications-dialog" aria-labelledby="notifications-title">
-  <div className="add-item-dialog-heading"><h2 id="notifications-title">Bildirimlerim</h2></div>
+  <h2 id="notifications-title" className="sr-only">Bildirimlerim</h2>
   {error&&<p role="alert">{error}</p>}
-  <div className="independent-notification-tabs"><button type="button" disabled={busy} aria-pressed={tab==='personal'} onClick={()=>setTab('personal')}>Bildirimler {counts?.personal||''}</button><button type="button" disabled={busy} aria-pressed={tab==='news'} onClick={()=>setTab('news')}>Yenilikler {counts?.news||''}</button></div>
-  {tab==='news'?<Announcements onRead={onRead}/>:<>
-  {target?<><button type="button" className="btn-cancel" disabled={busy} onClick={()=>setTarget(null)}>← Bildirimlere dön</button>
+  <div className="toolbar">
+   <div className="chip-row" role="group" aria-label="Bildirim listeleri">
+    <Chip disabled={busy} selected={tab==='personal'} count={counts?.personal||null} onClick={()=>setTab('personal')}>Bildirimler</Chip>
+    <Chip disabled={busy} selected={tab==='news'} count={counts?.news||null} onClick={()=>setTab('news')}>Yenilikler</Chip>
+   </div>
+   {!target&&<button type="button" className="btn-cancel toolbar-end" disabled={busy} onClick={()=>{if(tab==='news')setNewsReload(value=>value+1);else setAttempt(value=>value+1);onRead()}}><RefreshCw aria-hidden="true"/>Yenile</button>}
+  </div>
+  {tab==='news'?<Announcements onRead={onRead} reload={newsReload}/>:<>
+  {target?<><button type="button" className="btn-cancel back-button" disabled={busy} onClick={()=>setTarget(null)}><ArrowLeft aria-hidden="true"/>Bildirimlere dön</button>
     <article className="notification-target">
-      {/^\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(target.item.poster_path||'')&&<img className="notification-poster" src={'https://image.tmdb.org/t/p/w185'+target.item.poster_path} alt=""/>}
+      <ItemCover item={target.item} className="notification-poster"/>
       <h3>{target.item.title}</h3><p>{[target.item.creator,target.item.year].filter(Boolean).join(' · ')}</p>{target.item.note&&<p className="discussion-body">{target.item.note}</p>}
       <ItemEngagement key={target.item.id+':'+(target.comment_id||'')} itemId={target.item.id} summary={engagement.values[target.item.id]} error={engagement.error} onRetry={engagement.reload} focus={target.comment_id?target:null}/>
     </article>
   </>:<>
-    <button type="button" className="btn-cancel" disabled={busy} onClick={()=>{setAttempt(value=>value+1);onRead()}}>Yenile</button>
     {!busy&&!entries.length&&!error&&<p>Henüz bildirimin yok.</p>}
-    <ul className="independent-notifications">{entries.map(entry=><li key={entry.id} className={entry.read_at?'':'unread'}>
-      <button type="button" className="notification-link" disabled={busy} onClick={()=>open(entry)}>{notificationText(entry)}<small>{new Date(entry.created_at).toLocaleString('tr-TR')}</small></button>
-      {!entry.read_at?<button type="button" className="btn-cancel notification-read" disabled={busy} onClick={()=>run(()=>mark(entry))}>Okundu</button>:<small>Okundu</small>}
-    </li>)}</ul>
-    {more&&<button type="button" disabled={busy} onClick={()=>run(async()=>{const data=await readNotifications('list',{before_id:entries.at(-1).id});setEntries(previous=>[...new Map([...previous,...data.entries].map(n=>[n.id,n])).values()]);setMore(data.entries.length===30)})}>Daha fazla</button>}
+    <ul className="independent-notifications">{entries.map(entry=>{const Icon=kindIcon(entry);return <li key={entry.id} className={entry.read_at?'':'unread'}>
+      <span className="notification-icon" aria-hidden="true"><Icon/></span>
+      <button type="button" className="notification-link" disabled={busy} onClick={()=>open(entry)}>
+       <span className="notification-text"><Message entry={entry}/></span>
+       <small><DateText value={entry.created_at}/></small>
+      </button>
+      {!entry.read_at&&<span className="unread-dot"><span className="sr-only">Okunmadı</span></span>}
+    </li>})}</ul>
+    {more&&<button type="button" className="btn-cancel" disabled={busy} onClick={()=>run(async()=>{const data=await readNotifications('list',{before_id:entries.at(-1).id});setEntries(previous=>[...new Map([...previous,...data.entries].map(n=>[n.id,n])).values()]);setMore(data.entries.length===30)})}>Daha fazla</button>}
   </>}
   </>}
   {busy&&<p role="status">Yükleniyor…</p>}

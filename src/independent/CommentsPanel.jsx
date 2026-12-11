@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { mergeDiscussion, readDiscussion, writeDiscussion } from './discussionClient'
+import { ThumbsDown, ThumbsUp, X } from 'lucide-react'
 
 export default function CommentsPanel({itemId,onChanged,onClose,focus=null}) {
   const [entries,setEntries]=useState([]),[cursor,setCursor]=useState(null),[more,setMore]=useState(false)
@@ -31,7 +32,7 @@ export default function CommentsPanel({itemId,onChanged,onClose,focus=null}) {
     if(alive.current)setEntries(previous=>mergeDiscussion(previous,[data.entry]))
   })
   return <section className="independent-comments" aria-label="Yorumlar">
-    <div className="discussion-heading"><h4>Yorumlar</h4><button type="button" disabled={busy} onClick={onClose} aria-label="Yorumları kapat">×</button></div>
+    <div className="discussion-heading"><h4>Yorumlar</h4><button type="button" disabled={busy} onClick={onClose} aria-label="Yorumları kapat"><X aria-hidden="true"/></button></div>
     {useFocus&&<button type="button" disabled={busy} onClick={()=>setUseFocus(false)}>Tüm yorumları göster</button>}
     {error&&<p role="alert">{error} <button type="button" disabled={busy} onClick={()=>setAttempt(value=>value+1)}>Yenile</button></p>}
     {!entries.length&&!busy&&!error&&<p>İlk yorumu sen yaz.</p>}
@@ -39,8 +40,8 @@ export default function CommentsPanel({itemId,onChanged,onClose,focus=null}) {
       <strong>{entry.anonymous?'Anonim':entry.display_name||entry.username||'Kullanıcı'}</strong>{!entry.anonymous&&entry.username&&<small> @{entry.username}</small>}
       <p className="discussion-body">{entry.body}</p>
       <div className="discussion-actions">
-        <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===1} aria-label="Yorumu beğen" onClick={()=>vote(entry,1)}>👍 {entry.likes}</button>
-        <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===-1} aria-label="Yorumu beğenme" onClick={()=>vote(entry,-1)}>👎 {entry.dislikes}</button>
+        <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===1} aria-label="Yorumu beğen" onClick={()=>vote(entry,1)}><ThumbsUp aria-hidden="true"/>{entry.likes}</button>
+        <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===-1} aria-label="Yorumu beğenme" onClick={()=>vote(entry,-1)}><ThumbsDown aria-hidden="true"/>{entry.dislikes}</button>
         {!entry.parent_id&&<button type="button" disabled={busy} onClick={()=>{setReply(entry);input.current?.focus({preventScroll:true})}}>Yanıtla</button>}
         {entry.can_delete&&<button type="button" disabled={busy} onClick={()=>setDeleting(entry.id)}>Sil</button>}
       </div>

@@ -1,29 +1,17 @@
-.workspace .workspace-subpage :is(.social-people,.independent-notifications) > li,
-.workspace .workspace-subpage :is(.social-items > article,.notification-target) {
-  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:none;
-}
-.workspace .workspace-subpage .independent-notifications > li.unread { background:var(--mint); border-color:#cbded2; }
-.workspace .workspace-subpage :is(.notification-link,.social-person) { color:var(--forest); }
-.notification-read { display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:0 var(--space-3) 10px; font-size:.75rem; color:var(--text-muted); cursor:pointer; }
-.notification-read input { accent-color:var(--kitap); }
-.announcement-card p { white-space:pre-wrap; overflow-wrap:anywhere; }
-.announcement-card { margin-top:var(--space-3); padding:14px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); }
-.announcement-card h3 { font-size:.9rem; margin:var(--space-3) 0 var(--space-2); line-height:1.5; }
-.announcement-card p { font-size:.82rem; line-height:1.65; margin-bottom:var(--space-3); }
-.announcement-card time { display:block; font-size:.75rem; color:var(--text-muted); }
-.announcement-card button { margin-top:10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface2); color:var(--text); font:inherit; font-size:.8rem; padding:var(--space-2) var(--space-3); cursor:pointer; }
-.notifications { position:relative; }
-.notifications > button { background:transparent; cursor:pointer; }
-@media(max-width:600px) { .notifications { align-self:flex-end; } }
-.independent-notifications { padding: 0; list-style: none; }
-.independent-notifications li { display: flex; align-items: center; gap: .5rem; padding: .7rem; border-bottom: 1px solid var(--border); }
-.independent-notifications li.unread { background: var(--active-pale); border-radius: .5rem; }
-.notification-link { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; overflow-wrap: anywhere; }
-.notification-link small { display: block; opacity: .7; margin-top: .35rem; }
-.notification-read { flex-shrink: 0; }
-.notification-poster { width: 90px; border-radius: .5rem; }
-.notification-target { margin-top: 1rem; }
-
-.independent-notification-tabs { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-2); margin:var(--space-3) 0; }
-.independent-notification-tabs button { min-height:44px; padding:10px; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); }
-.independent-notification-tabs button[aria-pressed=true] { background:var(--surface2); font-weight:600; }
+/* Bildirimlerim */
+.notifications-dialog { max-width: 820px; }
+.independent-notifications { list-style: none; display: grid; gap: var(--space-3); }
+.independent-notifications > li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.notification-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--mint); color: var(--forest); }
+.notification-icon .lucide { width: 18px; height: 18px; }
+.notification-link { display: grid; gap: var(--space-1); flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; overflow-wrap: anywhere; }
+.notification-link:hover .notification-text { text-decoration: underline; }
+.notification-text strong { font-weight: 700; }
+.notification-link small { color: var(--text-muted); font-size: var(--text-sm); }
+.independent-notifications > li.unread .notification-text { font-weight: 600; }
+.independent-notifications > li:not(.unread) .notification-text { color: var(--text-muted); }
+.independent-notifications > li:not(.unread) .notification-text strong { color: var(--text); font-weight: 600; }
+.independent-notifications + .btn-cancel { margin-top: var(--space-4); }
+.notification-target { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.notification-poster { width: 90px; height: 135px; }
+section[aria-label="Yenilikler"] { display: grid; gap: var(--space-3); }

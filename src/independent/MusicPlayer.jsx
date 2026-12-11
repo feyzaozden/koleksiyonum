@@ -1,4 +1,5 @@
 import { useEffect,useRef,useState } from 'react'
+import { X } from 'lucide-react'
 import { request } from './client'
 import MusicSearch from './MusicSearch'
 import YouTubeFrame from './YouTubeFrame'
@@ -17,11 +18,11 @@ export default function MusicPlayer({item:initialItem,onClose,onSaved,queue=[]})
  }
  const validVideo=/^[A-Za-z0-9_-]{11}$/.test(song?.youtube_id||'')
  return <dialog ref={dialog} className="add-item-dialog music-player" aria-labelledby="music-title" onCancel={event=>{event.preventDefault();if(!locked.current)onClose()}}>
-  <div className="add-item-dialog-heading"><h2 id="music-title">{song?.title||item.title}</h2><button type="button" aria-label="Kapat" disabled={busy} onClick={onClose}>×</button></div>
+  <div className="add-item-dialog-heading"><h2 id="music-title">{song?.title||item.title}</h2><button type="button" aria-label="Kapat" disabled={busy} onClick={onClose}><X aria-hidden="true"/></button></div>
   {error&&<p role="alert">{error} <button type="button" disabled={busy} onClick={()=>setAttempt(value=>value+1)}>Yenile</button></p>}{!song&&!error&&<p role="status">Yükleniyor…</p>}
   {song&&<><p>{song.creator}{song.album?' · '+song.album:''}</p>
    {validVideo&&!choosing&&<YouTubeFrame videoId={song.youtube_id} title={song.title} autoPlay={index>0} onEnded={()=>{if(index<queue.length-1)setIndex(value=>value+1)}}/>}
-   {queue.length>0&&<div className="social-pagination"><button type="button" disabled={!index||busy} onClick={()=>setIndex(value=>value-1)}>Önceki</button><span>{index+1} / {queue.length}</span><button type="button" disabled={index>=queue.length-1||busy} onClick={()=>setIndex(value=>value+1)}>Sonraki</button></div>}
+   {queue.length>0&&<div className="social-pagination"><button type="button" className="btn-cancel" disabled={!index||busy} onClick={()=>setIndex(value=>value-1)}>Önceki</button><span>{index+1} / {queue.length}</span><button type="button" className="btn-cancel" disabled={index>=queue.length-1||busy} onClick={()=>setIndex(value=>value+1)}>Sonraki</button></div>}
    <button type="button" className="btn-cancel" disabled={busy} onClick={()=>setChoosing(value=>!value)}>{choosing&&validVideo?'Oynatıcıya dön':validVideo?'Başka video seç':'Video seç'}</button>
    {choosing&&<MusicSearch videoOnly initialQuery={(song.creator||'')+' '+song.title} disabled={busy} onSelect={choose}/>}
    <small>Oynatma YouTube üzerinden yapılır. Video açılamıyorsa başka bir sürüm seçebilirsin.</small>

@@ -5,6 +5,7 @@ import PasswordForm from './PasswordForm'
 import PrivacyForm from './PrivacyForm'
 import MyComments from './MyComments'
 import AdminContent from './AdminContent'
+import { Avatar } from '../components/ui'
 
 export default function ProfileDialog({ onSaved }) {
   const locked = useRef(false)
@@ -54,14 +55,14 @@ export default function ProfileDialog({ onSaved }) {
   const set = (key, value) => setProfile(previous => ({ ...previous, [key]: value }))
   return <section className="workspace-subpage workspace-profile" aria-label="Profilim">
     {!profile && !error && <p role="status">Profil yükleniyor…</p>}
-    {profile && <form className="add-form" onSubmit={submit}><fieldset disabled={busy} style={{ border: 0, padding: 0 }}>
+    {profile && <form className="add-form profile-form" onSubmit={submit}><fieldset disabled={busy} style={{ border: 0, padding: 0 }}>
       <div className="independent-avatar-controls">
-        {profile.has_photo ? <img className="independent-avatar" src={`/api/collection/profile/photo?v=${profile.revision}`} alt="Profil fotoğrafın" /> : <span className="independent-avatar" aria-hidden="true">👤</span>}
+        <Avatar className="independent-avatar" name={profile.display_name || profile.username} src={profile.has_photo ? `/api/collection/profile/photo?v=${profile.revision}` : null} />
         <div className="workspace-photo-options">
-          <button type="button" className="btn-cancel" aria-expanded={photoMenuOpen} aria-controls="profile-photo-options" onClick={() => setPhotoMenuOpen(value => !value)}>Profil Fotoğrafı Değiştir</button>
+          <button type="button" className="btn-cancel" aria-expanded={photoMenuOpen} aria-controls="profile-photo-options" onClick={() => setPhotoMenuOpen(value => !value)}>Profil fotoğrafını değiştir</button>
           <div id="profile-photo-options" hidden={!photoMenuOpen}>
-            <button type="button" className="btn-cancel" onClick={() => photoInput.current?.click()}>Fotoğraf Yükle</button>
-            <button type="button" className="btn-cancel" disabled={!profile.has_photo} onClick={() => { setPhotoMenuOpen(false); photoChange(null) }}>Fotoğrafı Kaldır</button>
+            <button type="button" className="btn-cancel" onClick={() => photoInput.current?.click()}>Fotoğraf yükle</button>
+            <button type="button" className="btn-cancel" disabled={!profile.has_photo} onClick={() => { setPhotoMenuOpen(false); photoChange(null) }}>Fotoğrafı kaldır</button>
           </div>
           <input ref={photoInput} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) { setPhotoMenuOpen(false); photoChange(file) } }} />
         </div>

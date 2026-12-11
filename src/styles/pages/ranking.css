@@ -1,58 +1,22 @@
-.workspace-rank .imdb-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); color:var(--forest); box-shadow:none; }
-.workspace-rank .imdb-title { margin:0; font-size:20px; }
-.workspace-rank .imdb-note-item { background:var(--surface); color:var(--forest); overflow-wrap:anywhere; }
-.workspace-rank .imdb-filter-btn.active { background:var(--forest); color:var(--text-on-dark); }
-.workspace-rank { width:min(100%,980px); }
-.workspace .workspace-rank .workspace-rank-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 20px; }
-.workspace .workspace-rank .workspace-rank-controls .imdb-user-select {
-  appearance:none; margin-left:auto; max-width:100%; min-height:42px; padding:var(--space-2) 38px var(--space-2) var(--space-4);
-  background-color:var(--paper); border:1px solid var(--line);
-  background-image:linear-gradient(45deg,transparent 50%,#52675b 50%),linear-gradient(135deg,#52675b 50%,transparent 50%);
-  background-position:right 17px center,right 12px center;
-  background-size:5px 5px; background-repeat:no-repeat;
+/* Sıralama: senin ve arkadaşlarının puanları */
+.workspace-rank { max-width: 980px; }
+.workspace-rank > .chip-row { margin-bottom: var(--space-3); }
+.rank-list { list-style: none; display: grid; gap: var(--space-3); }
+.rank-card { display: flex; align-items: flex-start; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.rank-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+.rank-number { display: grid; place-items: center; width: var(--control-h); height: var(--control-h); flex: none; border-radius: 50%; background: var(--mint); color: var(--forest); font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank-number.is-top { background: var(--forest); color: var(--text-on-dark); }
+.rank-cover { width: 48px; height: 72px; }
+.rank-body { flex: 1; min-width: 0; }
+.rank-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.rank-heading > div { min-width: 0; }
+.rank-title { font-family: var(--font-body); font-size: var(--text-lg); line-height: 1.35; overflow-wrap: anywhere; }
+.rank-meta { color: var(--text-muted); font-size: var(--text-sm); }
+.rank-score { display: inline-flex; align-items: center; height: var(--control-h); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--paper); }
+.rank-notes { list-style: none; display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.rank-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-3); border-left: 3px solid var(--type); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--paper); font-size: var(--text-sm); }
+.rank-note p { flex-basis: 100%; color: var(--text-muted); font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .rank-card { gap: var(--space-3); padding: var(--space-3); }
+  .rank-cover { display: none; }
 }
-.workspace .workspace-rank-controls .imdb-user-select:hover { background-color:var(--paper); }
-@supports (appearance:base-select) and selector(::picker(select)) {
-  .workspace .workspace-rank .workspace-rank-controls .imdb-user-select {
-    appearance:base-select; background-image:none; padding-right:14px; gap:14px;
-  }
-  .workspace .workspace-rank-controls .imdb-user-select::picker(select) {
-    appearance:base-select; padding:var(--space-1); margin-top:6px; border:1px solid var(--line); border-radius:var(--radius-md);
-    background:var(--surface); color:var(--forest); box-shadow:0 8px 24px #23352c18;
-  }
-  .workspace .workspace-rank-controls .imdb-user-select option { border-radius:var(--radius-sm); padding:var(--space-2) var(--space-3); }
-  .workspace .workspace-rank-controls .imdb-user-select option:is(:checked,:hover,:focus-visible) { background:var(--mint); }
-}
-.workspace-rank .imdb-list { gap:14px; }
-.workspace-rank .imdb-card { padding:clamp(14px,2vw,var(--space-5)); }
-.workspace-rank .imdb-card:hover { transform:none; border-color:#b9cfc1; box-shadow:none; }
-.workspace-rank .imdb-rank { display:grid; place-items:center; flex:0 0 36px; height:36px; padding:0; border-radius:50%; background:var(--paper); color:#41594e; font-size:15px; }
-.workspace-rank .imdb-rank.top3 { background:var(--mint); color:var(--forest); }
-.workspace-rank-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:var(--space-2) var(--space-4); overflow-wrap:anywhere; }
-.workspace-rank-score { padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill); background:var(--paper); font-weight:700; white-space:nowrap; }
-.workspace-rank-notes { list-style:none; display:grid; gap:var(--space-2); padding:0; margin:var(--space-3) 0 0; }
-.workspace-rank .imdb-note-item { display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-3); padding:var(--space-2) var(--space-3); border-radius:var(--radius-sm); }
-.workspace-rank .imdb-note-item p { flex-basis:100%; white-space:pre-wrap; }
-.workspace-rank-controls select:focus-visible { outline:2px solid #a2b0a4; outline-offset:2px; }
-.imdb-filters { display:flex; gap:var(--space-2); flex-wrap:wrap; margin-bottom:20px; align-items:center; }
-.imdb-filter-btn { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-pill); color:var(--text-muted); font-family:var(--font-body); font-size:0.8rem; font-weight:600; padding:var(--space-2) var(--space-4); cursor:pointer; transition:all 0.18s; }
-.imdb-filter-btn.active { background:#1a1a2e; color:var(--gold); border-color:#1a1a2e; }
-.imdb-filter-btn:not(.active):hover { background:var(--surface2); border-color:var(--border-strong); color:var(--text); }
-.imdb-user-select { margin-left:auto; background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-pill); font-family:var(--font-body); font-size:0.8rem; font-weight:600; padding:var(--space-2) 14px; cursor:pointer; color:var(--text); outline:none; }
-
-.imdb-list { display:flex; flex-direction:column; gap:var(--space-3); }
-.imdb-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:var(--space-4) var(--space-4); display:flex; align-items:flex-start; gap:var(--space-4); box-shadow:var(--shadow); transition:all 0.2s; animation:slideIn 0.22s ease; }
-.imdb-card:hover { border-color:#f5c51844; box-shadow:var(--shadow-hover); transform:translateY(-2px); }
-.imdb-rank { font-size:1.4rem; font-weight:800; color:var(--border-strong); min-width:36px; text-align:center; line-height:1; padding-top:2px; }
-.imdb-rank.top3 { color:var(--gold); }
-.imdb-body { flex:1; min-width:0; }
-.imdb-title { font-weight:700; font-size:1rem; color:var(--text); margin-bottom:var(--space-1); }
-.imdb-meta { font-size:0.78rem; color:var(--text-muted); margin-bottom:6px; }
-.imdb-note-item { background:var(--gold-pale); border-left:3px solid var(--gold); border-radius:0 var(--radius-xs) var(--radius-xs) 0; padding:6px 10px; font-size:0.78rem; color:#5a4200; font-style:italic; display:flex; align-items:flex-start; gap:6px; }
-
-@media (max-width:520px) {
-  .imdb-user-select { margin-left:0; }
-}
-.imdb-note-item { flex-wrap:wrap; overflow-wrap:anywhere; }
-.imdb-filter-btn.active { background:var(--text); }
-.imdb-card { background:var(--paper); }
