@@ -7,12 +7,13 @@ import WorkspaceIcon from './WorkspaceIcon'
 import ImdbOverview from './ImdbOverview'
 import FilterBar from '../components/FilterBar'
 import { MonthlyActivity } from '../components/StatsBar'
+import { FriendsTile, RecentCarousel } from './HomeOverview'
 import ItemNote from '../components/ItemNote'
 import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
 import { progressSummary } from '../utils/progress'
 import { Avatar, DateText, ItemCover, Rating, StatusBadge } from '../components/ui'
-import { ArrowRight, LogOut, Menu, Play, Search, SearchX, X } from 'lucide-react'
+import { LogOut, Menu, Search, SearchX, X } from 'lucide-react'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem } from './client'
 import ItemProgress, { ProgressDialog } from '../components/ItemProgress'
 import ItemFormDialog from './ItemFormDialog'
@@ -187,19 +188,17 @@ function CollectionApp() {
     {page === 'home' && <section className="workspace-home" aria-label="Ana Sayfa">
       {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <p role="alert">
         {error.status === 401 ? <a href="/auth">Giriş yap</a> : <button type="button" onClick={reload}>Tekrar dene</button>}
-      </p> : <HomeOverview items={items} onOpen={item => {
+      </p> : <RecentCarousel items={items} onOpen={item => {
         setCategory(item.category)
         setStatusFilter('tumu')
         setSearch(item.title)
         location.hash = 'koleksiyonum'
-      }} onCategory={key => {
-        setCategory(key)
-        setStatusFilter('tumu')
-        setSearch('')
-        location.hash = 'koleksiyonum'
       }} />}
       {user && !loading && !error && <Favorites items={items} onItemSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} onFavorite={favorite} busy={favoriteBusy} error={favoriteError} />}
-      {!loading && !error && <MonthlyActivity collectionItems={items.filter(item => item.category !== 'muzik')} />}
+      {!loading && !error && <div className="home-row">
+        <MonthlyActivity collectionItems={items.filter(item => item.category !== 'muzik')} />
+        {user && <FriendsTile onOpenPanel={() => setFriendsOpen(true)} onFriend={openFriend} />}
+      </div>}
     </section>}
     <section className="workspace-library" hidden={page !== 'collection'} aria-label="Koleksiyonum" data-type={tab.type}>
     <div className="type-tabs" role="group" aria-label="İçerik türü">{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} data-type={value.type} className="type-tab" aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>
@@ -275,46 +274,6 @@ function workspacePage() {
   if (location.hash === '#siralama' || location.hash === '#imdb') return 'ranking'
   if (location.hash === '#gizlilik-politikasi') return 'privacy'
   return 'home'
-}
-
-function HomeOverview({ items, onOpen, onCategory }) {
-  const latest = [...items].sort((a, b) => new Date(b.added_at || 0) - new Date(a.added_at || 0))
-  const continuing = latest.filter(item => item.status === 'devam' && item.category !== 'muzik').slice(0, 2)
-  return <>
-    <h2 className="workspace-continue-title">Kaldığın yerden devam et</h2>
-    <div className="workspace-continue">
-      {continuing.map(item => <article className="continue-card" key={item.id} data-type={TABS[item.category]?.type}>
-        <ItemCover item={item} className="continue-cover" />
-        <div className="continue-body">
-          <StatusBadge category={item.category} status={item.status} />
-          <h3 className="continue-title">{item.title}</h3>
-          {item.creator && <p className="continue-meta">{item.creator}</p>}
-          {progressSummary(item) && <p className="continue-progress">{progressSummary(item)}</p>}
-          <button type="button" className="btn-cancel continue-action" onClick={() => onOpen(item)}><Play aria-hidden="true" />Devam et</button>
-        </div>
-      </article>)}
-      {!continuing.length && <p className="workspace-empty">Devam eden içerik bulunmuyor.</p>}
-    </div>
-    <h2>Koleksiyon özeti</h2>
-    <div className="workspace-summary">
-      <div className="summary-card"><span className="summary-label">Toplam içerik</span><strong className="summary-count">{items.length}</strong></div>
-      {Object.entries(TABS).map(([category, tab]) => <button type="button" key={category} className="summary-card" data-type={tab.type} onClick={() => onCategory(category)}>
-        <span className="summary-label"><tab.Icon aria-hidden="true" />{tab.label}</span>
-        <strong className="summary-count">{items.filter(item => item.category === category).length}</strong>
-      </button>)}
-    </div>
-    <div className="section-heading"><h2>Son eklenenler</h2><a href="#koleksiyonum">Tümünü gör<ArrowRight aria-hidden="true" /></a></div>
-    <div className="workspace-recent">
-      {latest.slice(0, 5).map(item => <button type="button" key={item.id} onClick={() => onOpen(item)}>
-        <ItemCover item={item} className="recent-cover" />
-        <strong className="recent-title">{item.title}</strong>
-        <span className="recent-creator">{item.creator}</span>
-        <span className="recent-rating"><Rating value={item.rating} /></span>
-        <span className="recent-status"><StatusBadge category={item.category} status={item.status} /></span>
-      </button>)}
-      {!latest.length && <p className="workspace-empty">Henüz içerik eklenmedi.</p>}
-    </div>
-  </>
 }
 
 createRoot(document.getElementById('root')).render(<CollectionApp />)

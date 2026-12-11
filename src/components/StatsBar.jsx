@@ -1,38 +1,9 @@
 import { useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { getCompletionStats, getCurrentMonth, getMonthlyCompletionStats } from '../utils/collectionStats'
 import { TABS } from '../constants/tabs'
-import { DateText, Rating } from './ui'
+import { DateText, ItemCover, Rating } from './ui'
 
-
-function MonthlyActivityList({ title, items, dateField, showRating = false, loading, error }) {
-  return (
-    <section className="monthly-activity" aria-label={title}>
-      <h3>{title}<span>{loading || error ? '—' : items.length}</span></h3>
-      {loading || error ? (
-        <p className="monthly-activity-empty">{error ? 'Veriler alınamadı.' : 'Yükleniyor…'}</p>
-      ) : items.length === 0 ? (
-        <p className="monthly-activity-empty">Bu ay için kayıt yok.</p>
-      ) : (
-        <ul>
-          {items.map((item) => (
-            <li key={item.id}>
-              {(() => { const tab = TABS[item.category]; return <span className="monthly-activity-icon" data-type={tab?.type} aria-hidden="true">{tab && <tab.Icon />}</span> })()}
-              <div className="monthly-activity-item">
-                <strong>{item.title}</strong>
-                <span>{[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}</span>
-              </div>
-              <div className="monthly-activity-meta">
-                <DateText value={item[dateField]} />
-                {showRating && (item.rating == null ? <span>Puanlanmadı</span> : <Rating value={item.rating} />)}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-}
 
 export default function StatsBar({ items, collectionItems = items, labels, loading = false, error = false }) {
   const counts = {
@@ -81,50 +52,81 @@ export default function StatsBar({ items, collectionItems = items, labels, loadi
   )
 }
 
+const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
+const WEEKDAYS = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz']
+
+/** Aylık etkinlik: ay/yıl seçimi, küçük takvim ve o ay başlanan ya da bitirilen içeriklerin tarihli listesi. */
 export function MonthlyActivity({ collectionItems, loading = false, error = false }) {
   const currentMonth = useMemo(() => getCurrentMonth(), [])
   const [selectedMonth, setSelectedMonth] = useState(currentMonth)
-  const monthlyCompletion = getMonthlyCompletionStats(collectionItems, selectedMonth)
-  const monthlyLabel = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' })
-    .format(new Date(`${selectedMonth}-01T12:00:00`))
-  const datedMonths = collectionItems.flatMap((item) => [item.start_date, item.end_date])
-    .filter(Boolean)
-    .map((date) => date.slice(0, 7))
-  const earliestMonth = datedMonths.length ? datedMonths.reduce((earliest, month) => month < earliest ? month : earliest) : currentMonth
-  const hasPreviousMonth = selectedMonth > earliestMonth
-  const hasNextMonth = selectedMonth < currentMonth
+  const [day, setDay] = useState(null)
+  const [picker, setPicker] = useState(false)
+  const [pickerYear, setPickerYear] = useState(() => Number(currentMonth.slice(0, 4)))
+  const [expanded, setExpanded] = useState(false)
+  const monthly = getMonthlyCompletionStats(collectionItems, selectedMonth)
+  const [year, month] = selectedMonth.split('-').map(Number)
+  const monthLabel = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 15))
+  const datedMonths = collectionItems.flatMap((item) => [item.start_date, item.end_date]).filter(Boolean).map((date) => date.slice(0, 7))
+  const earliestMonth = datedMonths.length ? datedMonths.reduce((earliest, value) => value < earliest ? value : earliest) : currentMonth
+  const events = [
+    ...monthly.started.map((item) => ({ item, date: item.start_date, label: 'Başladı' })),
+    ...monthly.completed.map((item) => ({ item, date: item.end_date, label: TABS[item.category]?.statusLabels?.bitti || 'Bitti' })),
+  ].sort((a, b) => b.date.localeCompare(a.date))
+  const activeDays = new Set(events.map((event) => Number(event.date.slice(8, 10))))
+  const shown = day ? events.filter((event) => Number(event.date.slice(8, 10)) === day) : expanded ? events : events.slice(0, 4)
+  const today = new Date()
+  const isCurrent = selectedMonth === currentMonth
+  const firstWeekday = (new Date(year, month - 1, 1).getDay() + 6) % 7
+  const dayCount = new Date(year, month, 0).getDate()
+  const counts = Object.entries(monthly.counts).filter(([, value]) => value).map(([key, value]) => value + ' ' + TABS[key].label.toLocaleLowerCase('tr'))
 
-  function changeMonth(offset) {
-    setSelectedMonth((month) => {
-      const [year, value] = month.split('-').map(Number)
-      const next = new Date(year, value - 1 + offset, 1)
-      return getCurrentMonth(next)
-    })
-  }
+  function go(next) { setSelectedMonth(next); setDay(null); setExpanded(false); setPicker(false) }
+  function shift(offset) { go(getCurrentMonth(new Date(year, month - 1 + offset, 1))) }
 
-  return (
-  <details className="monthly-completion">
-    <summary>
-      <span>Aylık etkinlik</span>
-      <span className="monthly-completion-summary-counts">
-        {loading || error ? '—' : `${monthlyCompletion.started.length} başladı · ${monthlyCompletion.completed.length} tamamlandı`}
-      </span>
-      <span className="monthly-completion-month">{monthlyLabel}</span>
-    </summary>
-    <div className="monthly-completion-details">
-      <div className="monthly-completion-controls" aria-label="Etkinlik ayı seçimi">
-        <button type="button" aria-label="Önceki ay" disabled={!hasPreviousMonth} onClick={() => changeMonth(-1)}><ChevronLeft aria-hidden="true" /></button>
-        <input type="month" aria-label="Etkinlik ayı" min={earliestMonth} max={currentMonth} value={selectedMonth} onChange={(event) => {
-          if (event.target.value) setSelectedMonth(event.target.value)
-        }} />
-        <button type="button" aria-label="Sonraki ay" disabled={!hasNextMonth} onClick={() => changeMonth(1)}><ChevronRight aria-hidden="true" /></button>
+  return <section className="home-tile monthly-tile" aria-labelledby="monthly-title">
+    <div className="home-tile-head">
+      <h2 id="monthly-title">Aylık etkinlik</h2>
+      <div className="monthly-controls">
+        <button type="button" className="icon-button" aria-label="Önceki ay" disabled={selectedMonth <= earliestMonth} onClick={() => shift(-1)}><ChevronLeft aria-hidden="true" /></button>
+        <button type="button" className="monthly-month" aria-expanded={picker} aria-controls="monthly-picker" onClick={() => { setPickerYear(year); setPicker((value) => !value) }}>{monthLabel}<ChevronDown aria-hidden="true" /></button>
+        <button type="button" className="icon-button" aria-label="Sonraki ay" disabled={selectedMonth >= currentMonth} onClick={() => shift(1)}><ChevronRight aria-hidden="true" /></button>
       </div>
-      <div className="monthly-activity-grid">
-        <MonthlyActivityList title="Bu ay başladıklarım" items={monthlyCompletion.started} dateField="start_date" loading={loading} error={error} />
-        <MonthlyActivityList title="Bu ay bitirdiklerim" items={monthlyCompletion.completed} dateField="end_date" showRating loading={loading} error={error} />
-      </div>
-      {!loading && !error && <p className="monthly-completion-note">Başlangıç ve bitiş tarihleri ayın listelerini belirler. Tarih girilmemiş içerikler gösterilmez.</p>}
+      {picker && <div id="monthly-picker" className="monthly-picker" role="dialog" aria-label="Ay ve yıl seç">
+        <div className="monthly-picker-year">
+          <button type="button" className="icon-button" aria-label="Önceki yıl" disabled={pickerYear <= Number(earliestMonth.slice(0, 4))} onClick={() => setPickerYear((value) => value - 1)}><ChevronLeft aria-hidden="true" /></button>
+          <strong>{pickerYear}</strong>
+          <button type="button" className="icon-button" aria-label="Sonraki yıl" disabled={pickerYear >= Number(currentMonth.slice(0, 4))} onClick={() => setPickerYear((value) => value + 1)}><ChevronRight aria-hidden="true" /></button>
+        </div>
+        <div className="monthly-picker-months">{MONTHS.map((name, position) => {
+          const value = pickerYear + '-' + String(position + 1).padStart(2, '0')
+          return <button type="button" key={name} aria-pressed={value === selectedMonth} disabled={value > currentMonth || value < earliestMonth} onClick={() => go(value)}>{name}</button>
+        })}</div>
+      </div>}
     </div>
-  </details>
-  )
+    <p className="monthly-summary">{loading || error ? '—' : [monthly.started.length + ' başladı', monthly.completed.length + ' bitirdi', ...counts].join(' · ')}</p>
+    <div className="monthly-body">
+      <div className="monthly-calendar" role="group" aria-label={monthLabel + ' takvimi'}>
+        {WEEKDAYS.map((name) => <span key={name} className="monthly-weekday" aria-hidden="true">{name}</span>)}
+        {Array.from({ length: firstWeekday }, (_, index) => <span key={'blank' + index} />)}
+        {Array.from({ length: dayCount }, (_, index) => {
+          const value = index + 1
+          const has = activeDays.has(value)
+          const isToday = isCurrent && value === today.getDate()
+          return <button type="button" key={value} className={'monthly-day' + (has ? ' has-activity' : '') + (isToday ? ' is-today' : '')} aria-pressed={day === value} disabled={!has}
+            aria-label={value + ' ' + monthLabel + (has ? ', etkinlik var' : '')} onClick={() => setDay((current) => current === value ? null : value)}>{value}</button>
+        })}
+      </div>
+      <div className="monthly-list">
+        <div className="monthly-list-head"><strong>{day ? day + ' ' + monthLabel.split(' ')[0] : 'Son hareketler'}</strong>{day && <button type="button" className="home-link-button" onClick={() => setDay(null)}>Tüm ay</button>}</div>
+        {loading || error ? <p className="home-tile-empty">{error ? 'Veriler alınamadı.' : 'Yükleniyor…'}</p>
+          : !events.length ? <p className="home-tile-empty">Bu ay başladığın ya da bitirdiğin içerik yok. Tarih girilmemiş içerikler burada görünmez.</p>
+          : <ul>{shown.map((event) => <li key={event.label + event.item.id}>
+            <ItemCover item={event.item} className="monthly-cover" />
+            <span className="monthly-item"><strong>{event.item.title}</strong><small><DateText value={event.date} /> · {TABS[event.item.category]?.label}</small></span>
+            <span className={'monthly-tag' + (event.label === 'Başladı' ? '' : ' is-done')}>{event.label}{event.label !== 'Başladı' && event.item.rating != null && <> · <Rating value={event.item.rating} /></>}</span>
+          </li>)}</ul>}
+        {!day && events.length > 4 && <button type="button" className="home-link-button" onClick={() => setExpanded((value) => !value)}>{expanded ? 'Daha az göster' : 'Tümünü göster (' + events.length + ')'}</button>}
+      </div>
+    </div>
+  </section>
 }

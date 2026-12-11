@@ -34,7 +34,7 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
  const choices=(items||[]).filter(item=>!item.featured_at&&[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')))
  async function choose(item){if(await onFavorite(item,true)){setPicker(false);setQuery('')}}
  return <section className="independent-favorites" aria-label="Favoriler">
-  <h2>Favoriler</h2>
+  <h2>{own?'Favorilerim':'Favoriler'}</h2>
   {loading&&<p role="status">Favoriler yükleniyor…</p>}{loadError&&<p role="alert">{loadError} <button type="button" onClick={()=>setAttempt(value=>value+1)}>Tekrar dene</button></p>}
   {error&&<p role="alert">{error}</p>}
   {!loading&&!loadError&&<div className="independent-favorite-grid">{Array.from({length:4},(_,index)=>{
