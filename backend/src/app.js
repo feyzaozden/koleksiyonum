@@ -42,6 +42,8 @@ export function createApp(pool, options = {}) {
     if (path.startsWith('/api/collection/discussions/') && discussions) return discussions(req,res,path)
     if (path.startsWith('/api/collection/social/') && social) return social(req,res,path)
     if (path === '/api/collection/password' && auth) return auth(req,res,'/auth/change-password')
+    // Kayıt formundaki kullanıcı adı kontrolü. /api/collection/* sunucuda (Caddy) zaten açık olduğu için buradan geçer.
+    if (path === '/api/collection/username' && auth) return auth(req,res,'/auth/username')
     if (path === '/api/collection/profile/photo' && photo) return photo(req, res)
     if (path === '/collection-app' || path.startsWith('/collection-app/')) {
       if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return }

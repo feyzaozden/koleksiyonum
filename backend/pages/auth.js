@@ -98,7 +98,9 @@ function note(state, text) {
 async function checkUsername(value) {
   usernameAsked = value
   try {
-    const { available } = await post('username', { username: value })
+    const response = await fetch('/api/collection/username', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: value }) })
+    if (!response.ok) throw new Error()
+    const { available } = await response.json()
     if (usernameAsked !== value) return
     note(available ? 'ok' : 'taken', available ? 'Bu kullanıcı adı kullanılabilir.' : 'Bu kullanıcı adı alınmış. Başka bir ad dene.')
   } catch { if (usernameAsked === value) note('', '') }
