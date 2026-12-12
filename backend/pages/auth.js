@@ -3,8 +3,8 @@
 const message = document.getElementById('message')
 const VIEWS = { giris: 'login', kayit: 'register', sifre: 'request' }
 const TEXT = {
-  login: ['Tekrar hoş geldin', 'Koleksiyonuna devam etmek için giriş yap.', 'Hesabın yok mu?', 'Kayıt ol', '#kayit'],
-  register: ['Hesap oluştur', 'Birkaç bilgiyle koleksiyonunu hemen başlat.', 'Zaten hesabın var mı?', 'Giriş yap', '#giris'],
+  login: ['Tekrar hoş geldin', '', 'Hesabın yok mu?', 'Kayıt ol', '#kayit'],
+  register: ['Hesap oluştur', '', 'Zaten hesabın var mı?', 'Giriş yap', '#giris'],
   request: ['Şifreni sıfırla', 'Hesabının e-posta adresini yaz. Şifreni yenilemen için bir bağlantı gönderelim.', '', 'Girişe dön', '#giris'],
 }
 let token = '', kind = '', pendingEmail = ''
@@ -36,7 +36,9 @@ function render() {
       ? ['E-postanı doğrula', pendingEmail + ' adresine gönderdiğimiz bağlantıyı aç. Doğruladıktan sonra koleksiyonuna geçebilirsin.', '', '', '']
       : TEXT[active] || TEXT.login
   document.getElementById('auth-title').textContent = title
-  document.getElementById('auth-intro').textContent = intro
+  const introLine = document.getElementById('auth-intro')
+  introLine.textContent = intro
+  introLine.hidden = !intro
   const switchLine = document.getElementById('auth-switch')
   switchLine.replaceChildren()
   if (switchText) switchLine.append(switchText + ' ')
@@ -77,13 +79,70 @@ function show(next) {
   history.replaceState(null, '', next === 'landing' ? location.pathname : '#' + Object.keys(VIEWS).find(key => VIEWS[key] === next))
   render()
 }
+// Kullanıcı adı kuralları eski sistemle aynı: 3–30 karakter, harfle başlar; a–z, 0–9, _ ve . içerir.
+// Büyük harf küçültülür; "Feyza" ile "feyza" aynı addır ve bir kez alınabilir.
+const USERNAME = /^[a-z][a-z0-9_.]{2,29}$/
+const USERNAME_RULE = '3–30 karakter. Harfle başlar; a–z, 0–9, alt çizgi (_) ve nokta (.) kullanılabilir. Boşluk içeremez.'
+const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>'
+const usernameInput = document.querySelector('#register input[name=username]')
+const usernameNote = document.getElementById('username-note')
+let usernameState = '', usernameTimer = 0, usernameAsked = ''
+function note(state, text) {
+  usernameState = state
+  usernameNote.hidden = !text
+  usernameNote.className = 'field-note' + (state === 'taken' || state === 'invalid' ? ' is-error' : state === 'ok' ? ' is-ok' : '')
+  usernameNote.innerHTML = state === 'ok' ? CHECK : ''
+  usernameNote.append(text)
+  usernameInput.setCustomValidity(state === 'taken' ? 'Bu kullanıcı adı alınmış.' : state === 'invalid' ? USERNAME_RULE : '')
+}
+async function checkUsername(value) {
+  usernameAsked = value
+  try {
+    const { available } = await post('username', { username: value })
+    if (usernameAsked !== value) return
+    note(available ? 'ok' : 'taken', available ? 'Bu kullanıcı adı kullanılabilir.' : 'Bu kullanıcı adı alınmış. Başka bir ad dene.')
+  } catch { if (usernameAsked === value) note('', '') }
+}
+usernameInput.addEventListener('input', () => {
+  const start = usernameInput.selectionStart
+  const value = usernameInput.value.replace(/[A-Z]/g, c => c.toLowerCase())
+  if (value !== usernameInput.value) { usernameInput.value = value; usernameInput.setSelectionRange(start, start) }
+  clearTimeout(usernameTimer); usernameAsked = ''
+  if (!value) return note('', '')
+  if (!USERNAME.test(value)) return note('invalid', USERNAME_RULE)
+  note('checking', 'Kontrol ediliyor…')
+  usernameTimer = setTimeout(() => checkUsername(value), 400)
+})
+// Şifre kuralı yalnızca şifre kutusuna basınca ya da içine yazınca görünür.
+document.querySelectorAll('[data-password-hint]').forEach(hint => {
+  const input = hint.parentElement.querySelector('input[name=password]')
+  const sync = () => { hint.hidden = document.activeElement !== input && !input.value }
+  input.addEventListener('focus', sync); input.addEventListener('blur', sync); input.addEventListener('input', sync)
+})
+function strongPassword(value) {
+  return value.length >= 8 && /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value) && /[^\p{L}\p{N}\s]/u.test(value)
+}
+const PASSWORD_RULE = 'Şifre en az 8 karakter olmalı; büyük harf, küçük harf, rakam ve sembol içermeli.'
 for (const id of ['register', 'login']) document.getElementById(id).addEventListener('submit', event => {
   event.preventDefault()
   const form = event.currentTarget, data = Object.fromEntries(new FormData(form))
-  if (id === 'register') data.username = data.username.replace(/[A-Z]/g, c => c.toLowerCase())
+  if (id === 'register') {
+    data.username = data.username.replace(/[A-Z]/g, c => c.toLowerCase())
+    if (!USERNAME.test(data.username)) { say(USERNAME_RULE, true); usernameInput.focus(); return }
+    if (usernameState === 'taken') { say('Bu kullanıcı adı alınmış. Başka bir kullanıcı adı seç.', true); usernameInput.focus(); return }
+    if (!strongPassword(data.password)) { say(PASSWORD_RULE, true); form.password.focus(); return }
+    if (data.password !== data.password_confirmation) { say('Şifreler aynı olmalı.', true); form.password_confirmation.focus(); return }
+  }
   run(async () => {
-    await post(id, data); form.reset()
+    try { await post(id, data) } catch (error) {
+      // Aynı anda başka biri aynı adı aldıysa sunucu söyler; uyarı alanın altında da görünsün.
+      if (id === 'register' && /kullanıcı adı alınmış/.test(error.message)) note('taken', 'Bu kullanıcı adı alınmış. Başka bir ad dene.')
+      throw error
+    }
+    form.reset()
     if (id === 'login') { await refresh(true); return }
+    note('', '')
+    form.querySelectorAll('[data-password-hint]').forEach(hint => { hint.hidden = true })
     // Kayıttan sonra her zaman giriş ekranı gelir. Yerel geliştirmede kayıt oturum da açar; o oturum kapatılır.
     await fetch('/auth/logout', { method: 'POST' }).catch(() => {})
     show('login')
@@ -100,6 +159,8 @@ document.getElementById('request-link').addEventListener('submit', event => {
 document.getElementById('action-form').addEventListener('submit', event => {
   event.preventDefault()
   const form = event.currentTarget, data = Object.fromEntries(new FormData(form))
+  if (!strongPassword(data.password)) { say(PASSWORD_RULE, true); form.password.focus(); return }
+  if (data.password !== data.password_confirmation) { say('Şifreler aynı olmalı.', true); form.password_confirmation.focus(); return }
   run(async () => {
     if (!token) throw new Error('E-postadaki bağlantıyı yeniden aç.')
     await post(kind === 'verify' ? 'verify-email' : 'reset-password', { ...data, token })

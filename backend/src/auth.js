@@ -47,7 +47,7 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
     const reply = (status, value) => { res.statusCode = status; res.end(JSON.stringify(value)) }
     const token = tokenOf(req)
     try {
-      if (!['/auth/register','/auth/login','/auth/session','/auth/logout','/auth/local-inbox','/auth/request-verification','/auth/forgot-password','/auth/verify-email','/auth/reset-password','/auth/change-password'].includes(path)) return reply(404,{ error:'not_found' })
+      if (!['/auth/register','/auth/login','/auth/username','/auth/session','/auth/logout','/auth/local-inbox','/auth/request-verification','/auth/forgot-password','/auth/verify-email','/auth/reset-password','/auth/change-password'].includes(path)) return reply(404,{ error:'not_found' })
       const method = ['/auth/session','/auth/local-inbox'].includes(path) ? 'GET' : 'POST'
       if (req.method !== method) { res.setHeader('Allow', method); return reply(405,{ error:'method_not_allowed' }) }
       // No CORS. Same-origin JSON requests only, including login (login CSRF).
@@ -71,6 +71,14 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
       // Only trust the dedicated header when the app is reachable through the configured Caddy proxy.
       const proxiedIp = trustProxy ? req.headers['x-koleksiyonum-client-ip'] : ''
       const clientIp = typeof proxiedIp === 'string' && isIP(proxiedIp) ? proxiedIp : req.socket.remoteAddress
+      if (path === '/auth/username') {
+        // Kayıt formundaki uygunluk kontrolü; giriş denemelerinin sınırını tüketmesin diye ayrı sayılır.
+        await limit('username:' + clientIp,100)
+        const { username } = await bodyOf(req)
+        if (typeof username !== 'string' || username.length > 30) throw fail(400,'Geçersiz kullanıcı adı.')
+        const { rows } = await pool.query('SELECT accounts.username_available($1) AS available',[username])
+        return reply(200,{ available:rows[0].available === true })
+      }
       await limit('ip:' + clientIp,50)
       const body = await bodyOf(req)
       if (path === '/auth/change-password') {
@@ -131,6 +139,7 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
           const { rows } = await pool.query('SELECT accounts.register_user($1,$2,$3,$4) AS id',[email,hash,username,name])
           user = rows[0]
         } catch (error) {
+          if (error.code === '23505' && error.constraint === 'profiles_username_key') throw fail(409,'Bu kullanıcı adı alınmış. Başka bir kullanıcı adı seç.')
           if (error.code === '23505') throw fail(409,'Bu bilgilerle kayıt oluşturulamadı. Bilgilerini kontrol et veya giriş yap.')
           throw error
         }

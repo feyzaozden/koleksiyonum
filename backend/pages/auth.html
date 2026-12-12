@@ -79,7 +79,8 @@ h1, h2, h3, p { margin: 0; }
 .landing-foot .brand { margin-right: 8px; font-size: 15px; color: var(--text); }
 
 /* Giriş / kayıt */
-.auth { display: flex; gap: 20px; min-height: 100vh; padding: 20px; }
+.auth { display: flex; align-items: flex-start; gap: 20px; min-height: 100vh; padding: 20px; }
+.auth-main { align-self: stretch; }
 .auth-main { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; }
 .auth-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 0; }
 .back { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 12px; font-size: 14px; color: var(--text-muted); }
@@ -101,12 +102,17 @@ input { width: 100%; min-width: 0; height: var(--control-h); padding: 0 14px; bo
 input:hover { border-color: var(--text-muted); }
 input:focus-visible { border-color: var(--accent); outline-offset: 1px; }
 input::placeholder { color: var(--text-muted); }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .password { position: relative; display: flex; }
 .password input { padding-right: 48px; }
 .password button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); }
 .password button:hover { background: var(--surface-2); color: var(--text); }
 .hint { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field-note { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.field-note[hidden] { display: none; }
+.field-note.is-error { color: var(--danger-text); }
+.field-note.is-ok { color: var(--text); }
+.field-note svg { flex: none; }
 form .button { width: 100%; height: 48px; margin-top: 10px; }
 .switch { margin-top: 16px; font-size: 13px; text-align: center; color: var(--text-muted); }
 .switch a { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -117,7 +123,8 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 .pending .button { width: 100%; height: 48px; }
 .pending .link { color: var(--text); font-weight: 500; }
 .auth-foot { padding: 0 8px 4px; font-size: 13px; color: var(--text-muted); }
-.auth-art { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 40px; border-radius: var(--radius-xl); background: var(--accent); color: var(--text-on-dark); overflow: hidden; }
+/* Sağdaki koyu alan ekran yüksekliğinde sabit kalır; uzun form sayfayı uzatsa da büyümez. */
+.auth-art { position: sticky; top: 20px; height: calc(100vh - 40px); flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 40px; border-radius: var(--radius-xl); background: var(--accent); color: var(--text-on-dark); overflow: hidden; }
 .auth-art strong { display: block; max-width: 380px; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
 .auth-art p { margin-top: 12px; max-width: 380px; font-size: 15px; line-height: 1.55; opacity: .8; }
 .covers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
@@ -127,7 +134,6 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 @media (max-width: 520px) {
   .auth { padding: 12px; }
   .card { padding: 24px 20px; }
-  .pair { grid-template-columns: 1fr; }
   .hero { padding-top: 16px; gap: 32px; }
   .art-row { grid-template-columns: 1fr; }
 }
@@ -172,7 +178,7 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 <div class="auth-head"><a class="brand" href="#">koleksiyonum<span>.</span></a><a class="back" href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ana sayfaya dön</a></div>
 <main class="auth-center"><div class="card">
 <h1 id="auth-title">Tekrar hoş geldin</h1>
-<p id="auth-intro" class="intro">Koleksiyonuna devam etmek için giriş yap.</p>
+<p id="auth-intro" class="intro" hidden></p>
 <nav id="auth-tabs" class="tabs" aria-label="Giriş veya kayıt"><a href="#giris" data-tab="login">Giriş yap</a><a href="#kayit" data-tab="register">Kayıt ol</a></nav>
 <p id="message" role="status" aria-live="polite"></p>
 
@@ -183,12 +189,13 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 <button class="button is-primary">Giriş yap</button></form></section>
 
 <section id="register-panel" hidden><form id="register">
-<div class="pair"><label>Ad soyad<input name="display_name" maxlength="100" autocomplete="name" required></label>
-<label>Kullanıcı adı<input name="username" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" required></label></div>
+<label>Ad soyad<input name="display_name" maxlength="100" autocomplete="name" required></label>
+<div class="field"><label>Kullanıcı adı<input name="username" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ornek.kullanici" aria-describedby="username-note" required></label>
+<p id="username-note" class="field-note" aria-live="polite" hidden></p></div>
 <label>E-posta<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="ornek@eposta.com" required></label>
-<label>Şifre<span class="password"><input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
-<label>Şifre tekrar<input name="password_confirmation" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
-<p class="hint">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</p>
+<div class="field"><label>Şifre<span class="password"><input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
+<p class="field-note" data-password-hint hidden>En az 8 karakter; büyük harf, küçük harf, rakam ve sembol içermeli.</p></div>
+<label>Şifre tekrar<span class="password"><input name="password_confirmation" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
 <button class="button is-primary">Kayıt ol</button></form></section>
 
 <section id="request-panel" hidden><form id="request-link">
@@ -203,9 +210,9 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 </section>
 
 <section id="action-panel" hidden><form id="action-form">
-<p class="hint">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</p>
-<label>Şifre<span class="password"><input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
-<label>Şifre tekrar<input name="password_confirmation" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+<div class="field"><label>Şifre<span class="password"><input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
+<p class="field-note" data-password-hint hidden>En az 8 karakter; büyük harf, küçük harf, rakam ve sembol içermeli.</p></div>
+<label>Şifre tekrar<span class="password"><input name="password_confirmation" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
 <button class="button is-primary">Onayla</button></form></section>
 
 <p id="auth-switch" class="switch"></p>
