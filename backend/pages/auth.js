@@ -84,9 +84,10 @@ for (const id of ['register', 'login']) document.getElementById(id).addEventList
   run(async () => {
     await post(id, data); form.reset()
     if (id === 'login') { await refresh(true); return }
+    // Kayıttan sonra her zaman giriş ekranı gelir. Yerel geliştirmede kayıt oturum da açar; o oturum kapatılır.
+    await fetch('/auth/logout', { method: 'POST' }).catch(() => {})
     show('login')
     say('Doğrulama bağlantısını e-posta kutunda kontrol et. Gerekiyorsa spam klasörüne de bak.')
-    await refresh()
   })
 })
 document.getElementById('request-link').addEventListener('submit', event => {
