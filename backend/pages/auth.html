@@ -96,8 +96,7 @@ h1, h2, h3, p { margin: 0; }
 #message.is-error { background: var(--danger-soft); color: var(--danger-text); }
 form { display: grid; gap: 14px; margin-top: 20px; }
 label { display: grid; gap: 6px; min-width: 0; font-size: 13px; font-weight: 500; color: var(--text-muted); }
-.label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.label-row .link { color: var(--text); font-weight: 500; }
+.forgot { justify-self: end; margin-top: -6px; color: var(--text); font-weight: 500; }
 input { width: 100%; min-width: 0; height: var(--control-h); padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); font-size: 14px; transition: border-color var(--dur) var(--ease); }
 input:hover { border-color: var(--text-muted); }
 input:focus-visible { border-color: var(--accent); outline-offset: 1px; }
@@ -175,7 +174,8 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 
 <section id="login-panel"><form id="login">
 <label>E-posta<input name="email" type="email" autocomplete="username" placeholder="ornek@eposta.com" required></label>
-<label><span class="label-row">Şifre<a class="link" href="#sifre">Şifremi unuttum</a></span><span class="password"><input name="password" type="password" maxlength="128" autocomplete="current-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
+<label>Şifre<span class="password"><input name="password" type="password" maxlength="128" autocomplete="current-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
+<a class="link forgot" href="#sifre">Şifremi unuttum</a>
 <button class="button is-primary">Giriş yap</button></form></section>
 
 <section id="register-panel" hidden><form id="register">
