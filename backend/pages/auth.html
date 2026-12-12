@@ -112,6 +112,10 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 .switch a { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .request-extra { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--text-muted); }
 .request-extra .link { color: var(--text); }
+.pending { display: grid; justify-items: center; gap: 16px; margin-top: 20px; }
+.pending[hidden] { display: none; }
+.pending .button { width: 100%; height: 48px; }
+.pending .link { color: var(--text); font-weight: 500; }
 .auth-foot { padding: 0 8px 4px; font-size: 13px; color: var(--text-muted); }
 .auth-art { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 40px; border-radius: var(--radius-xl); background: var(--accent); color: var(--text-on-dark); overflow: hidden; }
 .auth-art strong { display: block; max-width: 380px; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
@@ -192,6 +196,11 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 <button class="button is-primary" name="action" value="forgot-password">Bağlantı gönder</button>
 <p class="request-extra">Doğrulama e-postası gelmedi mi? <button class="link" name="action" value="request-verification" formnovalidate>Tekrar gönder</button></p>
 </form></section>
+
+<section id="pending-panel" class="pending" hidden>
+<button type="button" class="button is-primary" id="resend">Doğrulama e-postasını tekrar gönder</button>
+<button type="button" class="link" id="logout">Başka bir hesapla giriş yap</button>
+</section>
 
 <section id="action-panel" hidden><form id="action-form">
 <p class="hint">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</p>
