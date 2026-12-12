@@ -1,4 +1,4 @@
-// Yerel geliştirme: `npm run dev` → http://localhost:5173/collection-app
+// Yerel geliştirme: `npm run dev` → http://localhost:5173 (karşılama sayfası; uygulama /collection-app)
 // - Veritabanı: PGlite (Node içinde çalışan PostgreSQL), %LOCALAPPDATA%\koleksiyonum\dev-db klasöründe kalıcı.
 //   Docker gerekmez. Açılamazsa (bozulduysa) kendiliğinden örnek verilerle yeniden kurulur.
 // - Backend: backend/src/app.js, canlıdakiyle aynı kod ve aynı migration'lar.
@@ -94,7 +94,8 @@ const VITE_PREFIXES = ['/collection-app/', '/@vite/', '/@react-refresh', '/@id/'
 server.on('request', async (req, res) => {
   const path = new URL(req.url, origin).pathname
   try {
-    if (path === '/') { res.writeHead(302, { Location: '/collection-app' }); res.end(); return }
+    // Canlıdaki gibi: kök adres karşılama sayfasını açar; giriş yapmış kişiyi o sayfa uygulamaya geçirir.
+    if (path === '/') { res.writeHead(302, { Location: '/auth' }); res.end(); return }
     if (path === '/collection-app' || path === '/collection-app/') {
       const html = await vite.transformIndexHtml(req.url, await readFile(new URL('../collection-app.html', import.meta.url), 'utf8'))
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
@@ -127,7 +128,7 @@ if (fresh) {
 console.log(`
   Koleksiyonum yerelde çalışıyor (${applied ? applied + ' migration uygulandı' : 'veritabanı güncel'})
 
-  Aç:     ${origin}/collection-app
+  Aç:     ${origin}
   Giriş:  ${DEMO.email}  /  ${DEMO.password}
   Diğer örnek hesaplar: ece@koleksiyonum.test, mert@koleksiyonum.test (aynı şifre)
 

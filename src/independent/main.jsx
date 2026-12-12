@@ -100,6 +100,7 @@ function CollectionApp() {
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true); setError(null); setItems([])
+    let leaving = false
     async function load() {
       try {
         const session = await request('/auth/session', controller.signal)
@@ -108,8 +109,12 @@ function CollectionApp() {
         if (controller.signal.aborted) return
         setUser({ ...session.user, ...profile }); setItems(collection)
       } catch (err) {
-        if (!controller.signal.aborted) { setError(err); if (err.status === 401) setUser(null) }
-      } finally { if (!controller.signal.aborted) setLoading(false) }
+        if (controller.signal.aborted) return
+        // Giriş yapmamış kişi boş bir "Giriş yap" ekranı yerine karşılama sayfasına gider.
+        // Gizlilik politikası herkese açık kalır. Doğrulanmamış hesabı karşılama sayfası doğrulama ekranında tutar; döngü olmaz.
+        if (err.status === 401 && workspacePage() !== 'privacy') { leaving = true; location.replace('/auth'); return }
+        setError(err); if (err.status === 401) setUser(null)
+      } finally { if (!controller.signal.aborted && !leaving) setLoading(false) }
     }
     load()
     return () => controller.abort()
