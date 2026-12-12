@@ -176,12 +176,12 @@ function CollectionApp() {
     </header>
     <main className="workspace-content">
     {page !== 'home' && page !== 'collection' && page !== 'ranking' && page !== 'privacy' && !user && <div className="workspace-subpage">
-      {loading ? <p role="status">Yükleniyor…</p> : error?.status === 401 ? <a href="/auth">Giriş yap</a> : <button type="button" onClick={reload}>Tekrar dene</button>}
+      {loading ? <p role="status">Yükleniyor…</p> : error?.status === 401 ? <a href="/auth#giris">Giriş yap</a> : <button type="button" onClick={reload}>Tekrar dene</button>}
     </div>}
-    {page === 'ranking' && (user ? <ImdbOverview items={items} user={user} /> : <section className="workspace-home">{loading ? <p>Yükleniyor…</p> : <a href="/auth">Giriş yap</a>}</section>)}
+    {page === 'ranking' && (user ? <ImdbOverview items={items} user={user} /> : <section className="workspace-home">{loading ? <p>Yükleniyor…</p> : <a href="/auth#giris">Giriş yap</a>}</section>)}
     {page === 'home' && <section className="workspace-home" aria-label="Ana Sayfa">
       {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <p role="alert">
-        {error.status === 401 ? <a href="/auth">Giriş yap</a> : <button type="button" onClick={reload}>Tekrar dene</button>}
+        {error.status === 401 ? <a href="/auth#giris">Giriş yap</a> : <button type="button" onClick={reload}>Tekrar dene</button>}
       </p> : <RecentCarousel items={items} onOpen={item => {
         setCategory(item.category)
         setStatusFilter('tumu')
@@ -201,7 +201,7 @@ function CollectionApp() {
         <span>{TAB_NAMES[key]}</span><span className="type-tab-count">{items.filter(item => item.category === key).length}</span>
       </button>)}</div>} />
     <div className="main">
-    {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth">Giriş yap</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>Tekrar dene</button>}</div>
+    {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">Giriş yap</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>Tekrar dene</button>}</div>
     : category === 'muzik' ? <MusicLibrary ownItems={items} songs={visible} search={search} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
     : <>
       <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} engagement={engagement}

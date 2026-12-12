@@ -1,87 +1,129 @@
+// Karşılama + giriş sayfası. Adresin sonundaki bölüm hangi ekranın görüneceğini seçer:
+// (boş) karşılama, #giris giriş, #kayit kayıt, #sifre bağlantı isteme. E-postadaki bağlantılar #verify= / #reset= ile gelir.
 const message = document.getElementById('message')
+const VIEWS = { giris: 'login', kayit: 'register', sifre: 'request' }
+const TEXT = {
+  login: ['Tekrar hoş geldin', 'Koleksiyonuna devam etmek için giriş yap.', 'Hesabın yok mu?', 'Kayıt ol', '#kayit'],
+  register: ['Hesap oluştur', 'Birkaç bilgiyle koleksiyonunu hemen başlat.', 'Zaten hesabın var mı?', 'Giriş yap', '#giris'],
+  request: ['Şifreni sıfırla', 'Hesabının e-posta adresini yaz. Şifreni yenilemen için bir bağlantı gönderelim.', '', 'Girişe dön', '#giris'],
+}
 let token = '', kind = ''
-let view = 'login'
-let signedIn = false
+let view = viewFromHash()
+
+function viewFromHash() {
+  const hash = location.hash.slice(1)
+  return VIEWS[hash] || (hash && !/^(verify|reset)=/.test(hash) ? 'login' : 'landing')
+}
+function say(text, error = false) {
+  message.textContent = text
+  message.classList.toggle('is-error', error)
+}
 function render() {
   const active = token ? 'action' : view
+  document.getElementById('landing').hidden = active !== 'landing'
+  document.getElementById('auth').hidden = active === 'landing'
   for (const name of ['login', 'register', 'request', 'action']) {
     document.getElementById(name + '-panel').hidden = active !== name
   }
-  document.getElementById('session-panel').hidden = !signedIn || active !== 'login'
-  document.getElementById('login-panel').hidden = signedIn || active !== 'login'
-  document.querySelectorAll('[data-view]').forEach(link => {
-    link.hidden = active === 'action' || active === link.dataset.view || signedIn
+  document.getElementById('auth-tabs').hidden = !['login', 'register'].includes(active)
+  document.querySelectorAll('[data-tab]').forEach(tab => {
+    if (tab.dataset.tab === active) tab.setAttribute('aria-current', 'page')
+    else tab.removeAttribute('aria-current')
   })
+  const [title, intro, switchText, switchLink, switchHref] = active === 'action'
+    ? [kind === 'verify' ? 'E-postanı doğrula' : 'Şifreni sıfırla', 'Hesabının şifresini belirle.', '', 'Girişe dön', '#giris']
+    : TEXT[active] || TEXT.login
+  document.getElementById('auth-title').textContent = title
+  document.getElementById('auth-intro').textContent = intro
+  const switchLine = document.getElementById('auth-switch')
+  switchLine.replaceChildren()
+  if (switchText) switchLine.append(switchText + ' ')
+  const link = document.createElement('a')
+  link.href = switchHref; link.textContent = switchLink
+  switchLine.append(link)
+  document.title = active === 'landing' ? 'Koleksiyonum' : title + ' · Koleksiyonum'
 }
 async function refresh() {
   const response = await fetch('/auth/session')
-  const data = await response.json()
-  signedIn = response.ok
-  render()
-  document.getElementById('session').textContent = response.ok ? `${data.user.display_name} (@${data.user.username})` : response.status === 401 ? 'Açık oturum yok.' : 'Oturum kontrol edilemedi.'
+  // Giriş yapmış kişi karşılama ve giriş ekranını görmeden uygulamaya geçer.
+  if (response.ok && !token) location.replace('/collection-app/')
+  else if (!response.ok && response.status !== 401) say('Oturum kontrol edilemedi.', true)
 }
 async function post(path, data) {
-  const response = await fetch('/auth/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  const response = await fetch('/auth/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
   const result = await response.json()
   if (!response.ok) throw new Error(result.error || 'İşlem tamamlanamadı.')
   return result
 }
 async function run(action) {
-  document.querySelectorAll('button').forEach(button=>{button.disabled=true})
-  message.textContent=''
-  try { await action(); await refresh() } catch(error) { message.textContent=error.message }
-  finally { document.querySelectorAll('button').forEach(button=>{button.disabled=false}) }
+  document.querySelectorAll('button').forEach(button => { button.disabled = true })
+  say('')
+  try { await action() } catch (error) { say(error.message, true) }
+  finally { document.querySelectorAll('button').forEach(button => { button.disabled = false }) }
 }
-for (const id of ['register','login']) document.getElementById(id).addEventListener('submit',event=>{
+function show(next) {
+  view = next
+  history.replaceState(null, '', next === 'landing' ? location.pathname : '#' + Object.keys(VIEWS).find(key => VIEWS[key] === next))
+  render()
+}
+for (const id of ['register', 'login']) document.getElementById(id).addEventListener('submit', event => {
   event.preventDefault()
-  const form=event.currentTarget, data=Object.fromEntries(new FormData(form))
-  if (id==='register') data.username=data.username.replace(/[A-Z]/g,c=>c.toLowerCase())
-  run(async()=>{
-    await post(id,data); form.reset()
-    if (id === 'login') {
-      location.assign('/collection-app/')
-      return
-    }
-    view = 'login'
-    message.textContent=id==='register' ? 'Doğrulama bağlantısını e-posta kutunda kontrol et. Gerekiyorsa spam klasörüne de bak.' : 'Giriş başarılı.'
+  const form = event.currentTarget, data = Object.fromEntries(new FormData(form))
+  if (id === 'register') data.username = data.username.replace(/[A-Z]/g, c => c.toLowerCase())
+  run(async () => {
+    await post(id, data); form.reset()
+    if (id === 'login') { location.assign('/collection-app/'); return }
+    show('login')
+    say('Doğrulama bağlantısını e-posta kutunda kontrol et. Gerekiyorsa spam klasörüne de bak.')
   })
 })
-document.getElementById('request-link').addEventListener('submit',event=>{
+document.getElementById('request-link').addEventListener('submit', event => {
   event.preventDefault()
-  const data=Object.fromEntries(new FormData(event.currentTarget)), action=event.submitter.value
-  run(async()=>{const result=await post(action,data);message.textContent=result.message})
+  const form = event.currentTarget, action = event.submitter.value
+  if (!form.email.checkValidity()) { form.email.reportValidity(); return }
+  const data = Object.fromEntries(new FormData(form))
+  run(async () => { const result = await post(action, data); say(result.message) })
 })
-document.getElementById('logout').addEventListener('click',()=>run(async()=>{await post('logout',{});message.textContent='Oturum kapatıldı.'}))
-document.getElementById('action-form').addEventListener('submit',event=>{
+document.getElementById('action-form').addEventListener('submit', event => {
   event.preventDefault()
-  const form=event.currentTarget, data=Object.fromEntries(new FormData(form))
-  run(async()=>{
+  const form = event.currentTarget, data = Object.fromEntries(new FormData(form))
+  run(async () => {
     if (!token) throw new Error('E-postadaki bağlantıyı yeniden aç.')
-    await post(kind==='verify'?'verify-email':'reset-password',{...data,token})
-    token=''; form.reset(); view = 'login'; render()
-    message.textContent='İşlem tamamlandı. Belirlediğin şifreyle giriş yapabilirsin.'
+    await post(kind === 'verify' ? 'verify-email' : 'reset-password', { ...data, token })
+    token = ''; form.reset(); show('login')
+    say('İşlem tamamlandı. Belirlediğin şifreyle giriş yapabilirsin.')
+  })
+})
+const EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg>'
+const EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15.6 15.6 0 0 1-3 3.5M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a9 9 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+document.querySelectorAll('[data-toggle-password]').forEach(button => {
+  const input = button.previousElementSibling
+  button.innerHTML = EYE
+  button.addEventListener('click', () => {
+    const visible = input.type === 'password'
+    input.type = visible ? 'text' : 'password'
+    button.innerHTML = visible ? EYE_OFF : EYE
+    button.setAttribute('aria-label', visible ? 'Şifreyi gizle' : 'Şifreyi göster')
   })
 })
 function readLink() {
-  const params=new URLSearchParams(location.hash.slice(1))
-  kind=params.has('verify')?'verify':params.has('reset')?'reset':''
-  const value=params.get(kind)
-  if (!kind) return
-  history.replaceState(null,'',location.pathname)
-  if (!/^[a-f0-9]{64}$/.test(value || '')) {message.textContent='Bağlantı geçersiz.';return}
-  token=value
-  document.getElementById('action-title').textContent=kind==='verify'?'E-postanı doğrula':'Şifreni sıfırla'
+  const params = new URLSearchParams(location.hash.slice(1))
+  kind = params.has('verify') ? 'verify' : params.has('reset') ? 'reset' : ''
+  const value = params.get(kind)
+  if (!kind) return false
+  history.replaceState(null, '', location.pathname)
+  if (!/^[a-f0-9]{64}$/.test(value || '')) { view = 'login'; render(); say('Bağlantı geçersiz.', true); return true }
+  token = value
   render()
+  return true
 }
-document.querySelectorAll('[data-view]').forEach(link => {
-  link.addEventListener('click', event => {
-    event.preventDefault()
-    view = link.dataset.view
-    message.textContent = ''
-    render()
-    document.querySelector('#' + view + '-panel input')?.focus()
-  })
+window.addEventListener('hashchange', () => {
+  if (readLink()) return
+  view = viewFromHash()
+  say('')
+  render()
+  if (view === 'landing') window.scrollTo(0, 0)
+  else document.querySelector('#' + view + '-panel input')?.focus()
 })
-window.addEventListener('hashchange',readLink)
-readLink()
-refresh().catch(()=>{message.textContent='Sunucuya ulaşılamadı.'})
+if (!readLink()) render()
+refresh().catch(() => say('Sunucuya ulaşılamadı.', true))
