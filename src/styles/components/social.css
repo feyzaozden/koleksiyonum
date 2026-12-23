@@ -14,7 +14,7 @@
 .discussion-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-2); min-width: 0; line-height: 1.3; }
 .discussion-name { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); min-width: 0; }
 .discussion-name strong { font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; }
-.discussion-name small, .discussion-date { color: var(--text-muted); font-size: var(--text-xs); }
+.discussion-name small, .discussion-date { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
 .discussion-body { font-size: var(--text-sm); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .discussion-entry .discussion-actions button:hover:not(:disabled) { background: var(--surface); }
 .discussion-entry .discussion-actions .discussion-delete { color: var(--text-muted); }

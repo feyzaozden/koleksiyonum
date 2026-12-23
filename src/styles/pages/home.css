@@ -101,7 +101,7 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
 /* Arkadaşlar kutusu */
 .home-friends-list { list-style: none; margin-top: var(--space-2); }
 .home-friends-list li + li { border-top: 1px solid var(--line); }
-.home-friends-list button { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); width: 100%; padding: var(--space-3) 0; border: 0; background: none; text-align: left; }
+.home-friends-list button { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); width: 100%; min-width: 0; padding: var(--space-3) 0; border: 0; background: none; text-align: left; white-space: normal; font-weight: 400; }
 .home-friends-list button > span:last-child { min-width: 0; }
 .home-friends-text { display: block; font-size: var(--text-sm); line-height: 1.4; overflow-wrap: anywhere; }
 .home-friends-list small { color: var(--text-muted); font-size: var(--text-xs); }

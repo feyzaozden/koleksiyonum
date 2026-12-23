@@ -1,5 +1,6 @@
 // Koleksiyonum kartı: solda kapak, sağda başlık, durum/puan/ilerleme, not kutusu ve beğeni-yorum satırı.
 // Kitap, film, dizi ve müzik aynı kartı kullanır; müzikte kapak kare ve üstünde "Dinle" butonu var.
+import { useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { progressPercent, progressSummary } from '../utils/progress'
@@ -15,6 +16,8 @@ export default function CollectionCard({ item, engagement, menu, onProgress, onP
   const summary = progressSummary(item)
   const percent = item.status === 'bitti' ? null : progressPercent(item)
   const hasFacts = TABS[item.category]?.statusLabels?.[item.status] || item.rating != null || summary
+  // Yorumlar kapağın yanındaki dar sütuna sıkışmasın: panel kartın altındaki tam genişlik satıra açılır.
+  const [commentsSlot, setCommentsSlot] = useState(null)
   return <article className={'item-card' + (music ? ' is-music' : '')} data-type={TABS[item.category]?.type} data-item-id={item.id}>
     <div className="item-card-media">
       {music && (item.youtube_id || item.music_release_id) ? <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id} /> : <ItemCover item={item} className={music ? 'item-card-cover is-square' : 'item-card-cover'} alt={item.title + ' kapağı'} />}
@@ -40,9 +43,10 @@ export default function CollectionCard({ item, engagement, menu, onProgress, onP
       </div>}
       {item.note && <ItemNote note={item.note} />}
       <div className="item-footer">
-        {engagement && <ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} wordy />}
+        {engagement && <ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} wordy panelSlot={commentsSlot} />}
         {onProgress && !music && <ItemProgress item={item} isOwner bar={false} onSave={onProgress} />}
       </div>
     </div>
+    {engagement && <div className="item-card-comments" ref={setCommentsSlot} />}
   </article>
 }

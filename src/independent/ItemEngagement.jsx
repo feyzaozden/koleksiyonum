@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { readDiscussion, writeDiscussion } from './discussionClient'
 import CommentsPanel from './CommentsPanel'
 import { MessageCircle, ThumbsDown, ThumbsUp } from 'lucide-react'
 
-export default function ItemEngagement({itemId,summary,error,onRetry,focus=null,wordy=false}) {
+// panelSlot verilirse yorum paneli o alana çizilir (kartta kapağın altına kadar uzanan tam genişlik satır).
+export default function ItemEngagement({itemId,summary,error,onRetry,focus=null,wordy=false,panelSlot=null}) {
   const [value,setValue]=useState(summary),[open,setOpen]=useState(Boolean(focus)),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
   const locked=useRef(false),alive=useRef(true)
   useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[])
@@ -26,6 +28,6 @@ export default function ItemEngagement({itemId,summary,error,onRetry,focus=null,
       {value.can_comment&&<button type="button" aria-expanded={open} aria-label={'Yorumlar ('+value.comments+')'} onClick={()=>setOpen(previous=>!previous)}><MessageCircle aria-hidden="true"/>{value.comments}{wordy&&' yorum'}</button>}
     </div>}
     {message&&<p role="alert" className="discussion-error">{message}</p>}
-    {open&&value?.can_comment&&<CommentsPanel itemId={itemId} focus={focus} onChanged={refresh} onClose={()=>setOpen(false)}/>}
+    {open&&value?.can_comment&&(panel=>panelSlot?createPortal(panel,panelSlot):panel)(<CommentsPanel itemId={itemId} focus={focus} onChanged={refresh} onClose={()=>setOpen(false)}/>)}
   </div>
 }
