@@ -21,3 +21,53 @@
   .social-people > li { flex-wrap: wrap; }
   .social-actions { margin-left: auto; }
 }
+
+/* Arkadaş profili (#kesfet/<id>): kimlik kutusu, favorileri, sekmeli koleksiyon */
+.friend-profile { display: grid; gap: var(--space-6); }
+.friend-hero { display: grid; gap: var(--space-5); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
+.friend-hero-main { display: flex; align-items: flex-start; gap: var(--space-5); min-width: 0; }
+.friend-avatar { flex: none; width: 96px; height: 96px; font-size: var(--text-2xl); }
+.friend-identity { flex: 1 1 auto; min-width: 0; padding-top: var(--space-1); }
+.friend-identity h2 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.friend-username { margin-top: 2px; color: var(--text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.friend-bio { max-width: 60ch; margin-top: var(--space-3); font-size: var(--text-sm); line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.friend-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.friend-badge.is-outline { border-color: var(--line-strong); background: transparent; color: var(--text-muted); }
+.friend-actions { position: relative; display: flex; align-items: center; gap: var(--space-2); flex: none; }
+.friend-actions .btn-add .lucide, .friend-actions .btn-cancel .lucide { width: 16px; height: 16px; }
+.friend-menu { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 6; min-width: 220px; padding: var(--space-1); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
+.friend-menu button { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); width: 100%; min-height: 40px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: var(--text-sm); text-align: left; transition: background var(--dur) var(--ease); }
+.friend-menu button:hover { background: var(--surface-2); }
+.friend-menu .lucide { width: 16px; height: 16px; }
+.friend-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.friend-stat { display: grid; justify-items: start; gap: 2px; min-width: 0; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text); text-align: left; transition: background var(--dur) var(--ease); }
+.friend-stat:hover, .friend-stat[aria-pressed="true"] { background: var(--surface-2); }
+.friend-stat strong { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.friend-stat span { color: var(--text-muted); font-size: var(--text-sm); }
+.friend-locked { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-7) var(--space-5); border-radius: var(--radius-lg); background: var(--surface); text-align: center; }
+.friend-locked-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--space-2); border-radius: 50%; background: var(--surface-2); }
+.friend-locked-icon .lucide { width: 24px; height: 24px; }
+.friend-locked h3 { font-size: var(--text-lg); font-weight: 600; }
+.friend-locked p { max-width: 42ch; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.55; }
+.friend-collection { display: grid; gap: var(--space-4); min-width: 0; }
+.friend-collection-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.friend-collection-head h2, .friend-profile .independent-favorites h2 { margin-right: auto; font-size: var(--text-lg); font-weight: 600; }
+.friend-empty { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+.friend-more-row { display: flex; justify-content: center; }
+.friend-profile .independent-favorites.is-compact { padding: 0; background: transparent; }
+.friend-profile .independent-favorites.is-compact .independent-favorite-card { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-3); }
+.friend-profile .independent-playlists .library-section-title:first-child { margin-top: 0; }
+@media (max-width: 640px) {
+  .friend-hero-main { flex-wrap: wrap; }
+  .friend-avatar { width: 72px; height: 72px; font-size: var(--text-xl); }
+  .friend-identity { flex-basis: calc(100% - 72px - var(--space-5)); }
+  .friend-actions { width: 100%; }
+  .friend-actions .btn-add, .friend-actions .btn-cancel { flex: 1 1 auto; }
+  .friend-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .friend-collection-head h2 { flex-basis: 100%; }
+}
+@media (max-width: 640px) {
+  .friend-hero-main { position: relative; }
+  .friend-hero-main:has(.friend-actions:not(:has(.btn-add, .btn-cancel))) .friend-identity { padding-right: var(--control-h); }
+  .friend-actions:not(:has(.btn-add, .btn-cancel)) { position: absolute; top: 0; right: 0; width: auto; }
+}

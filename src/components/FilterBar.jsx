@@ -17,7 +17,7 @@ const SORTS = [
 const SEARCH_LABELS = { kitap: 'Kitaplarında ara', film: 'Filmlerinde ara', dizi: 'Dizilerinde ara', muzik: 'Müziklerinde ara' }
 
 /** "Durum: Tümü ⌄" biçiminde açılır seçim; seçenekler menüde, yanında sayı. */
-function MenuSelect({ label, value, options, onChange }) {
+export function MenuSelect({ label, value, options, onChange }) {
   const [open, setOpen] = useState(false)
   const root = useRef(null), button = useRef(null), id = useId()
   const current = options.find(option => option.value === value) || options[0]

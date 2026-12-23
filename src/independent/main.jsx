@@ -12,7 +12,7 @@ import CollectionCard from '../components/CollectionCard'
 import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
 import { Avatar } from '../components/ui'
-import { ChevronDown, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem } from './client'
 import { ProgressDialog } from '../components/ItemProgress'
 import ItemFormDialog from './ItemFormDialog'
@@ -20,6 +20,7 @@ import DeleteConfirm from '../components/DeleteConfirm'
 import tmdbLogo from '../../public/tmdb.svg?inline'
 import ProfileDialog from './ProfileDialog'
 import SocialDialog from './SocialDialog'
+import FriendProfile from './FriendProfile'
 import useEngagement from './useEngagement'
 import NotificationsDialog from './NotificationsDialog'
 import useNotificationCount from './useNotificationCount'
@@ -38,6 +39,7 @@ function CollectionApp() {
   const [page, setPage] = useState(() => workspacePage())
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
+  const [profileTitle, setProfileTitle] = useState('Profil')
   useEffect(() => {
     const sync = () => {
       setPage(workspacePage())
@@ -122,7 +124,8 @@ function CollectionApp() {
   const tab = TABS[category]
   const visible = filterAndSortItems(items, { category, search, statusFilter, sort })
   const engagement = useEngagement(visible)
-  const title = page === 'home' ? (user ? 'Hoş geldin, ' + user.display_name + '!' : 'Koleksiyonum')
+  const friendId = page.startsWith('discover/') ? page.split('/')[1] : null
+  const title = friendId ? profileTitle : page === 'home' ? (user ? 'Hoş geldin, ' + user.display_name + '!' : 'Koleksiyonum')
     : PAGE_TITLES[page.split('/')[0]] || 'Koleksiyonum'
   // Sayfa içi araması olan sayfalarda üst çubuktaki genel arama gizlenir.
   const pageHasSearch = ['collection', 'ranking', 'discover'].includes(page.split('/')[0])
@@ -153,6 +156,7 @@ function CollectionApp() {
     </aside>
     <header className="workspace-top">
       <button type="button" className="workspace-menu" aria-controls="workspace-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><Menu aria-hidden="true" />Menü</button>
+      {friendId && <a className="top-button top-icon-button workspace-back" href="#kesfet" aria-label="Kişilere dön"><ArrowLeft aria-hidden="true" /></a>}
       <h1 className="workspace-title">{title}</h1>
       {user && <div className="workspace-top-actions">
         {!pageHasSearch && <form role="search" className="search-field workspace-search" onSubmit={event => {
@@ -225,7 +229,8 @@ function CollectionApp() {
     {editor && <ItemFormDialog category={editor.category} item={editor.item} onClose={() => setEditor(null)} onSave={save} onReload={reload} />}
     {deleting && <DeleteConfirm item={deleting} onCancel={() => setDeleting(null)} onConfirm={remove} />}
 {page === 'profile' && user && <ProfileDialog onSaved={profile => setUser(previous => ({ ...previous, ...profile }))} />}
-{page.startsWith('discover') && user && <SocialDialog key={page} initialTarget={page.includes('/') ? { id: page.split('/')[1] } : null} />}
+{page === 'discover' && user && <SocialDialog />}
+{friendId && user && <FriendProfile key={friendId} userId={friendId} onTitle={setProfileTitle} />}
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
     {page === 'privacy' && <PolicyPage />}

@@ -18,7 +18,8 @@ function FavoriteDialog({title,onClose,busy,children}){
  useEffect(()=>{const el=ref.current,opener=document.activeElement,overflow=document.body.style.overflow;el.showModal();document.body.style.overflow='hidden';return()=>{el.close();document.body.style.overflow=overflow;if(opener?.isConnected)opener.focus({preventScroll:true})}},[])
  return <dialog ref={ref} className="add-item-dialog" aria-label={title} onCancel={event=>{event.preventDefault();if(!busy)onClose()}}><div className="add-item-dialog-heading"><h2>{title}</h2><button type="button" aria-label="Kapat" disabled={busy} onClick={onClose}><X aria-hidden="true"/></button></div>{children}</dialog>
 }
-export default function Favorites({userId,items,onFavorite,onItemSaved,busy=false,error=''}){
+// compact: başka birinin profilinde; favori yoksa bölüm hiç görünmez, boş kutular çizilmez.
+export default function Favorites({userId,items,onFavorite,onItemSaved,busy=false,error='',compact=false}){
  const own=Boolean(items)
  const [remote,setRemote]=useState([]),[loading,setLoading]=useState(false),[loadError,setLoadError]=useState(''),[attempt,setAttempt]=useState(0)
  const [picker,setPicker]=useState(false),[query,setQuery]=useState(''),[active,setActive]=useState(null),[playing,setPlaying]=useState(false)
@@ -33,11 +34,12 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
  const engagement=useEngagement(selected?[selected]:[])
  const choices=(items||[]).filter(item=>!item.featured_at&&[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')))
  async function choose(item){if(await onFavorite(item,true)){setPicker(false);setQuery('')}}
- return <section className="independent-favorites" aria-label="Favoriler">
-  <h2>{own?'Favorilerim':'Favoriler'}</h2>
+ if(compact&&!own&&!loading&&!loadError&&!favorites.length)return null
+ return <section className={'independent-favorites'+(compact?' is-compact':'')} aria-label={own?'Favorilerim':'Favorileri'}>
+  <h2>{own?'Favorilerim':compact?'Favorileri':'Favoriler'}</h2>
   {loading&&<p role="status">Favoriler yükleniyor…</p>}{loadError&&<p role="alert">{loadError} <button type="button" onClick={()=>setAttempt(value=>value+1)}>Tekrar dene</button></p>}
   {error&&<p role="alert">{error}</p>}
-  {!loading&&!loadError&&<div className="independent-favorite-grid">{Array.from({length:4},(_,index)=>{
+  {!loading&&!loadError&&<div className="independent-favorite-grid">{Array.from({length:compact&&!own?favorites.length:4},(_,index)=>{
    const item=favorites[index]
    return item?<article className="independent-favorite-card" key={item.id}><button type="button" className="independent-favorite-open" onClick={()=>setActive(item.id)}><FavoriteCover item={item}/><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</button>{own&&<button type="button" className="independent-favorite-remove" aria-label={item.title+' favorilerden çıkar'} disabled={busy} onClick={()=>onFavorite(item,false)}>Favorilerden çıkar</button>}</article>:own?<button type="button" className="independent-favorite-card independent-favorite-empty" key={'empty'+index} disabled={busy} onClick={()=>setPicker(true)}><Plus aria-hidden="true"/>Favori ekle</button>:<div className="independent-favorite-card independent-favorite-empty" key={'empty'+index} aria-label="Boş favori alanı"><Heart aria-hidden="true"/></div>
   })}</div>}

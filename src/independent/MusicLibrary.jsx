@@ -22,21 +22,22 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
  const [editor,setEditor]=useState(null),[name,setName]=useState(''),[description,setDescription]=useState(''),[deleting,setDeleting]=useState(false)
  const [picker,setPicker]=useState(null),[playing,setPlaying]=useState(null),[search,setSearch]=useState(''),[notice,setNotice]=useState(''),[choosingSongs,setChoosingSongs]=useState(false)
  const query=(own?pageSearch:search).toLocaleLowerCase('tr')
- const displayed=own&&!selected?(ownSongs||[]):songs.filter(item=>[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query))
- const engagement=useEngagement(own||selected?displayed:[])
+ const displayed=own&&!selected?(ownSongs||[]):!selected?songs:songs.filter(item=>[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query))
+ const engagement=useEngagement(displayed)
  useEffect(()=>{
   const controller=new AbortController();setLoading(true);setError('')
   async function load(){try{
    const data=await read('list',userId?{user_id:userId}:{},controller.signal)
    let contents=[],playlist=null
-   if(selected==='all'){
+   // Başka birinin müziğinde liste seçilmemişken de eklediği şarkılar gösterilir.
+   if(selected==='all'||(!own&&!selected)){
     if(ownItems)contents=ownItems.filter(i=>i.category==='muzik')
     else{let offset=0,total=1;while(offset<total){const page=await read('songs',{user_id:userId,offset},controller.signal);contents.push(...normalize(page.items));total=page.total;if(!page.items.length)break;offset+=page.items.length}}
    }else if(selected){const detail=await read('get',{id:selected},controller.signal);contents=normalize(detail.items);playlist=detail.playlist}
    if(!controller.signal.aborted){setLists(data.playlists);setSongs(contents);setCurrent(playlist)}
   }catch(err){if(!controller.signal.aborted){setError(err.message);setSongs([]);setCurrent(null)}}finally{if(!controller.signal.aborted)setLoading(false)}}
   load();return()=>controller.abort()
- },[userId,ownItems,selected,attempt])
+ },[own,userId,ownItems,selected,attempt])
  function refresh(){setAttempt(v=>v+1)}
  async function act(task){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await task();refresh()}catch(err){setError(err.message);if(err.status===409)refresh()}finally{lock.current=false;setBusy(false)}}
  function openEditor(p){setName(p?.name||'');setDescription(p?.description||'');setEditor(p||{});setChoosingSongs(false);setDeleting(false)}
@@ -63,7 +64,16 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
    <div className="items-grid">{displayed.map(card)}</div>
    {!displayed.length&&<p className="empty">{pageSearch?'Aramaya uygun şarkı yok.':'Henüz şarkı eklemedin. “Yeni ekle” ile ilk şarkını ekleyebilirsin.'}</p>}
   </>}
-  {!own&&!selected&&<>{loading&&<p role="status">Listeler yükleniyor…</p>}{!loading&&<div className="playlist-card-grid"><button type="button" className="playlist-card" onClick={()=>setSelected('all')}><span className="playlist-cover"><ListMusic aria-hidden="true"/></span><strong>Eklediği şarkılar</strong></button>{lists.map(p=><button type="button" className="playlist-card" key={p.id} onClick={()=>setSelected(p.id)}>{listCover(p)}<strong>{p.name}</strong><small>{p.song_count} şarkı</small>{p.description&&<p>{p.description}</p>}</button>)}</div>}</>}
+  {!own&&!selected&&<>
+   {loading&&<p role="status">Şarkılar yükleniyor…</p>}
+   {!loading&&lists.length>0&&<><h2 className="library-section-title">Çalma listeleri</h2>
+   <div className="playlist-row">{lists.map(p=><div className="playlist-tile" key={p.id}>
+    <button type="button" className="playlist-open" onClick={()=>setSelected(p.id)}>{listCover(p)}<span className="playlist-text"><strong>{p.name}</strong><small>{p.song_count} şarkı</small></span></button>
+    <button type="button" className="playlist-play" aria-label={p.name+' listesini dinle'} disabled={!p.song_count} onClick={()=>playList(p)}><Play aria-hidden="true"/></button>
+   </div>)}</div></>}
+   {!loading&&(displayed.length?<><h2 className="library-section-title">Eklediği şarkılar</h2>
+   <div className="items-grid">{displayed.map(card)}</div></>:<p className="friend-empty">Henüz şarkı eklememiş.</p>)}
+  </>}
   {selected&&<>
    <div className="independent-music-toolbar">
     <button type="button" className="btn-cancel" onClick={()=>{setSelected(null);setSearch('')}}><ArrowLeft aria-hidden="true"/>Çalma listeleri</button>
