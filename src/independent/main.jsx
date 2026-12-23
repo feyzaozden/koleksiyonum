@@ -130,7 +130,7 @@ function CollectionApp() {
         if (controller.signal.aborted) return
         // Giriş yapmamış kişi boş bir "Giriş yap" ekranı yerine karşılama sayfasına gider.
         // Gizlilik politikası herkese açık kalır. Doğrulanmamış hesabı karşılama sayfası doğrulama ekranında tutar; döngü olmaz.
-        if (err.status === 401 && workspacePage() !== 'privacy') { leaving = true; location.replace('/auth'); return }
+        if (err.status === 401) { leaving = true; location.replace('/auth'); return }
         setError(err); if (err.status === 401) setUser(null)
       } finally { if (!controller.signal.aborted && !leaving) setLoading(false) }
     }
@@ -200,7 +200,7 @@ function CollectionApp() {
       </div>}
     </header>
     <main className="workspace-content">
-    {page !== 'home' && page !== 'collection' && page !== 'ranking' && page !== 'privacy' && !user && <div className="workspace-subpage">
+    {page !== 'home' && page !== 'collection' && page !== 'ranking' && !user && <div className="workspace-subpage">
       {loading ? <p role="status">Yükleniyor…</p> : error?.status === 401 ? <a href="/auth#giris">Giriş yap</a> : <button type="button" onClick={reload}>Tekrar dene</button>}
     </div>}
     {page === 'ranking' && (user ? <ImdbOverview items={items} user={user} /> : <section className="workspace-home">{loading ? <p>Yükleniyor…</p> : <a href="/auth#giris">Giriş yap</a>}</section>)}
