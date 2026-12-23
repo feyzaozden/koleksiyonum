@@ -40,7 +40,7 @@ export default function FriendProfile({ userId, focusItem = null, onTitle }) {
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [attempt, setAttempt] = useState(0)
   const [category, setCategory] = useState('kitap'), [status, setStatus] = useState('tumu'), [limit, setLimit] = useState(PAGE), [search, setSearch] = useState('')
   const [menu, setMenu] = useState(false), [confirm, setConfirm] = useState(null), [busy, setBusy] = useState(false), [actionError, setActionError] = useState('')
-  const locked = useRef(false), menuRoot = useRef(null), dialog = useRef(null)
+  const locked = useRef(false), menuRoot = useRef(null), dialog = useRef(null), cancelButton = useRef(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -85,6 +85,7 @@ export default function FriendProfile({ userId, focusItem = null, onTitle }) {
     if (!confirm) return
     const element = dialog.current, opener = document.activeElement
     element.showModal()
+    cancelButton.current?.focus()
     return () => { element.close(); if (opener?.isConnected) opener.focus({ preventScroll: true }) }
   }, [confirm])
 
@@ -136,7 +137,7 @@ export default function FriendProfile({ userId, focusItem = null, onTitle }) {
           {removeText && <>
             <button type="button" className="icon-button friend-more" disabled={busy} aria-label={name + ' için arkadaşlık seçenekleri'} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreHorizontal aria-hidden="true" /></button>
             {menu && <div className="friend-menu" role="menu">
-              <button type="button" role="menuitem" onClick={() => { setMenu(false); setConfirm(removeText) }}><UserMinus aria-hidden="true" />{removeText[0]}</button>
+              <button type="button" role="menuitem" className="discover-remove" onClick={() => { setMenu(false); setActionError(''); setConfirm(removeText) }}><UserMinus aria-hidden="true" />{removeText[0]}</button>
             </div>}
           </>}
         </div>
@@ -170,12 +171,12 @@ export default function FriendProfile({ userId, focusItem = null, onTitle }) {
     </>}
 
     {confirm && <dialog ref={dialog} className="delete-dialog" aria-labelledby="friend-confirm-title" aria-describedby="friend-confirm-text" onCancel={event => { event.preventDefault(); if (!busy) setConfirm(null) }}>
-      <span className="confirm-symbol" aria-hidden="true"><UserMinus /></span>
+      <span className="delete-dialog-symbol" aria-hidden="true"><UserMinus /></span>
       <h2 id="friend-confirm-title">{confirm[1]}</h2>
       <p id="friend-confirm-text">{confirm[2]}</p>
       {actionError && <p role="alert" className="auth-error">{actionError}</p>}
       <div className="modal-actions">
-        <button type="button" className="btn-cancel" disabled={busy} onClick={() => setConfirm(null)}>Vazgeç</button>
+        <button ref={cancelButton} type="button" className="btn-cancel" disabled={busy} onClick={() => setConfirm(null)}>Vazgeç</button>
         <button type="button" className="btn-danger" disabled={busy} onClick={() => act('remove')}>{confirm[0]}</button>
       </div>
     </dialog>}

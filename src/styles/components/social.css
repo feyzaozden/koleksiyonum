@@ -13,10 +13,6 @@
 .independent-comments form > button[type="submit"] { justify-self: end; }
 .independent-comments [role="group"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
-.profile-hero { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); overflow-wrap: anywhere; }
-.profile-hero h2 { font-size: var(--text-xl); }
-.profile-username { color: var(--text-muted); }
-.profile-bio { margin-top: var(--space-2); white-space: pre-wrap; }
 .independent-avatar { width: 88px; height: 88px; font-size: var(--text-xl); }
 .profile-avatar { width: 40px; height: 40px; }
 .social-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-4) 0; }

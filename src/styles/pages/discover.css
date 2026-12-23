@@ -1,8 +1,9 @@
 /* Keşfet: kişi listesi ve arkadaş profili */
 .workspace-discover { max-width: 980px; }
 .social-people { list-style: none; display: grid; gap: var(--space-3); }
-.social-people > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
-.social-person { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--space-3); flex: 1 1 200px; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; }
+.social-people > li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--surface); }
+.social-people > li:has(.discover-more[aria-expanded="true"]) { z-index: 5; }
+.social-person { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--space-3); flex: 1 1 150px; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; }
 .social-person:hover strong { text-decoration: underline; }
 .discover-avatar { width: 44px; height: 44px; }
 .discover-identity { display: grid; min-width: 0; }
@@ -10,13 +11,15 @@
 .discover-identity > span, .discover-empty { color: var(--text-muted); font-size: var(--text-sm); }
 .discover-empty { margin-top: var(--space-3); }
 .social-actions { position: relative; display: flex; align-items: center; gap: var(--space-2); flex: none; }
-.social-menu { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 6; min-width: 200px; padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-lift); animation: rise-in var(--dur) var(--ease); }
-.discover-remove { width: 100%; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--legacy-danger); font-size: var(--text-sm); font-weight: 600; text-align: left; }
-.discover-remove:hover:not(:disabled) { background: var(--legacy-danger-soft); }
-.discover-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
-.discover-confirm p { flex-basis: 100%; }
-.discover-confirm .discover-remove { width: auto; min-height: var(--control-h); border: 1px solid var(--legacy-danger); border-radius: var(--radius-pill); padding: 0 var(--space-4); }
-.social-items { display: grid; gap: var(--space-3); }
+.social-actions .btn-cancel .lucide { width: 16px; height: 16px; }
+.social-menu, .friend-menu { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 6; min-width: 220px; max-width: calc(100vw - 32px); padding: var(--space-1); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); animation: rise-in var(--dur) var(--ease); }
+.social-menu button, .friend-menu button { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); width: 100%; min-height: var(--control-h); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: var(--text-sm); font-weight: 500; text-align: left; transition: background var(--dur) var(--ease); }
+.social-menu button:hover:not(:disabled), .friend-menu button:hover:not(:disabled) { background: var(--surface-2); }
+.social-menu .lucide, .friend-menu .lucide { width: 16px; height: 16px; flex: none; }
+.social-menu .discover-remove, .friend-menu .discover-remove { color: var(--legacy-danger); }
+.social-menu .discover-remove:hover:not(:disabled), .friend-menu .discover-remove:hover:not(:disabled) { background: var(--legacy-danger-soft); }
+.social-pagination .btn-cancel, .friend-more-row .btn-cancel { background: var(--surface); }
+.social-pagination .btn-cancel:hover:not(:disabled), .friend-more-row .btn-cancel:hover:not(:disabled) { background: var(--accent-soft); }
 @media (max-width: 500px) {
   .social-people > li { flex-wrap: wrap; }
   .social-actions { margin-left: auto; }
@@ -35,13 +38,10 @@
 .friend-badge.is-outline { border-color: var(--line-strong); background: transparent; color: var(--text-muted); }
 .friend-actions { position: relative; display: flex; align-items: center; gap: var(--space-2); flex: none; }
 .friend-actions .btn-add .lucide, .friend-actions .btn-cancel .lucide { width: 16px; height: 16px; }
-.friend-menu { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 6; min-width: 220px; padding: var(--space-1); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
-.friend-menu button { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); width: 100%; min-height: 40px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: var(--text-sm); text-align: left; transition: background var(--dur) var(--ease); }
-.friend-menu button:hover { background: var(--surface-2); }
-.friend-menu .lucide { width: 16px; height: 16px; }
 .friend-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .friend-stat { display: grid; justify-items: start; gap: 2px; min-width: 0; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text); text-align: left; transition: background var(--dur) var(--ease); }
-.friend-stat:hover, .friend-stat[aria-pressed="true"] { background: var(--surface-2); }
+.friend-stat:hover:not([aria-pressed="true"]) { background: var(--surface-2); }
+.friend-stat[aria-pressed="true"] { background: var(--accent-soft); }
 .friend-stat strong { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .friend-stat span { color: var(--text-muted); font-size: var(--text-sm); }
 .friend-locked { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-7) var(--space-5); border-radius: var(--radius-lg); background: var(--surface); text-align: center; }
@@ -56,6 +56,7 @@
 .friend-more-row { display: flex; justify-content: center; }
 .friend-profile .independent-favorites.is-compact { padding: 0; background: transparent; }
 .friend-profile .independent-favorites.is-compact .independent-favorite-card { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-3); }
+.friend-profile .independent-favorites.is-compact .independent-favorite-open { padding-right: 0; }
 .friend-profile .independent-playlists .library-section-title:first-child { margin-top: 0; }
 @media (max-width: 640px) {
   .friend-hero-main { flex-wrap: wrap; }
