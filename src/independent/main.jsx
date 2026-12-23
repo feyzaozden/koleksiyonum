@@ -40,8 +40,11 @@ function CollectionApp() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const [profileTitle, setProfileTitle] = useState('Profil')
+  // Uygulama içinde sayfa değiştiyse profildeki geri butonu bir önceki ekrana döner.
+  const moved = useRef(false)
   useEffect(() => {
     const sync = () => {
+      moved.current = true
       setPage(workspacePage())
       window.scrollTo(0, 0)
       setMenuOpen(false)
@@ -124,7 +127,7 @@ function CollectionApp() {
   const tab = TABS[category]
   const visible = filterAndSortItems(items, { category, search, statusFilter, sort })
   const engagement = useEngagement(visible)
-  const friendId = page.startsWith('discover/') ? page.split('/')[1] : null
+  const [, friendId = null, friendItem = null] = page.startsWith('discover/') ? page.split('/') : []
   const title = friendId ? profileTitle : page === 'home' ? (user ? 'Hoş geldin, ' + user.display_name + '!' : 'Koleksiyonum')
     : PAGE_TITLES[page.split('/')[0]] || 'Koleksiyonum'
   // Sayfa içi araması olan sayfalarda üst çubuktaki genel arama gizlenir.
@@ -156,7 +159,7 @@ function CollectionApp() {
     </aside>
     <header className="workspace-top">
       <button type="button" className="workspace-menu" aria-controls="workspace-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><Menu aria-hidden="true" />Menü</button>
-      {friendId && <a className="top-button top-icon-button workspace-back" href="#kesfet" aria-label="Kişilere dön"><ArrowLeft aria-hidden="true" /></a>}
+      {friendId && <a className="top-button top-icon-button workspace-back" href="#kesfet" aria-label="Geri dön" onClick={event => { if (moved.current) { event.preventDefault(); history.back() } }}><ArrowLeft aria-hidden="true" /></a>}
       <h1 className="workspace-title">{title}</h1>
       {user && <div className="workspace-top-actions">
         {!pageHasSearch && <form role="search" className="search-field workspace-search" onSubmit={event => {
@@ -230,27 +233,27 @@ function CollectionApp() {
     {deleting && <DeleteConfirm item={deleting} onCancel={() => setDeleting(null)} onConfirm={remove} />}
 {page === 'profile' && user && <ProfileDialog onSaved={profile => setUser(previous => ({ ...previous, ...profile }))} />}
 {page === 'discover' && user && <SocialDialog />}
-{friendId && user && <FriendProfile key={friendId} userId={friendId} onTitle={setProfileTitle} />}
+{friendId && user && <FriendProfile key={friendId} userId={friendId} focusItem={friendItem} onTitle={setProfileTitle} />}
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
     {page === 'privacy' && <PolicyPage />}
     {page === 'home' && <footer className="app-footer workspace-footer"><p className="workspace-footer-brand"><strong>koleksiyonum<span aria-hidden="true">.</span></strong> © 2026</p><nav className="workspace-footer-links" aria-label="Alt bilgi"><details className="app-footer-credits"><summary>Kaynaklar<ChevronDown size={14} aria-hidden="true" /></summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Müzik bilgileri: <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>. Kapaklar: <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>. Video araması ve oynatma: YouTube.</p></div></details><a className="workspace-footer-policy" href="#gizlilik-politikasi">Gizlilik politikası</a></nav></footer>}
   </main>
-  {friendsOpen && user && <FriendsPanel onClose={() => setFriendsOpen(false)} onFriend={person => { setFriendsOpen(false); openFriend(person) }} />}
+  {friendsOpen && user && <FriendsPanel onClose={() => setFriendsOpen(false)} onFriend={(person, item) => { setFriendsOpen(false); openFriend(person, item) }} />}
   </div>
 }
 
 const TAB_NAMES = { kitap: 'Kitaplar', film: 'Filmler', dizi: 'Diziler', muzik: 'Müzik' }
 const PAGE_TITLES = { collection: 'Koleksiyonum', discover: 'Keşfet', ranking: 'Sıralama', profile: 'Profilim', notifications: 'Bildirimlerim', privacy: 'Gizlilik politikası' }
 
-function openFriend(person) {
-  location.hash = person?.id ? 'kesfet/' + person.id : 'kesfet'
+function openFriend(person, item) {
+  location.hash = person?.id ? 'kesfet/' + person.id + (item?.id ? '/' + item.id : '') : 'kesfet'
 }
 
 function workspacePage() {
   if (location.hash === '#koleksiyonum') return 'collection'
   if (location.hash === '#kesfet') return 'discover'
-  if (/^#kesfet\/[0-9a-f-]{36}$/i.test(location.hash)) return 'discover/' + location.hash.slice(8)
+  if (/^#kesfet\/[0-9a-f-]{36}(\/\d{1,19})?$/i.test(location.hash)) return 'discover/' + location.hash.slice(8)
   if (location.hash === '#profilim') return 'profile'
   if (location.hash === '#bildirimlerim') return 'home'
   if (location.hash === '#siralama' || location.hash === '#imdb') return 'ranking'

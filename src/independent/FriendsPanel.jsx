@@ -52,7 +52,7 @@ export default function FriendsPanel({ onClose, onFriend }) {
       <h3>Son aktiviteler</h3>
       {activityError ? <p>Son aktiviteler yüklenemedi.</p> : !recent ? <p role="status">Yükleniyor…</p>
         : recent.length ? <ul>{recent.map(item => <li key={item.id}>
-          <button type="button" onClick={() => onFriend(item.owner)}>
+          <button type="button" onClick={() => onFriend(item.owner, item)}>
             <Avatar name={item.owner.display_name || item.owner.username} src={photo(item.owner.id)} />
             <span><strong>{item.owner.display_name || item.owner.username}</strong><small><b>{item.title}</b> koleksiyonuna eklendi.</small>
               <small><DateText value={item.added_at} /></small></span>

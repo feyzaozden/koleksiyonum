@@ -60,7 +60,7 @@ export function FriendsTile({ onOpenPanel, onFriend }) {
       : !recent ? <p className="home-tile-empty" role="status">Yükleniyor…</p>
       : !recent.length ? <p className="home-tile-empty">Arkadaşlarının son eklediği içerikler burada görünecek.</p>
       : <ul className="home-friends-list">{recent.map(item => <li key={item.owner.id + ':' + item.id}>
-        <button type="button" onClick={() => onFriend(item.owner)}>
+        <button type="button" onClick={() => onFriend(item.owner, item)}>
           <Avatar name={item.owner.display_name || item.owner.username} src={photo(item.owner.id)} />
           <span><span className="home-friends-text"><strong>{item.owner.display_name || item.owner.username}</strong> {item.title} ekledi</span><small><DateText value={item.added_at} /></small></span>
         </button>

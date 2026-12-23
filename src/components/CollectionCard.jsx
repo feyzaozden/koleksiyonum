@@ -15,7 +15,7 @@ export default function CollectionCard({ item, engagement, menu, onProgress, onP
   const summary = progressSummary(item)
   const percent = item.status === 'bitti' ? null : progressPercent(item)
   const hasFacts = TABS[item.category]?.statusLabels?.[item.status] || item.rating != null || summary
-  return <article className={'item-card' + (music ? ' is-music' : '')} data-type={TABS[item.category]?.type}>
+  return <article className={'item-card' + (music ? ' is-music' : '')} data-type={TABS[item.category]?.type} data-item-id={item.id}>
     <div className="item-card-media">
       {music && (item.youtube_id || item.music_release_id) ? <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id} /> : <ItemCover item={item} className={music ? 'item-card-cover is-square' : 'item-card-cover'} alt={item.title + ' kapağı'} />}
       {onPlay && <button type="button" className="item-play" aria-label={(playing ? 'Çalıyor: ' : 'Dinle: ') + item.title} onClick={onPlay}>
