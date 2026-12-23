@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { TABS } from '../constants/tabs'
+import { formatRating } from '../utils/format'
 import { loadFriends, loadFriendItems } from './friendCollections'
+import { MusicCover } from './MusicSearch'
 import { Chip, ItemCover, Rating, SearchField, Select } from '../components/ui'
 
 export default function ImdbOverview({ items, user }) {
@@ -40,7 +42,7 @@ export default function ImdbOverview({ items, user }) {
     const scores = entries.filter(item => item.rating != null).map(item => Number(item.rating))
     return { ...group, entries, average: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null }
   }).sort((a, b) => (b.average ?? -1) - (a.average ?? -1))
-  return <section className="workspace-home workspace-rank" aria-label="Sıralama">
+  return <section className="workspace-subpage workspace-rank" aria-label="Sıralama">
     <div className="chip-row" role="group" aria-label="Türe göre filtrele">
       {[['', 'Tümü'], ...Object.entries(TABS).map(([key, tab]) => [key, tab.label])].map(([key, label]) =>
         <Chip key={key} selected={category === key} onClick={() => setCategory(key)}>{label}</Chip>)}
@@ -56,24 +58,27 @@ export default function ImdbOverview({ items, user }) {
     </div>
     {status === 'loading' && <p role="status">Arkadaşlarının koleksiyonları yükleniyor…</p>}
     {status === 'error' && <p role="alert">Arkadaşlarının listesi yüklenemedi. <button type="button" className="btn-cancel" onClick={() => { setStatus('loading'); setAttempt(value => value + 1) }}>Tekrar dene</button></p>}
-    <ol className="rank-list">{ranked.map(({ key, item, entries, average }, index) => <li className="rank-card" key={key} data-type={TABS[item.category]?.type}>
-      <span className={'rank-number' + (index < 3 ? ' is-top' : '')}>{index + 1}</span>
-      <ItemCover item={item} className="rank-cover" />
-      <div className="rank-body">
-        <div className="rank-heading">
-          <div>
-            <h2 className="rank-title">{item.title}</h2>
-            <p className="rank-meta">{[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}</p>
+    <ol className="rank-list">{ranked.map(({ key, item, entries, average }, index) => {
+      const music = item.category === 'muzik'
+      return <li className="rank-card" key={key}>
+        <span className={'rank-number' + (index < 3 ? ' is-top' : '')}>{index + 1}</span>
+        {music && (item.youtube_id || item.music_release_id) ? <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id} /> : <ItemCover item={item} className={music ? 'rank-cover is-square' : 'rank-cover'} />}
+        <div className="rank-body">
+          <div className="rank-heading">
+            <div>
+              <h2 className="rank-title" title={item.title}>{item.title}</h2>
+              <p className="rank-meta">{[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}</p>
+            </div>
+            {average != null && <span className="rank-score" title={`Ortalama puan: ${formatRating(average)}`}><Rating value={average} /></span>}
           </div>
-          {average != null && <span className="rank-score" title={`Ortalama puan: ${average.toFixed(1)}`}><Rating value={average} /></span>}
+          <ul className="rank-notes">{entries.map(entry => <li className="rank-note" key={entry.owner.id}>
+            <strong>@{entry.owner.username}</strong>
+            <Rating value={entry.rating} />
+            {entry.note && <p>{entry.note}</p>}
+          </li>)}</ul>
         </div>
-        <ul className="rank-notes">{entries.map(entry => <li className="rank-note" key={entry.owner.id}>
-          <strong>@{entry.owner.username}</strong>
-          <Rating value={entry.rating} />
-          {entry.note && <p>{entry.note}</p>}
-        </li>)}</ul>
-      </div>
-    </li>)}</ol>
-    {status === 'ready' && !ranked.length && <p>{query ? 'Aramana uyan içerik bulunamadı.' : 'Bu görünümde puanlı veya notlu içerik yok.'}</p>}
+      </li>
+    })}</ol>
+    {status === 'ready' && !ranked.length && <p className="rank-empty">{query ? 'Aramana uyan içerik bulunamadı.' : 'Bu görünümde puanlı veya notlu içerik yok.'}</p>}
   </section>
 }
