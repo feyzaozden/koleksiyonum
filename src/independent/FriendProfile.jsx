@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Clock, Lock, MoreHorizontal, UserMinus, UserPlus } from 'lucide-react'
 import { request } from './client'
 import { TABS } from '../constants/tabs'
-import { Avatar } from '../components/ui'
+import { Avatar, SearchField } from '../components/ui'
 import { MenuSelect } from '../components/FilterBar'
 import CollectionCard from '../components/CollectionCard'
 import Favorites from './Favorites'
@@ -15,6 +15,7 @@ import useEngagement from './useEngagement'
 const api = (operation, data, signal) => request('/api/collection/social/' + operation + '?' + new URLSearchParams(data), signal)
 const NAMES = { kitap: 'Kitaplar', film: 'Filmler', dizi: 'Diziler', muzik: 'Müzik' }
 const UNITS = { kitap: 'kitap', film: 'film', dizi: 'dizi', muzik: 'şarkı' }
+const SEARCH = { kitap: 'Kitaplarda ara', film: 'Filmlerde ara', dizi: 'Dizilerde ara', muzik: 'Şarkılarda ara' }
 const PAGE = 12
 
 async function loadRelationship(userId, signal) {
@@ -37,7 +38,7 @@ async function loadItems(userId, signal) {
 export default function FriendProfile({ userId, onTitle }) {
   const [profile, setProfile] = useState(null), [relationship, setRelationship] = useState('none'), [items, setItems] = useState([])
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [attempt, setAttempt] = useState(0)
-  const [category, setCategory] = useState('kitap'), [status, setStatus] = useState('tumu'), [limit, setLimit] = useState(PAGE)
+  const [category, setCategory] = useState('kitap'), [status, setStatus] = useState('tumu'), [limit, setLimit] = useState(PAGE), [search, setSearch] = useState('')
   const [menu, setMenu] = useState(false), [confirm, setConfirm] = useState(null), [busy, setBusy] = useState(false), [actionError, setActionError] = useState('')
   const locked = useRef(false), menuRoot = useRef(null), dialog = useRef(null)
 
@@ -71,7 +72,8 @@ export default function FriendProfile({ userId, onTitle }) {
 
   const music = category === 'muzik'
   const ofCategory = items.filter(item => item.category === category)
-  const filtered = ofCategory.filter(item => status === 'tumu' || item.status === status)
+  const query = search.trim().toLocaleLowerCase('tr')
+  const filtered = ofCategory.filter(item => (status === 'tumu' || item.status === status) && (!query || [item.title, item.creator].join(' ').toLocaleLowerCase('tr').includes(query)))
   const visible = music ? [] : filtered.slice(0, limit)
   const engagement = useEngagement(visible)
 
@@ -135,17 +137,15 @@ export default function FriendProfile({ userId, onTitle }) {
       <p>{relationship === 'outgoing' ? 'Arkadaşlık isteğin gönderildi. ' + name + ' isteğini kabul edince koleksiyonunu görebilirsin.' : 'Koleksiyonunu, favorilerini ve şarkılarını görmek için arkadaş olmalısın.'}</p>
     </div> : <>
       <Favorites key={'favorites-' + profile.id} userId={profile.id} compact />
-      <section className="friend-collection" aria-label="Koleksiyonu">
+      <section className="friend-collection" aria-label={NAMES[category]}>
         <div className="friend-collection-head">
-          <h2>Koleksiyonu</h2>
-          <div className="type-tabs" role="group" aria-label="İçerik türü">{Object.keys(NAMES).map(key => <button type="button" key={key} className="type-tab" aria-pressed={category === key} onClick={() => pick(key)}>
-            <span>{NAMES[key]}</span><span className="type-tab-count">{counts[key]}</span>
-          </button>)}</div>
+          <h2>{NAMES[category]}</h2>
+          <SearchField className="friend-search" label={SEARCH[category]} placeholder={SEARCH[category] + '…'} value={search} onChange={value => { setSearch(value); setLimit(PAGE) }} inputProps={{ maxLength: 60 }} />
           {!music && <MenuSelect label="Durum" value={status} options={statuses} onChange={value => { setStatus(value); setLimit(PAGE) }} />}
         </div>
-        {music ? <MusicLibrary key={'music-' + profile.id} userId={profile.id} /> : <>
+        {music ? <MusicLibrary key={'music-' + profile.id} userId={profile.id} search={search} /> : <>
           <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} engagement={engagement} />)}</div>
-          {!filtered.length && <p className="friend-empty">{ofCategory.length ? 'Bu durumda içerik yok.' : 'Henüz ' + UNITS[category] + ' eklememiş.'}</p>}
+          {!filtered.length && <p className="friend-empty">{query ? 'Aramana uygun içerik yok.' : ofCategory.length ? 'Bu durumda içerik yok.' : 'Henüz ' + UNITS[category] + ' eklememiş.'}</p>}
           {filtered.length > limit && <div className="friend-more-row"><button type="button" className="btn-cancel" onClick={() => setLimit(value => value + PAGE)}>Daha fazla göster</button></div>}
         </>}
       </section>

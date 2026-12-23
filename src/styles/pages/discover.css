@@ -71,3 +71,5 @@
   .friend-hero-main:has(.friend-actions:not(:has(.btn-add, .btn-cancel))) .friend-identity { padding-right: var(--control-h); }
   .friend-actions:not(:has(.btn-add, .btn-cancel)) { position: absolute; top: 0; right: 0; width: auto; }
 }
+.friend-collection-head .friend-search { flex: 0 1 300px; min-width: 0; }
+@media (max-width: 640px) { .friend-collection-head .friend-search { flex: 1 1 100%; } }

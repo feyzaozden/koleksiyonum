@@ -21,8 +21,8 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
  const [attempt,setAttempt]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [editor,setEditor]=useState(null),[name,setName]=useState(''),[description,setDescription]=useState(''),[deleting,setDeleting]=useState(false)
  const [picker,setPicker]=useState(null),[playing,setPlaying]=useState(null),[search,setSearch]=useState(''),[notice,setNotice]=useState(''),[choosingSongs,setChoosingSongs]=useState(false)
- const query=(own?pageSearch:search).toLocaleLowerCase('tr')
- const displayed=own&&!selected?(ownSongs||[]):!selected?songs:songs.filter(item=>[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query))
+ const query=(own||!selected?pageSearch:search).trim().toLocaleLowerCase('tr')
+ const displayed=own&&!selected?(ownSongs||[]):songs.filter(item=>[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query))
  const engagement=useEngagement(displayed)
  useEffect(()=>{
   const controller=new AbortController();setLoading(true);setError('')
@@ -72,7 +72,7 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
     <button type="button" className="playlist-play" aria-label={p.name+' listesini dinle'} disabled={!p.song_count} onClick={()=>playList(p)}><Play aria-hidden="true"/></button>
    </div>)}</div></>}
    {!loading&&(displayed.length?<><h2 className="library-section-title">Eklediği şarkılar</h2>
-   <div className="items-grid">{displayed.map(card)}</div></>:<p className="friend-empty">Henüz şarkı eklememiş.</p>)}
+   <div className="items-grid">{displayed.map(card)}</div></>:<p className="friend-empty">{query?'Aramana uygun şarkı yok.':'Henüz şarkı eklememiş.'}</p>)}
   </>}
   {selected&&<>
    <div className="independent-music-toolbar">
