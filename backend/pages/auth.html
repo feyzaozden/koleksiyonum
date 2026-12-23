@@ -130,6 +130,15 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 .covers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
 .covers li { aspect-ratio: 2 / 3; padding: 12px; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; font-size: 14px; font-weight: 700; line-height: 1.15; }
 .covers small { font-size: 11px; font-weight: 400; opacity: .85; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.password-rules { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; color: var(--text-muted); }
+.password-rules[hidden] { display: none; }
+.password-rules li { display: flex; align-items: center; gap: 8px; line-height: 1.4; }
+.password-rules li.is-met { color: var(--accent); font-weight: 600; }
+.password-rules svg { flex: none; }
+.verify-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.verify-box[hidden] { display: none; }
+.verify-box .link { color: var(--text); }
 @media (max-width: 900px) { .auth-art { display: none; } }
 @media (max-width: 520px) {
   .auth { padding: 12px; }
@@ -182,26 +191,29 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 <nav id="auth-tabs" class="tabs" aria-label="Giriş veya kayıt"><a href="#giris" data-tab="login">Giriş yap</a><a href="#kayit" data-tab="register">Kayıt ol</a></nav>
 <p id="message" role="status" aria-live="polite"></p>
 
-<section id="login-panel"><form id="login">
+<section id="login-panel">
+<div id="login-verify" class="verify-box" hidden><span>Doğrulama e-postası ulaşmadı mı?</span><button type="button" class="link" id="login-resend">Doğrulama e-postasını tekrar gönder</button></div>
+<form id="login">
 <label>E-posta<input name="email" type="email" autocomplete="username" placeholder="ornek@eposta.com" required></label>
 <label>Şifre<span class="password"><input name="password" type="password" maxlength="128" autocomplete="current-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
 <a class="link forgot" href="#sifre">Şifremi unuttum</a>
-<button class="button is-primary">Giriş yap</button></form></section>
+<button type="submit" class="button is-primary">Giriş yap</button></form></section>
 
 <section id="register-panel" hidden><form id="register">
 <label>Ad soyad<input name="display_name" maxlength="100" autocomplete="name" required></label>
 <div class="field"><label>Kullanıcı adı<input name="username" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ornek.kullanici" aria-describedby="username-note" required></label>
 <p id="username-note" class="field-note" aria-live="polite" hidden></p></div>
 <label>E-posta<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="ornek@eposta.com" required></label>
-<div class="field"><label>Şifre<span class="password"><input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
-<p class="field-note" data-password-hint hidden>En az 8 karakter; büyük harf, küçük harf, rakam ve sembol içermeli.</p></div>
-<label>Şifre tekrar<span class="password"><input name="password_confirmation" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
-<button class="button is-primary">Kayıt ol</button></form></section>
+<div class="field"><label>Şifre<span class="password"><input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="register-password-rules" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
+<ul id="register-password-rules" class="password-rules" data-password-rules hidden></ul></div>
+<div class="field"><label>Şifre tekrar<span class="password"><input name="password_confirmation" type="password" minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="register-confirm-note" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
+<p id="register-confirm-note" class="field-note is-error" data-confirm-note role="alert" hidden>Şifreler eşleşmiyor.</p></div>
+<button type="submit" class="button is-primary">Kayıt ol</button></form></section>
 
 <section id="request-panel" hidden><form id="request-link">
 <label>E-posta<input name="email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required></label>
-<button class="button is-primary" name="action" value="forgot-password">Bağlantı gönder</button>
-<p class="request-extra">Doğrulama e-postası gelmedi mi? <button class="link" name="action" value="request-verification" formnovalidate>Tekrar gönder</button></p>
+<button type="submit" class="button is-primary" name="action" value="forgot-password">Bağlantı gönder</button>
+<p class="request-extra">Doğrulama e-postası gelmedi mi? <button type="submit" class="link" name="action" value="request-verification" formnovalidate>Tekrar gönder</button></p>
 </form></section>
 
 <section id="pending-panel" class="pending" hidden>
@@ -210,10 +222,11 @@ form .button { width: 100%; height: 48px; margin-top: 10px; }
 </section>
 
 <section id="action-panel" hidden><form id="action-form">
-<div class="field"><label>Şifre<span class="password"><input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
-<p class="field-note" data-password-hint hidden>En az 8 karakter; büyük harf, küçük harf, rakam ve sembol içermeli.</p></div>
-<label>Şifre tekrar<span class="password"><input name="password_confirmation" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
-<button class="button is-primary">Onayla</button></form></section>
+<div class="field"><label><span data-action-password-label>Şifre</span><span class="password"><input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="action-password-rules" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
+<ul id="action-password-rules" class="password-rules" data-password-rules hidden></ul></div>
+<div class="field"><label><span data-action-confirm-label>Şifre tekrar</span><span class="password"><input name="password_confirmation" type="password" minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="action-confirm-note" required><button type="button" data-toggle-password aria-label="Şifreyi göster"></button></span></label>
+<p id="action-confirm-note" class="field-note is-error" data-confirm-note role="alert" hidden>Şifreler eşleşmiyor.</p></div>
+<button id="action-submit" type="submit" class="button is-primary">Onayla</button></form></section>
 
 <p id="auth-switch" class="switch"></p>
 </div></main>

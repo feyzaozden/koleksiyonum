@@ -1,9 +1,9 @@
 import { Check, Circle } from 'lucide-react'
 import { passwordRules } from '../utils/authValidation'
 
-export default function PasswordRequirements({ password, id }) {
+export default function PasswordRequirements({ password, id, requireSymbol = true }) {
   return <div id={id} className="password-requirements">
-    <ul>{passwordRules(password).map((rule) => <li key={rule.label} className={rule.met ? 'is-met' : ''}>
+    <ul>{passwordRules(password, { requireSymbol }).map((rule) => <li key={rule.label} className={rule.met ? 'is-met' : ''}>
       {rule.met ? <Check aria-hidden="true" /> : <Circle aria-hidden="true" />} {rule.label}
       <span className="sr-only">{rule.met ? ' — sağlandı' : ' — henüz sağlanmadı'}</span>
     </li>)}</ul>

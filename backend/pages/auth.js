@@ -7,8 +7,15 @@ const TEXT = {
   register: ['Hesap oluştur', '', 'Zaten hesabın var mı?', 'Giriş yap', '#giris'],
   request: ['Şifreni sıfırla', 'Hesabının e-posta adresini yaz. Şifreni yenilemen için bir bağlantı gönderelim.', '', 'Girişe dön', '#giris'],
 }
-let token = '', kind = '', pendingEmail = ''
+let token = '', kind = '', pendingEmail = '', unverifiedEmail = '', lastActive = ''
 let view = viewFromHash()
+
+const loginVerify = document.getElementById('login-verify')
+const loginResend = document.getElementById('login-resend')
+const EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg>'
+const EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15.6 15.6 0 0 1-3 3.5M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a9 9 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>'
+const CIRCLE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>'
 
 function viewFromHash() {
   const hash = location.hash.slice(1)
@@ -18,8 +25,22 @@ function say(text, error = false) {
   message.textContent = text
   message.classList.toggle('is-error', error)
 }
+function setLoginVerify(email) {
+  unverifiedEmail = (email || '').trim()
+  loginVerify.hidden = !unverifiedEmail
+}
+function resetPasswordToggles(root = document) {
+  root.querySelectorAll('[data-toggle-password]').forEach(button => {
+    const input = button.previousElementSibling
+    input.type = 'password'
+    button.innerHTML = EYE
+    button.setAttribute('aria-label', 'Şifreyi göster')
+  })
+}
 function render() {
   const active = token ? 'action' : pendingEmail ? 'pending' : view
+  if (active !== lastActive) { resetPasswordToggles(); lastActive = active }
+  if (active !== 'login') setLoginVerify('')
   document.getElementById('landing').hidden = active !== 'landing'
   document.getElementById('auth').hidden = active === 'landing'
   for (const name of ['login', 'register', 'request', 'pending', 'action']) {
@@ -30,8 +51,20 @@ function render() {
     if (tab.dataset.tab === active) tab.setAttribute('aria-current', 'page')
     else tab.removeAttribute('aria-current')
   })
+  const isVerify = kind === 'verify'
+  if (active === 'action') {
+    document.querySelector('[data-action-password-label]').textContent = isVerify ? 'Şifre' : 'Yeni şifre'
+    document.querySelector('[data-action-confirm-label]').textContent = isVerify ? 'Şifre tekrar' : 'Yeni şifre tekrar'
+    document.getElementById('action-submit').textContent = isVerify ? 'E-postamı doğrula' : 'Şifremi güncelle'
+  }
   const [title, intro, switchText, switchLink, switchHref] = active === 'action'
-    ? [kind === 'verify' ? 'E-postanı doğrula' : 'Şifreni sıfırla', 'Hesabının şifresini belirle.', '', 'Girişe dön', '#giris']
+    ? [
+        isVerify ? 'E-postanı doğrula' : 'Yeni şifre belirle',
+        isVerify ? 'Hesabının güvenliği için kullanacağın şifreyi doğrulayarak kaydını tamamla.' : 'Hesabın için yeni bir şifre belirle.',
+        '',
+        'Girişe dön',
+        '#giris',
+      ]
     : active === 'pending'
       ? ['E-postanı doğrula', pendingEmail + ' adresine gönderdiğimiz bağlantıyı aç. Doğruladıktan sonra koleksiyonuna geçebilirsin.', '', '', '']
       : TEXT[active] || TEXT.login
@@ -64,15 +97,32 @@ async function refresh(afterLogin = false) {
 }
 async function post(path, data) {
   const response = await fetch('/auth/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-  const result = await response.json()
-  if (!response.ok) throw new Error(result.error || 'İşlem tamamlanamadı.')
+  let result = {}
+  try { result = await response.json() } catch { /* Non-JSON error response falls back to generic message. */ }
+  if (!response.ok) {
+    const err = new Error(result?.error || 'İşlem tamamlanamadı.')
+    err.code = result?.code || ''
+    throw err
+  }
   return result
 }
-async function run(action) {
-  document.querySelectorAll('button').forEach(button => { button.disabled = true })
+async function run(action, { button = null, busyText = '', keepVerify = false } = {}) {
+  const prevText = button ? button.textContent : ''
+  document.querySelectorAll('button').forEach(item => { item.disabled = true })
+  if (button) {
+    if (busyText) button.textContent = busyText
+    button.setAttribute('aria-busy', 'true')
+  }
+  if (!keepVerify) setLoginVerify('')
   say('')
   try { await action() } catch (error) { say(error.message, true) }
-  finally { document.querySelectorAll('button').forEach(button => { button.disabled = false }) }
+  finally {
+    if (button) {
+      button.textContent = prevText
+      button.removeAttribute('aria-busy')
+    }
+    document.querySelectorAll('button').forEach(item => { item.disabled = false })
+  }
 }
 function show(next) {
   view = next
@@ -83,7 +133,6 @@ function show(next) {
 // Büyük harf küçültülür; "Feyza" ile "feyza" aynı addır ve bir kez alınabilir.
 const USERNAME = /^[a-z][a-z0-9_.]{2,29}$/
 const USERNAME_RULE = '3–30 karakter. Harfle başlar; a–z, 0–9, alt çizgi (_) ve nokta (.) kullanılabilir. Boşluk içeremez.'
-const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>'
 const usernameInput = document.querySelector('#register input[name=username]')
 const usernameNote = document.getElementById('username-note')
 let usernameState = '', usernameTimer = 0, usernameAsked = ''
@@ -115,73 +164,149 @@ usernameInput.addEventListener('input', () => {
   note('checking', 'Kontrol ediliyor…')
   usernameTimer = setTimeout(() => checkUsername(value), 400)
 })
-// Şifre kuralı yalnızca şifre kutusuna basınca ya da içine yazınca görünür.
-document.querySelectorAll('[data-password-hint]').forEach(hint => {
-  const input = hint.parentElement.querySelector('input[name=password]')
-  const sync = () => { hint.hidden = document.activeElement !== input && !input.value }
-  input.addEventListener('focus', sync); input.addEventListener('blur', sync); input.addEventListener('input', sync)
-})
+const PASSWORD_RULES = [
+  { label: 'En az 8 karakter', test: value => Array.from(value).length >= 8 },
+  { label: 'En az bir büyük harf (A–Z)', test: value => /[A-Z]/.test(value) },
+  { label: 'En az bir küçük harf (a–z)', test: value => /[a-z]/.test(value) },
+  { label: 'En az bir rakam (0–9)', test: value => /[0-9]/.test(value) },
+  { label: 'En az bir sembol (!@#$…)', test: value => /[^\p{L}\p{N}\s]/u.test(value) },
+]
 function strongPassword(value) {
-  return value.length >= 8 && /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value) && /[^\p{L}\p{N}\s]/u.test(value)
+  return PASSWORD_RULES.every(rule => rule.test(value))
 }
 const PASSWORD_RULE = 'Şifre en az 8 karakter olmalı; büyük harf, küçük harf, rakam ve sembol içermeli.'
+const passwordControls = new Map()
+const confirmControls = new Map()
+document.querySelectorAll('[data-password-rules]').forEach(list => {
+  const form = list.closest('form')
+  const input = list.parentElement.querySelector('input[name=password]')
+  let forced = false
+  function renderRules(value) {
+    list.replaceChildren(...PASSWORD_RULES.map(rule => {
+      const met = rule.test(value)
+      const item = document.createElement('li')
+      if (met) item.className = 'is-met'
+      item.innerHTML = met ? CHECK : CIRCLE
+      const sr = document.createElement('span')
+      sr.className = 'sr-only'
+      sr.textContent = met ? ' — sağlandı' : ' — henüz sağlanmadı'
+      item.append(rule.label, sr)
+      return item
+    }))
+  }
+  function sync(forceShow = false) {
+    if (forceShow) forced = true
+    renderRules(input.value)
+    list.hidden = !forced && document.activeElement !== input && !input.value
+  }
+  renderRules('')
+  input.addEventListener('focus', () => sync())
+  input.addEventListener('blur', () => sync())
+  input.addEventListener('input', () => sync())
+  form.addEventListener('reset', () => {
+    forced = false
+    queueMicrotask(() => {
+      resetPasswordToggles(form)
+      renderRules(input.value)
+      list.hidden = true
+    })
+  })
+  passwordControls.set(form, sync)
+})
+document.querySelectorAll('[data-confirm-note]').forEach(noteEl => {
+  const form = noteEl.closest('form')
+  const password = form.querySelector('input[name=password]')
+  const confirm = form.querySelector('input[name=password_confirmation]')
+  let touched = false
+  function sync(forceTouched = false) {
+    if (forceTouched) touched = true
+    const mismatch = confirm.value.length > 0 && confirm.value !== password.value && (touched || !password.value.startsWith(confirm.value))
+    noteEl.hidden = !mismatch
+    if (mismatch) confirm.setAttribute('aria-invalid', 'true')
+    else confirm.removeAttribute('aria-invalid')
+  }
+  confirm.addEventListener('blur', () => { if (confirm.value.length > 0) touched = true; sync() })
+  confirm.addEventListener('input', () => sync())
+  password.addEventListener('input', () => sync())
+  form.addEventListener('reset', () => {
+    touched = false
+    queueMicrotask(() => sync())
+  })
+  confirmControls.set(form, sync)
+})
 for (const id of ['register', 'login']) document.getElementById(id).addEventListener('submit', event => {
   event.preventDefault()
   const form = event.currentTarget, data = Object.fromEntries(new FormData(form))
+  const submitter = form.querySelector('button[type="submit"]')
   if (id === 'register') {
     data.username = data.username.replace(/[A-Z]/g, c => c.toLowerCase())
     if (!USERNAME.test(data.username)) { say(USERNAME_RULE, true); usernameInput.focus(); return }
     if (usernameState === 'taken') { say('Bu kullanıcı adı alınmış. Başka bir kullanıcı adı seç.', true); usernameInput.focus(); return }
-    if (!strongPassword(data.password)) { say(PASSWORD_RULE, true); form.password.focus(); return }
-    if (data.password !== data.password_confirmation) { say('Şifreler aynı olmalı.', true); form.password_confirmation.focus(); return }
+    if (!strongPassword(data.password)) { passwordControls.get(form)?.(true); say(PASSWORD_RULE, true); form.password.focus(); return }
+    if (data.password !== data.password_confirmation) { confirmControls.get(form)?.(true); say('Şifreler aynı olmalı.', true); form.password_confirmation.focus(); return }
   }
   run(async () => {
     try { await post(id, data) } catch (error) {
       // Aynı anda başka biri aynı adı aldıysa sunucu söyler; uyarı alanın altında da görünsün.
       if (id === 'register' && /kullanıcı adı alınmış/.test(error.message)) note('taken', 'Bu kullanıcı adı alınmış. Başka bir ad dene.')
+      if (id === 'login' && error.code === 'unverified_or_disabled') setLoginVerify(data.email)
       throw error
     }
+    const registeredEmail = id === 'register' ? data.email.trim() : ''
     form.reset()
     if (id === 'login') { await refresh(true); return }
     note('', '')
-    form.querySelectorAll('[data-password-hint]').forEach(hint => { hint.hidden = true })
     // Kayıttan sonra her zaman giriş ekranı gelir. Yerel geliştirmede kayıt oturum da açar; o oturum kapatılır.
     await fetch('/auth/logout', { method: 'POST' }).catch(() => {})
     show('login')
+    document.querySelector('#login input[name=email]').value = registeredEmail
+    setLoginVerify(registeredEmail)
     say('Doğrulama bağlantısını e-posta kutunda kontrol et. Gerekiyorsa spam klasörüne de bak.')
-  })
+  }, { button: submitter, busyText: id === 'login' ? 'Giriş yapılıyor…' : 'Kayıt olunuyor…' })
+})
+loginResend.addEventListener('click', () => {
+  const emailInput = document.querySelector('#login input[name=email]')
+  if (!emailInput.value.trim() && unverifiedEmail) emailInput.value = unverifiedEmail
+  if (!emailInput.checkValidity()) { emailInput.reportValidity(); return }
+  const email = emailInput.value.trim()
+  run(async () => {
+    await post('request-verification', { email })
+    say('Doğrulama bağlantısı tekrar gönderildi. Gelen kutunu ve spam klasörünü kontrol et.')
+  }, { button: loginResend, busyText: 'Gönderiliyor…', keepVerify: true })
 })
 document.getElementById('request-link').addEventListener('submit', event => {
   event.preventDefault()
-  const form = event.currentTarget, action = event.submitter.value
+  const form = event.currentTarget
+  const submitter = event.submitter || form.querySelector('button[value="forgot-password"]')
+  const action = submitter.value
   if (!form.email.checkValidity()) { form.email.reportValidity(); return }
   const data = Object.fromEntries(new FormData(form))
-  run(async () => { const result = await post(action, data); say(result.message) })
+  run(async () => { const result = await post(action, data); say(result.message) }, { button: submitter, busyText: 'Gönderiliyor…' })
 })
 document.getElementById('action-form').addEventListener('submit', event => {
   event.preventDefault()
   const form = event.currentTarget, data = Object.fromEntries(new FormData(form))
-  if (!strongPassword(data.password)) { say(PASSWORD_RULE, true); form.password.focus(); return }
-  if (data.password !== data.password_confirmation) { say('Şifreler aynı olmalı.', true); form.password_confirmation.focus(); return }
+  const isVerify = kind === 'verify'
+  const submitter = document.getElementById('action-submit')
+  if (!strongPassword(data.password)) { passwordControls.get(form)?.(true); say(PASSWORD_RULE, true); form.password.focus(); return }
+  if (data.password !== data.password_confirmation) { confirmControls.get(form)?.(true); say('Şifreler aynı olmalı.', true); form.password_confirmation.focus(); return }
   run(async () => {
     if (!token) throw new Error('E-postadaki bağlantıyı yeniden aç.')
-    await post(kind === 'verify' ? 'verify-email' : 'reset-password', { ...data, token })
+    await post(isVerify ? 'verify-email' : 'reset-password', { ...data, token })
     token = ''; form.reset(); show('login')
-    say('İşlem tamamlandı. Belirlediğin şifreyle giriş yapabilirsin.')
-  })
+    say(isVerify ? 'E-posta adresin doğrulandı. Şifrenle giriş yapabilirsin.' : 'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.')
+  }, { button: submitter, busyText: isVerify ? 'Doğrulanıyor…' : 'Kaydediliyor…' })
 })
-document.getElementById('resend').addEventListener('click', () => {
-  run(async () => { const result = await post('request-verification', { email: pendingEmail }); say(result.message) })
+document.getElementById('resend').addEventListener('click', event => {
+  run(async () => { const result = await post('request-verification', { email: pendingEmail }); say(result.message) }, { button: event.currentTarget, busyText: 'Gönderiliyor…' })
 })
-document.getElementById('logout').addEventListener('click', () => {
+document.getElementById('logout').addEventListener('click', event => {
   run(async () => {
     const response = await fetch('/auth/logout', { method: 'POST' })
     if (!response.ok) throw new Error('Çıkış yapılamadı. Tekrar dene.')
     pendingEmail = ''; show('login')
-  })
+  }, { button: event.currentTarget, busyText: 'Çıkış yapılıyor…' })
 })
-const EYE ='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg>'
-const EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15.6 15.6 0 0 1-3 3.5M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a9 9 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
 document.querySelectorAll('[data-toggle-password]').forEach(button => {
   const input = button.previousElementSibling
   button.innerHTML = EYE
@@ -200,6 +325,8 @@ function readLink() {
   history.replaceState(null, '', location.pathname)
   if (!/^[a-f0-9]{64}$/.test(value || '')) { view = 'login'; render(); say('Bağlantı geçersiz.', true); return true }
   token = value
+  document.getElementById('action-form').reset()
+  say('')
   render()
   return true
 }

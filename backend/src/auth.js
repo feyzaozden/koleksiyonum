@@ -22,7 +22,7 @@ async function bodyOf(req) {
   } catch { throw fail(400, 'Geçersiz istek.') }
 }
 
-export function createAuth(pool, { origin, allowLocalRegistration = false, requireEmailVerification = true, realMail = null, trustProxy = false } = {}) {
+export function createAuth(pool, { origin, allowLocalRegistration = false, requireEmailVerification = true, realMail = null, trustProxy = false, requirePasswordSymbol = false } = {}) {
   const url = new URL(origin)
   if (url.origin !== origin) throw new Error('AUTH_ORIGIN must be an exact origin')
   const local = ['localhost','127.0.0.1','[::1]'].includes(url.hostname)
@@ -33,6 +33,10 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
   const secure = url.protocol === 'https:'
   const cookieName = secure ? '__Host-koleksiyonum_session' : 'koleksiyonum_dev_session'
   const cookie = (token, clear = false) => `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${clear ? 0 : 604800}${secure ? '; Secure' : ''}`
+  const passwordInvalid = value => typeof value !== 'string' || Array.from(value).length < 8 || value.length > 128 || !/[A-Z]/.test(value) || !/[a-z]/.test(value) || !/[0-9]/.test(value) || (requirePasswordSymbol && !/[^\p{L}\p{N}\s]/u.test(value))
+  const passwordMessage = requirePasswordSymbol
+    ? 'Şifre 8–128 karakter olmalı; büyük harf, küçük harf, rakam ve sembol içermeli.'
+    : 'Şifre 8–128 karakter, büyük harf, küçük harf ve rakam içermeli.'
   function tokenOf(req) {
     const entries = (req.headers.cookie || '').split(';').map(p => p.trim()).filter(p => p.startsWith(cookieName + '='))
     if (entries.length !== 1) return ''
@@ -89,7 +93,7 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
         await limit('change-password:' + candidate.id,10)
         if (Object.keys(body).some(key => !['current_password','password','password_confirmation'].includes(key))) throw fail(400,'Geçersiz şifre değiştirme isteği.')
         if (typeof body.current_password !== 'string' || !body.current_password.length || body.current_password.length > 128) throw fail(400,'Mevcut şifreni gir.')
-        if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128 || !/[A-Z]/.test(body.password) || !/[a-z]/.test(body.password) || !/[0-9]/.test(body.password)) throw fail(400,'Şifre 8–128 karakter, büyük harf, küçük harf ve rakam içermeli.')
+        if (passwordInvalid(body.password)) throw fail(400,passwordMessage)
         if (body.password !== body.password_confirmation) throw fail(400,'Şifreler aynı olmalı.')
         if (!await verifyPassword(body.current_password,candidate.password_hash)) throw fail(400,'Mevcut şifre yanlış.')
         const newHash = await hashPassword(body.password), next = randomBytes(32).toString('hex')
@@ -102,13 +106,14 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
         if (!mail) throw fail(503,'Bu işlem henüz kullanıma açık değil.')
         if (typeof body.token !== 'string' || !/^[a-f0-9]{64}$/.test(body.token)) throw fail(400,'Bağlantı geçersiz veya süresi dolmuş.')
         const reset = path === '/auth/reset-password'
+        const withPassword = reset || Boolean(realMail) || body.password !== undefined
         let newHash = null
-        if (reset || realMail) {
-          if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128 || !/[A-Z]/.test(body.password) || !/[a-z]/.test(body.password) || !/[0-9]/.test(body.password)) throw fail(400,'Şifre 8–128 karakter, büyük harf, küçük harf ve rakam içermeli.')
+        if (withPassword) {
+          if (passwordInvalid(body.password)) throw fail(400,passwordMessage)
           if (body.password !== body.password_confirmation) throw fail(400,'Şifreler aynı olmalı.')
           newHash = await hashPassword(body.password)
         }
-        const result = realMail && !reset
+        const result = !reset && withPassword
           ? await pool.query('SELECT accounts.confirm_email_with_password($1,$2) AS consumed',[digest(body.token),newHash])
           : await pool.query('SELECT accounts.consume_action_token($1,$2,$3) AS consumed',[digest(body.token),reset ? 'reset' : 'verify',newHash])
         if (!result.rows[0]?.consumed) throw fail(400,'Bağlantı geçersiz, kullanılmış veya süresi dolmuş.')
@@ -132,7 +137,7 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
         const name = typeof body.display_name === 'string' ? body.display_name.trim() : ''
         if (!/^[a-z][a-z0-9_.]{2,29}$/.test(username)) throw fail(400,'Kullanıcı adı 3–30 karakter olmalı; küçük harfle başlamalı, yalnızca harf, rakam, _ ve . içermeli.')
         if (!name || name.length > 100) throw fail(400,'Ad soyad 1–100 karakter olmalı.')
-        if (body.password.length < 8 || !/[A-Z]/.test(body.password) || !/[a-z]/.test(body.password) || !/[0-9]/.test(body.password)) throw fail(400,'Şifre en az 8 karakter, büyük harf, küçük harf ve rakam içermeli.')
+        if (passwordInvalid(body.password)) throw fail(400,passwordMessage)
         if (body.password !== body.password_confirmation) throw fail(400,'Şifreler aynı olmalı.')
         hash = await hashPassword(body.password)
         try {
@@ -157,12 +162,21 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
       const result = upgradedHash
         ? await pool.query('SELECT accounts.issue_session_with_upgrade($1,$2,$3,$4,$5,$6) AS issued',[user.id,hash,digest(next),token ? digest(token) : null,allowLocalRegistration && !requireEmailVerification,upgradedHash])
         : await pool.query('SELECT accounts.issue_session($1,$2,$3,$4,$5) AS issued',[user.id,hash,digest(next),token ? digest(token) : null,allowLocalRegistration && !requireEmailVerification])
-      if (!result.rows[0]?.issued) throw fail(401,'E-posta veya şifre yanlış ya da hesap girişe uygun değil.')
+      if (!result.rows[0]?.issued) {
+        const err = fail(401, mail && path === '/auth/login'
+          ? 'E-posta adresin henüz doğrulanmamış olabilir. Gelen kutundaki doğrulama bağlantısını aç veya tekrar gönder.'
+          : 'E-posta veya şifre yanlış ya da hesap girişe uygun değil.')
+        if (mail && path === '/auth/login') err.code = 'unverified_or_disabled'
+        throw err
+      }
       res.setHeader('Set-Cookie',cookie(next))
       return reply(path === '/auth/register' ? 201 : 200,{ ok:true })
     } catch (error) {
       if (error.status === 429) res.setHeader('Retry-After','900')
-      return reply(error.status || 503,{ error:error.status ? error.message : 'İşlem tamamlanamadı. Biraz sonra tekrar dene.' })
+      return reply(error.status || 503,{
+        error:error.status ? error.message : 'İşlem tamamlanamadı. Biraz sonra tekrar dene.',
+        ...(error.code ? { code:error.code } : {}),
+      })
     }
   }
 }

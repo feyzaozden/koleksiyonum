@@ -1,16 +1,20 @@
 export const PASSWORD_MIN_LENGTH = 8
 
-export function passwordRules(password) {
-  return [
+export const PASSWORD_SYMBOL = /[^\p{L}\p{N}\s]/u
+
+export function passwordRules(password, { requireSymbol = false } = {}) {
+  const rules = [
     { label: `En az ${PASSWORD_MIN_LENGTH} karakter`, met: Array.from(password).length >= PASSWORD_MIN_LENGTH },
     { label: 'En az bir büyük harf (A–Z)', met: /[A-Z]/.test(password) },
     { label: 'En az bir küçük harf (a–z)', met: /[a-z]/.test(password) },
     { label: 'En az bir rakam (0–9)', met: /[0-9]/.test(password) },
   ]
+  if (requireSymbol) rules.push({ label: 'En az bir sembol (!@#$…)', met: PASSWORD_SYMBOL.test(password) })
+  return rules
 }
 
-export function validateNewPassword(password) {
-  const missing = passwordRules(password).filter((rule) => !rule.met)
+export function validateNewPassword(password, options) {
+  const missing = passwordRules(password, options).filter((rule) => !rule.met)
   return missing.length ? 'Şifre gereksinimleri: ' + missing.map((rule) => rule.label).join(', ') + '.' : null
 }
 

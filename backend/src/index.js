@@ -15,7 +15,7 @@ const realMail = process.env.MAIL_MODE === 'resend' ? createResendMail(pool, {
   authPath:process.env.AUTH_PAGE_PATH || '/auth-test',
 }) : null
 if (process.env.MAIL_MODE && !['disabled','resend'].includes(process.env.MAIL_MODE)) throw new Error('Invalid MAIL_MODE')
-const app = createApp(pool, { origin: process.env.AUTH_ORIGIN, allowLocalRegistration: process.env.AUTH_LOCAL_REGISTRATION === 'true', realMail, trustProxy: process.env.TRUST_PROXY === 'true' })
+const app = createApp(pool, { origin: process.env.AUTH_ORIGIN, allowLocalRegistration: process.env.AUTH_LOCAL_REGISTRATION === 'true', realMail, trustProxy: process.env.TRUST_PROXY === 'true', requirePasswordSymbol: true })
 app.requestTimeout = 30000
 app.headersTimeout = 10000
 app.listen(3000, '0.0.0.0', () => console.log('Independent backend listening on port 3000'))

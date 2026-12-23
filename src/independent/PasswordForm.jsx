@@ -16,7 +16,7 @@ export default function PasswordForm({ disabled, onBusyChange }) {
   }
   function submit(event) {
     event.preventDefault()
-    const validation = validateNewPassword(password) || (password.length > 128 ? 'Şifre en fazla 128 karakter olabilir.' : '') || (password !== confirmation ? 'Şifreler eşleşmiyor.' : '')
+    const validation = validateNewPassword(password, { requireSymbol: true }) || (password.length > 128 ? 'Şifre en fazla 128 karakter olabilir.' : '') || (password !== confirmation ? 'Şifreler eşleşmiyor.' : '')
     if (validation) { setError(new Error(validation)); return }
     run(async () => {
       await request('/api/collection/password', undefined, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({current_password:current,password,password_confirmation:confirmation}) })
