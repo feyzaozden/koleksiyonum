@@ -102,6 +102,19 @@ server.on('request', async (req, res) => {
       res.end(html)
       return
     }
+    // Karşılama ve giriş sayfası (backend/pages/auth.html) Onest Variable yazı tipini derlenmiş
+    // /collection-app/assets/onest-*.woff2 yolundan ister; yerelde doğrudan paketten sunulur.
+    const fontMatch = ['GET', 'HEAD'].includes(req.method) && /^\/collection-app\/assets\/(onest-[a-z-]+\.woff2)$/.exec(path)
+    if (fontMatch) {
+      try {
+        const font = await readFile(new URL('../node_modules/@fontsource-variable/onest/files/' + fontMatch[1], import.meta.url))
+        res.writeHead(200, { 'Content-Type': 'font/woff2', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' })
+        res.end(req.method === 'HEAD' ? undefined : font)
+      } catch {
+        res.writeHead(404); res.end()
+      }
+      return
+    }
     if (VITE_PREFIXES.some(prefix => path.startsWith(prefix))) {
       vite.middlewares(req, res, () => { res.writeHead(404); res.end() })
       return
