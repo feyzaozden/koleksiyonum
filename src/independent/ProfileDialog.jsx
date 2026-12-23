@@ -74,7 +74,7 @@ export default function ProfileDialog({ onSaved }) {
   const set = (key, value) => setProfile(previous => ({ ...previous, [key]: value }))
   return <section className="workspace-subpage workspace-profile" aria-label="Profilim">
     {!profile && !error && <p role="status">Profil yükleniyor…</p>}
-    {profile && <form className="add-form profile-form" onSubmit={submit}><fieldset disabled={busy} style={{ border: 0, padding: 0 }}>
+    {profile && <form className="add-form profile-form" onSubmit={submit}><fieldset disabled={busy}>
       <div className="independent-avatar-controls">
         <Avatar className="independent-avatar" name={profile.display_name || profile.username} src={profile.has_photo ? `/api/collection/profile/photo?v=${profile.revision}` : null} />
         <div className="workspace-photo-options">

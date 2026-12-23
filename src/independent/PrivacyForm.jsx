@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleCheck, Globe, Lock } from 'lucide-react'
+import { ChevronDown, CircleCheck, Globe, Lock } from 'lucide-react'
 import { request } from './client'
 
 const OPTIONS = [
@@ -15,12 +15,13 @@ export default function PrivacyForm({ profile, disabled, onBusyChange, onSaved }
   const [expanded, setExpanded] = useState(false)
   const [pending, setPending] = useState(null)
   const [busy, setBusy] = useState(false)
-  const locked = useRef(false), dialog = useRef(null)
+  const locked = useRef(false), dialog = useRef(null), cancelButton = useRef(null)
   const current = OPTIONS.find(option => option.value === Boolean(profile.is_public))
   useEffect(() => {
     if (!pending) return
     const element = dialog.current, opener = document.activeElement
     element.showModal()
+    cancelButton.current?.focus()
     return () => { element.close(); if (opener?.isConnected) opener.focus({ preventScroll: true }) }
   }, [pending])
   async function change(is_public) {
@@ -36,7 +37,7 @@ export default function PrivacyForm({ profile, disabled, onBusyChange, onSaved }
   return <section className="profile-password" aria-label="Hesap gizliliği">
     <button type="button" className="password-toggle" disabled={disabled} aria-expanded={expanded} aria-controls="profile-privacy-options" onClick={() => setExpanded(value => !value)}>
       <span>Hesap gizliliği</span>
-      <span className="privacy-current">{current.title}<span aria-hidden="true">{expanded ? '−' : '+'}</span></span>
+      <span className="privacy-current">{current.title}<ChevronDown aria-hidden="true" className="password-toggle-icon" /></span>
     </button>
     <div id="profile-privacy-options" hidden={!expanded}>
       <div className="privacy-options" role="radiogroup" aria-label="Gizlilik seçenekleri">
@@ -58,7 +59,7 @@ export default function PrivacyForm({ profile, disabled, onBusyChange, onSaved }
       <p>{pending.detail}</p>
       {error && <p role="alert" className="auth-error">{error}</p>}
       <div className="modal-actions">
-        <button type="button" className="btn-cancel" disabled={busy} onClick={() => setPending(null)}>Vazgeç</button>
+        <button ref={cancelButton} type="button" className="btn-cancel" disabled={busy} onClick={() => setPending(null)}>Vazgeç</button>
         <button type="button" className="btn-save" disabled={busy} onClick={() => change(pending.value)}>{busy ? 'Kaydediliyor…' : pending.action}</button>
       </div>
     </dialog>}
