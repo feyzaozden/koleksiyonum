@@ -53,7 +53,7 @@ export function createApp(pool, options = {}) {
       try {
         const data = await readFile(new URL('../pages/collection-ui/' + (entry ? 'collection-app.html' : asset), import.meta.url))
         res.setHeader('Content-Type', entry ? 'text/html; charset=utf-8' : asset.endsWith('.css') ? 'text/css; charset=utf-8' : asset.endsWith('.woff2') ? 'font/woff2' : 'text/javascript; charset=utf-8')
-        res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: https://image.tmdb.org https://i.ytimg.com https://coverartarchive.org https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: https://image.tmdb.org https://i.ytimg.com https://coverartarchive.org https://archive.org https://*.archive.org https://covers.openlibrary.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         res.end(req.method === 'HEAD' ? undefined : data)
       } catch { res.writeHead(404); res.end() }
       return

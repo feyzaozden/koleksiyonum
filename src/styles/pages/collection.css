@@ -16,6 +16,9 @@
 .catalog-box .movie-search-result:hover { background: var(--surface); }
 .catalog-box .movie-search-result img, .catalog-box .movie-search-poster { width: 30px; height: 45px; border-radius: 4px; }
 .catalog-box .music-result { border: 0; background: transparent; border-radius: var(--radius-md); }
+.catalog-cover { display: flex; align-items: center; gap: var(--space-3); min-width: 0; font-size: var(--text-sm); }
+.catalog-cover > span:not(.item-cover) { flex: 1 1 auto; min-width: 0; color: var(--text-muted); }
+.catalog-cover .catalog-cover-image { flex: none; width: 40px; height: 60px; border-radius: 4px; }
 .catalog-box .music-result:hover:not(:disabled) { background: var(--surface); }
 .catalog-picked { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--accent-soft); font-size: var(--text-sm); }
 .catalog-picked .lucide { width: 18px; height: 18px; flex: none; }

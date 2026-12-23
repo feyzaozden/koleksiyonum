@@ -23,6 +23,24 @@ export async function saveItem(data, item = null) {
   return result.item
 }
 
+// Elle eklenmiş film/diziyi seçilen TMDB kaydına bağlar (poster, başlık, yönetmen, yıl katalogdan gelir).
+export async function linkCatalogItem(item, selected) {
+  const result = await request('/api/collection/catalog/link', undefined, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ item_id: String(item.id), revision: item.revision, category: selected.category, source_id: selected.id }),
+  })
+  return result.item
+}
+
+// Kitaba Open Library kapağı ekler; cover null ise kapağı kaldırır.
+export async function setBookCover(item, cover) {
+  const result = await request('/api/collection/cover', undefined, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ item_id: String(item.id), revision: item.revision, cover }),
+  })
+  return result.item
+}
+
 export async function saveCatalogItem(data, selected) {
   const { status, note, start_date, end_date, rating, progress } = data
   const result = await request('/api/collection/catalog', undefined, {

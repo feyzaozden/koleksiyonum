@@ -4,6 +4,7 @@ import { ChevronDown, CircleCheck, Search, Star, X } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { formatDate, formatFullDate, formatRating } from '../utils/format'
 import { coverTone } from '../utils/cover'
+import { posterUrl } from '../utils/poster'
 
 /** Tek boyutlu çip: --pill-h, --radius-pill; seçili = --accent zemin. */
 export function Chip({ selected = false, count, icon: Icon, className = '', children, ...props }) {
@@ -60,16 +61,15 @@ export function DateText({ value, prefix = '' }) {
   return <time dateTime={value} title={formatFullDate(value)}>{prefix}{formatDate(value)}</time>
 }
 
-const POSTER = /^\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/
 
 /** Kapak görseli; yoksa içeriğin adının ve yaratıcısının yazılı olduğu renkli yer tutucu. Boyut CSS'te sınıfla verilir. */
 export function ItemCover({ item, className = '', alt = '' }) {
   const [failed, setFailed] = useState(false)
   const tab = TABS[item.category]
-  const poster = !failed && POSTER.test(item.poster_path || '')
+  const src = posterUrl(item), poster = !failed && Boolean(src)
   return <span className={'item-cover' + (poster ? '' : ' is-placeholder') + (className ? ' ' + className : '')} data-type={tab?.type} style={{ '--type': coverTone(item) }}>
     {poster
-      ? <img src={'https://image.tmdb.org/t/p/w185' + item.poster_path} alt={alt} loading="lazy" onError={() => setFailed(true)} />
+      ? <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
       : <span className="item-cover-text" aria-hidden="true"><strong>{item.title}</strong>{item.creator && <small>{item.creator}</small>}</span>}
   </span>
 }

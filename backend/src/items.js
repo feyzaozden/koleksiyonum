@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createCatalog } from './catalog.js'
+import { createBookCatalog } from './book-catalog.js'
 
 const fail=(status,message)=>Object.assign(new Error(message),{status})
 const fields=new Set(['category','title','creator','year','status','note','start_date','end_date','rating','emoji','progress'])
@@ -21,7 +22,7 @@ function validate(data) {
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<'0001-01-01'||Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)throw fail(400,'Geçerli bir tarih gir.')
   }
 }
-export function createItems(pool,{origin, catalog = createCatalog()}) {
+export function createItems(pool,{origin, catalog = createCatalog(), books = createBookCatalog()}) {
   const name=new URL(origin).protocol==='https:'?'__Host-koleksiyonum_session':'koleksiyonum_dev_session'
   const limits = new Map()
   return async(req,res,path)=>{
@@ -29,11 +30,13 @@ export function createItems(pool,{origin, catalog = createCatalog()}) {
     try {
       const isCatalog = path === '/api/collection/catalog'
       const isProfile = path === '/api/collection/profile'
-      const match=isCatalog || isProfile ? [path, null] : /^\/api\/collection(?:\/([1-9]\d{0,18}))?$/.exec(path)
+      // link: elle eklenmiş film/diziyi TMDB kaydına bağlar; cover: kitabın Open Library kapağını ekler veya kaldırır.
+      const isLink = path === '/api/collection/catalog/link', isCover = path === '/api/collection/cover'
+      const match=isCatalog || isProfile || isLink || isCover ? [path, null] : /^\/api\/collection(?:\/([1-9]\d{0,18}))?$/.exec(path)
       if(!match)return reply(404,{error:'İçerik bulunamadı.'})
       const id=match[1]||null
       if(id && BigInt(id)>9223372036854775807n)throw fail(400,'Geçersiz içerik numarası.')
-      const methods=isProfile?['GET','PATCH']:id?['PATCH','DELETE']:['GET','POST']
+      const methods=isProfile?['GET','PATCH']:isLink||isCover?['POST']:id?['PATCH','DELETE']:['GET','POST']
       if(!methods.includes(req.method)){res.setHeader('Allow',methods.join(', '));throw fail(405,'Bu yöntem desteklenmiyor.')}
       if(req.method!=='GET'&&(req.headers.origin!==origin||req.headers['sec-fetch-site']==='cross-site'))throw fail(403,'İstek kaynağına izin verilmiyor.')
       const cookies=(req.headers.cookie||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(name+'='))
@@ -50,7 +53,14 @@ export function createItems(pool,{origin, catalog = createCatalog()}) {
         const result = await pool.query('SELECT collection.update_own_profile($1,$2,$3) AS profile', [hash, revision, JSON.stringify(data)])
         return reply(200, { profile: result.rows[0].profile })
       }
-      if (isCatalog) {
+      if (isCover) {
+        const { item_id, revision, cover, ...rest } = await readBody(req)
+        if (Object.keys(rest).length || typeof item_id !== 'string' || !/^[1-9]\d{0,18}$/.test(item_id) || !Number.isInteger(revision) || revision < 1 || revision > 2147483647 ||
+          (cover !== null && (!Number.isInteger(cover) || cover < 1 || cover >= 1e12))) throw fail(400, 'Kapak bilgisi geçersiz.')
+        const result = await pool.query('SELECT collection.set_book_cover($1,$2,$3,$4) AS item', [hash, item_id, revision, cover === null ? null : '/' + cover + '.jpg'])
+        return reply(200, { item: result.rows[0].item })
+      }
+      if (isCatalog || isLink) {
         const actor = (await pool.query('SELECT collection.require_actor($1) AS id', [hash])).rows[0].id
         const now = Date.now(), limit = limits.get(actor)
         if (limit?.until > now && limit.count >= 60) throw fail(429, 'Arama sınırına ulaştın. Bir dakika sonra tekrar dene.')
@@ -58,7 +68,15 @@ export function createItems(pool,{origin, catalog = createCatalog()}) {
         limits.set(actor, limit?.until > now ? { ...limit, count: limit.count + 1 } : { until: now + 60000, count: 1 })
         if (req.method === 'GET') {
           const params = new URL(req.url, origin).searchParams
+          if (params.get('category') === 'kitap') return reply(200, await books(params.get('q')))
           return reply(200, await catalog(params.get('category'), { q: params.get('q'), id: params.get('id') }))
+        }
+        if (isLink) {
+          const { item_id, revision, category, source_id, ...rest } = await readBody(req)
+          if (Object.keys(rest).length || typeof item_id !== 'string' || !/^[1-9]\d{0,18}$/.test(item_id) || !Number.isInteger(revision) || revision < 1 || revision > 2147483647 || source_id == null) throw fail(400, 'Bir içerik seç.')
+          const metadata = await catalog(category, { id: source_id })
+          const result = await pool.query('SELECT collection.link_catalog_item($1,$2,$3,$4) AS item', [hash, item_id, revision, JSON.stringify(metadata)])
+          return reply(200, { item: result.rows[0].item })
         }
         const { category, source_id, ...personal } = await readBody(req)
         if (Object.keys(personal).some(key => !['status','note','start_date','end_date','rating','progress'].includes(key))) throw fail(400, 'Katalog alanlarını değiştiremezsin.')
