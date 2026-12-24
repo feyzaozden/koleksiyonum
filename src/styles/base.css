@@ -11,7 +11,8 @@
   --legacy-error-line: #fca5a5;
 }
 
-body { min-height: 100vh; font-size: var(--text-base); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+/* Telefonda dokununca çıkan mavi parlama kapalı; basma hissini butonların kendi :active küçülmesi verir, klavye odağı :focus-visible ile görünür kalır. */
+body { min-height: 100vh; font-size: var(--text-base); line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 #root { min-height: 100vh; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
