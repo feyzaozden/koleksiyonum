@@ -48,27 +48,31 @@ export default function FriendsPanel({ onClose, onFriend }) {
       <h2 id="workspace-friends-title">Arkadaşlar</h2>
       <button type="button" className="icon-button" aria-label="Arkadaşlar panelini kapat" onClick={onClose}><X aria-hidden="true" /></button>
     </div>
-    {people?.length > 0 && <section className="workspace-friend-activity">
-      <h3>Son aktiviteler</h3>
-      {activityError ? <p>Son aktiviteler yüklenemedi.</p> : !recent ? <p role="status">Yükleniyor…</p>
-        : recent.length ? <ul>{recent.map(item => <li key={item.id}>
-          <button type="button" onClick={() => onFriend(item.owner, item)}>
-            <Avatar name={item.owner.display_name || item.owner.username} src={photo(item.owner.id)} />
-            <span><strong>{item.owner.display_name || item.owner.username}</strong><small><b>{item.title}</b> koleksiyonuna eklendi.</small>
-              <small><DateText value={item.added_at} /></small></span>
-          </button>
-        </li>)}</ul> : <p>Henüz gösterilecek ekleme yok.</p>}
-      <h3>Arkadaş listesi</h3>
-    </section>}
-    {error ? <p role="alert">{error} <button type="button" onClick={() => { setError(''); setAttempt(value => value + 1) }}>Tekrar dene</button></p>
-      : !people ? <p role="status">Yükleniyor…</p>
-      : !people.length ? <p>Henüz arkadaşın yok.</p>
-      : <ul>{people.map(person => <li key={person.id}>
-        <button type="button" onClick={() => onFriend(person)}>
-          <Avatar name={person.display_name || person.username} src={photo(person.id)} />
-          <span><strong>{person.display_name || person.username}</strong><small>@{person.username}</small></span>
-        </button>
-      </li>)}</ul>}
+    <div className="workspace-friends-body">
+      {people?.length > 0 && <section className="workspace-friend-section" aria-label="Son aktiviteler">
+        <h3>Son aktiviteler</h3>
+        {activityError ? <p className="workspace-friends-empty">Son aktiviteler yüklenemedi.</p> : !recent ? <p role="status" className="workspace-friends-status">Yükleniyor…</p>
+          : recent.length ? <ul>{recent.map(item => <li key={item.id}>
+            <button type="button" onClick={() => onFriend(item.owner, item)}>
+              <Avatar name={item.owner.display_name || item.owner.username} src={photo(item.owner.id)} />
+              <span><strong>{item.owner.display_name || item.owner.username}</strong><span className="workspace-friend-action"><b>{item.title}</b> koleksiyonuna eklendi.</span>
+                <small><DateText value={item.added_at} /></small></span>
+            </button>
+          </li>)}</ul> : <p className="workspace-friends-empty">Henüz gösterilecek ekleme yok.</p>}
+      </section>}
+      <section className="workspace-friend-section" aria-label="Arkadaş listesi">
+        {people?.length > 0 && <h3>Arkadaş listesi</h3>}
+        {error ? <p role="alert" className="auth-error">{error} <button type="button" className="btn-cancel workspace-friends-retry" onClick={() => { setError(''); setAttempt(value => value + 1) }}>Tekrar dene</button></p>
+          : !people ? <p role="status" className="workspace-friends-status">Yükleniyor…</p>
+          : !people.length ? <p className="workspace-friends-empty">Henüz arkadaşın yok.</p>
+          : <ul>{people.map(person => <li key={person.id}>
+            <button type="button" onClick={() => onFriend(person)}>
+              <Avatar name={person.display_name || person.username} src={photo(person.id)} />
+              <span><strong>{person.display_name || person.username}</strong><small>@{person.username}</small></span>
+            </button>
+          </li>)}</ul>}
+      </section>
+    </div>
   </aside>
   </>
 }
