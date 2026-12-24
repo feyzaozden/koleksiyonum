@@ -14,16 +14,17 @@ function FavoriteCover({item,className='independent-favorite-image'}){
  if(item.category==='muzik')return <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/>
  return <ItemCover item={item} className={className}/>
 }
-function FavoriteDialog({title,onClose,busy,children}){
+const PLURAL={kitap:'Kitaplar',film:'Filmler',dizi:'Diziler',muzik:'Müzik'}
+function FavoriteDialog({title,onClose,busy,children,className=''}){
  const ref=useRef(null)
  useEffect(()=>{const el=ref.current,opener=document.activeElement,overflow=document.body.style.overflow;el.showModal();document.body.style.overflow='hidden';return()=>{el.close();document.body.style.overflow=overflow;if(opener?.isConnected)opener.focus({preventScroll:true})}},[])
- return <dialog ref={ref} className="add-item-dialog" aria-label={title} onClick={event=>{if(event.target===event.currentTarget&&!busy)onClose()}} onCancel={event=>{event.preventDefault();if(!busy)onClose()}}><div className="add-item-dialog-heading"><h2>{title}</h2><button type="button" className="icon-button" aria-label="Kapat" disabled={busy} onClick={onClose}><X aria-hidden="true"/></button></div>{children}</dialog>
+ return <dialog ref={ref} className={'add-item-dialog'+(className?' '+className:'')} aria-label={title} onClick={event=>{if(event.target===event.currentTarget&&!busy)onClose()}} onCancel={event=>{event.preventDefault();if(!busy)onClose()}}><div className="add-item-dialog-heading"><h2>{title}</h2><button type="button" className="icon-button" aria-label="Kapat" disabled={busy} onClick={onClose}><X aria-hidden="true"/></button></div>{children}</dialog>
 }
 // compact: başka birinin profilinde; favori yoksa bölüm hiç görünmez, boş kutular çizilmez.
 export default function Favorites({userId,items,onFavorite,onItemSaved,busy=false,error='',compact=false}){
  const own=Boolean(items)
  const [remote,setRemote]=useState([]),[loading,setLoading]=useState(false),[loadError,setLoadError]=useState(''),[attempt,setAttempt]=useState(0)
- const [picker,setPicker]=useState(false),[query,setQuery]=useState(''),[active,setActive]=useState(null),[playing,setPlaying]=useState(false)
+ const [picker,setPicker]=useState(false),[query,setQuery]=useState(''),[pickType,setPickType]=useState(null),[active,setActive]=useState(null),[playing,setPlaying]=useState(false)
  useEffect(()=>{
   if(own)return
   const controller=new AbortController();setLoading(true);setRemote([]);setLoadError('');setActive(null)
@@ -33,8 +34,14 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
  const favorites=own?items.filter(item=>item.featured_at).sort((a,b)=>a.featured_at.localeCompare(b.featured_at)||String(a.id).localeCompare(String(b.id),undefined,{numeric:true})).slice(0,4):remote
  const selected=(own?items:remote).find(item=>String(item.id)===String(active))
  const engagement=useEngagement(selected?[selected]:[])
- const choices=(items||[]).filter(item=>!item.featured_at&&[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query.trim().toLocaleLowerCase('tr')))
- async function choose(item){if(await onFavorite(item,true)){setPicker(false);setQuery('')}}
+ // Seçici: türe göre sekmeler, o türün içinde arama, afişli kart ızgarası.
+ const available=(items||[]).filter(item=>!item.featured_at)
+ const counts=Object.fromEntries(Object.keys(TABS).map(key=>[key,available.filter(item=>item.category===key).length]))
+ const pickCategory=pickType&&counts[pickType]?pickType:Object.keys(TABS).find(key=>counts[key])||'kitap'
+ const needle=query.trim().toLocaleLowerCase('tr')
+ const choices=available.filter(item=>item.category===pickCategory&&[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(needle))
+ function closePicker(){setPicker(false);setQuery('');setPickType(null)}
+ async function choose(item){if(await onFavorite(item,true))closePicker()}
  if(compact&&!own&&!loading&&!loadError&&!favorites.length)return null
  const selectedMeta=selected?[TABS[selected.category]?.label,selected.creator,selected.year].filter(Boolean).join(' · '):''
  return <section className={'independent-favorites'+(compact?' is-compact':'')} aria-label={own?'Favorilerim':'Favorileri'}>
@@ -46,11 +53,12 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
    const item=favorites[index]
    return item?<article className="independent-favorite-card" key={item.id}><button type="button" className="independent-favorite-open" onClick={()=>setActive(item.id)}><FavoriteCover item={item}/><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</button>{own&&<button type="button" className="independent-favorite-remove" aria-label={item.title+' favorilerden çıkar'} disabled={busy} onClick={()=>onFavorite(item,false)}><X aria-hidden="true"/></button>}</article>:own?<button type="button" className="independent-favorite-card independent-favorite-empty" key={'empty'+index} disabled={busy} onClick={()=>{setQuery('');setPicker(true)}}><Plus aria-hidden="true"/>Favori ekle</button>:<div className="independent-favorite-card independent-favorite-empty" key={'empty'+index} aria-label="Boş favori alanı"><Heart aria-hidden="true"/></div>
   })}</div>}
-  {picker&&<FavoriteDialog title="Favori seç" onClose={()=>{setPicker(false);setQuery('')}} busy={busy}>
+  {picker&&<FavoriteDialog title="Favori seç" className="favorite-picker-modal" onClose={closePicker} busy={busy}>
    <div className="favorite-picker-dialog">
     {error&&<p role="alert" className="auth-error">{error}</p>}
-    <SearchField value={query} onChange={setQuery} label="İçerik ara" placeholder="İçerik veya sanatçı/yazar ara…" inputProps={{maxLength:100}}/>
-    {choices.length>0?<div className="independent-favorite-picker">{choices.map(item=><button type="button" key={item.id} disabled={busy} onClick={()=>choose(item)}><FavoriteCover item={item} className="favorite-choice-cover"/><span className="favorite-choice-text"><strong>{item.title}</strong><small>{[TABS[item.category]?.label,item.creator,item.year].filter(Boolean).join(' · ')}</small></span><Plus aria-hidden="true" className="favorite-choice-plus"/></button>)}</div>:<p className="favorite-picker-empty">{(items||[]).some(item=>!item.featured_at)?'Aramana uygun içerik bulunamadı.':'Seçilebilecek içerik bulunamadı.'}</p>}
+    {available.length>0&&<div className="type-tabs favorite-picker-tabs" role="group" aria-label="İçerik türü">{Object.keys(TABS).map(key=><button type="button" key={key} className="type-tab" aria-pressed={pickCategory===key} disabled={!counts[key]} onClick={()=>setPickType(key)}><span>{PLURAL[key]}</span><span className="type-tab-count">{counts[key]}</span></button>)}</div>}
+    {available.length>0&&<SearchField value={query} onChange={setQuery} label={PLURAL[pickCategory]+' içinde ara'} placeholder={PLURAL[pickCategory]+' içinde ara…'} inputProps={{maxLength:100}}/>}
+    {choices.length>0?<ul className={'favorite-picker-grid'+(pickCategory==='muzik'?' is-square':'')}>{choices.map(item=><li key={item.id}><button type="button" className="favorite-choice" disabled={busy} onClick={()=>choose(item)}><span className="favorite-choice-art"><FavoriteCover item={item} className="favorite-choice-cover"/><span className="favorite-choice-add" aria-hidden="true"><Plus/></span></span><strong>{item.title}</strong>{(item.creator||item.year)&&<small>{[item.creator,item.year].filter(Boolean).join(' · ')}</small>}</button></li>)}</ul>:<p className="favorite-picker-empty">{available.length?'Aramana uygun içerik bulunamadı.':'Seçilebilecek içerik bulunamadı.'}</p>}
    </div>
   </FavoriteDialog>}
   {selected&&<FavoriteDialog title={selected.title} onClose={()=>{setActive(null);setPlaying(false)}} busy={false}>
