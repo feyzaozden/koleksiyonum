@@ -23,9 +23,8 @@
 .password-mismatch { margin-top: var(--space-1); color: var(--legacy-danger-hover); font-size: var(--text-sm); }
 .password-success { color: var(--accent); font-size: var(--text-sm); font-weight: 600; }
 .workspace-forgot-link { align-self: flex-start; padding: 0; border: 0; background: transparent; color: var(--accent); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; }
-/* Şifre değiştir: "Şifremi unuttum" etiketle aynı satırda, sağda */
-.auth-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); min-width: 0; }
-.auth-field-head .workspace-forgot-link { flex: none; align-self: auto; }
+/* Şifre değiştir: "Şifremi unuttum" şifre kutusunun altında, sağda */
+.auth-field > .workspace-forgot-link { align-self: flex-end; justify-self: end; }
 /* Biyografi: girişlerle aynı yükseklikte tek satır başlar, yazdıkça uzar */
 textarea.workspace-profile-bio { min-height: var(--control-h); padding-top: calc((var(--control-h) - 1.5em - 2px) / 2); padding-bottom: calc((var(--control-h) - 1.5em - 2px) / 2); overflow: hidden; resize: none; }
 

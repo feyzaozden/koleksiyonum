@@ -47,12 +47,13 @@ export default function PasswordForm({ disabled, onBusyChange }) {
     {message && <p role="status" className="password-success">{message}</p>}
     <form id="independent-password-form" className="auth-form" hidden={!expanded} onSubmit={submit}>
       <div className="auth-field">
-        {/* "Şifremi unuttum" etiketle aynı satırda, sağda */}
-        <div className="auth-field-head"><label htmlFor="current-password">Mevcut şifre</label><button type="button" className="workspace-forgot-link" disabled={busy || disabled} onClick={forgot}>Şifremi unuttum</button></div>
+        <label htmlFor="current-password">Mevcut şifre</label>
         <span className="password-field">
           <input id="current-password" type={visible.current ? 'text' : 'password'} required maxLength={128} autoComplete="current-password" value={current} disabled={busy || disabled} onChange={e => setCurrent(e.target.value)} />
           <button type="button" className="password-visibility" aria-label={visible.current ? 'Şifreyi gizle' : 'Şifreyi göster'} disabled={busy || disabled} onClick={() => toggleField('current')}>{visible.current ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button>
         </span>
+        {/* "Şifremi unuttum" şifre kutusunun altında, sağda */}
+        <button type="button" className="workspace-forgot-link" disabled={busy || disabled} onClick={forgot}>Şifremi unuttum</button>
       </div>
       <div className="auth-field">
         <label htmlFor="new-password">Yeni şifre</label>
