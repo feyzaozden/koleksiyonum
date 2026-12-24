@@ -51,16 +51,36 @@
 .independent-favorite-image, .independent-favorite-open .item-cover { width: 40px; height: 60px; }
 .independent-favorite-open .item-cover-text { display: none; }
 .independent-favorite-open .music-cover { width: 60px; height: 60px; border-radius: var(--radius-sm); }
-.independent-favorite-remove { position: absolute; top: var(--space-1); right: var(--space-1); width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font-size: 0; }
-.independent-favorite-remove::before { content: "×"; font-size: var(--text-lg); line-height: 28px; }
-.independent-favorite-remove:hover { background: var(--line); color: var(--text); }
+.independent-favorite-remove { position: absolute; top: var(--space-1); right: var(--space-1); display: grid; place-items: center; width: var(--chip-h); height: var(--chip-h); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.independent-favorite-remove .lucide { width: 15px; height: 15px; }
+.independent-favorite-remove:hover:not(:disabled) { background: var(--accent-soft); color: var(--text); }
 .independent-favorite-empty { justify-content: center; gap: var(--space-2); border: 1.5px dashed var(--line-dashed); background: transparent; color: var(--text); font-size: var(--text-sm); font-weight: 600; }
 button.independent-favorite-empty:hover:not(:disabled) { background: var(--surface-2); }
 .independent-favorite-empty .lucide { width: 18px; height: 18px; }
-.independent-favorite-picker { display: grid; gap: var(--space-1); max-height: 50vh; overflow: auto; margin-top: var(--space-3); }
-.independent-favorite-picker button { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; text-align: left; }
-.independent-favorite-picker button:hover { background: var(--surface-2); }
-.independent-favorite-picker small { color: var(--text-muted); }
+
+/* Favori seç ve favori detay pencereleri */
+.favorite-picker-dialog, .favorite-detail { display: grid; gap: var(--space-3); }
+.independent-favorite-picker { display: grid; gap: var(--space-2); max-height: 50vh; overflow: auto; }
+.independent-favorite-picker button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-width: 0; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--surface-2); text-align: left; transition: background var(--dur) var(--ease); }
+.independent-favorite-picker button:hover:not(:disabled) { background: var(--accent-soft); }
+.favorite-choice-cover, .independent-favorite-picker .music-cover { width: 38px; height: 56px; flex: none; border-radius: var(--radius-sm); }
+.favorite-choice-cover .item-cover-text { display: none; }
+.independent-favorite-picker .music-cover { width: 44px; height: 44px; }
+.favorite-choice-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.favorite-choice-text strong, .favorite-choice-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.favorite-choice-text strong { font-size: var(--text-sm); font-weight: 600; }
+.favorite-choice-text small { color: var(--text-muted); font-size: var(--text-xs); }
+.favorite-choice-plus { width: 18px; height: 18px; flex: none; color: var(--text-muted); }
+.independent-favorite-picker button:hover:not(:disabled) .favorite-choice-plus { color: var(--text); }
+.favorite-picker-empty { padding: var(--space-5) var(--space-4); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+
+.favorite-detail-head { display: flex; align-items: flex-start; gap: var(--space-4); min-width: 0; }
+.favorite-detail-cover { width: 72px; height: 108px; flex: none; border-radius: var(--radius-sm); }
+.favorite-detail-head .music-cover { width: 84px; height: 84px; flex: none; border-radius: var(--radius-sm); }
+.favorite-detail-meta { display: grid; justify-items: start; gap: var(--space-2); flex: 1; min-width: 0; }
+.favorite-detail-meta > p { color: var(--text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.favorite-detail-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.favorite-play-btn { min-height: var(--pill-h); height: var(--pill-h); padding: 0 var(--space-3); }
 
 /* Aylık etkinlik: ay seçimi, küçük takvim, tarihli liste */
 .monthly-controls { display: flex; align-items: center; gap: var(--space-1); }
