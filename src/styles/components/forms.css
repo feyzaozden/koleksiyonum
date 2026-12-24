@@ -7,7 +7,8 @@
 :where(.workspace) textarea { height: auto; min-height: 96px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); line-height: 1.5; resize: vertical; }
 :where(.workspace) :is(input, select, textarea)::placeholder { color: var(--text-muted); }
 :where(.workspace) :is(input:not([readonly]), select, textarea):hover:not(:disabled) { border-color: var(--text-muted); }
-:where(.workspace) :is(input, select, textarea):focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Odak: giriş ekranındaki gibi ince koyu kenarlık; kalın halka yok ama klavyeyle görünür. */
+:where(.workspace) :is(input, select, textarea):focus-visible { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -1px; }
 :where(.workspace) input[readonly] { background: var(--surface-2); border-color: transparent; }
 :where(.workspace) :is(input[type="checkbox"], input[type="radio"]) { width: 18px; height: 18px; accent-color: var(--accent); }
 
@@ -47,9 +48,9 @@
 .password-requirements .is-met { color: var(--accent); font-weight: 600; }
 
 /* Puan girişi */
-.star-input { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+.star-input { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 0; }
 .star-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.star-input label { display: grid; place-items: center; width: 28px; height: 28px; color: var(--line-dashed); cursor: pointer; transition: color var(--dur) var(--ease); }
+.star-input label { display: grid; place-items: center; flex: 1 1 0; min-width: 0; max-width: var(--control-h); height: var(--control-h); color: var(--line-dashed); cursor: pointer; transition: color var(--dur) var(--ease); }
 .star-input label .lucide { width: 22px; height: 22px; fill: currentColor; }
 .star-input label:hover, .star-input label:hover ~ label, .star-input input:checked ~ label { color: var(--star); }
 .star-input input:focus-visible + label { outline: 2px solid var(--accent); border-radius: var(--radius-sm); }
@@ -80,7 +81,7 @@
 .date-field { position: relative; display: flex; align-items: center; min-width: 0; }
 .date-segments { display: flex; align-items: center; width: 100%; height: var(--control-h); padding: 0 44px 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); font-variant-numeric: tabular-nums; font-size: var(--text-sm); cursor: text; transition: border-color var(--dur) var(--ease); }
 .date-segments:hover:not(:has(input:disabled)) { border-color: var(--text-muted); }
-.date-segments:focus-within { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.date-segments:focus-within { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -1px; }
 .date-segment { display: flex; align-items: center; flex: none; white-space: nowrap; }
 .date-segments .date-segment input { width: 2.4ch; height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; text-align: center; outline: none; }
 .date-segments .date-segment:nth-child(3) input { width: 4.4ch; }
