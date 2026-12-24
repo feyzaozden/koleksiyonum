@@ -1,8 +1,9 @@
 // Aylık mektup: Ana sayfadaki zarf kartı ve açılan mektup penceresi.
 import { useEffect, useRef, useState } from 'react'
-import { Mail, X } from 'lucide-react'
-import { DateText, ItemCover, Rating, StatusBadge } from '../components/ui'
-import { letterLabel, letterTeaser, letterText, letterTitle } from '../utils/letterText'
+import { Mail } from 'lucide-react'
+import { DateText } from '../components/ui'
+import { letterLabel, letterTeaser, letterTitle } from '../utils/letterText'
+import { LetterStory } from './LetterStory'
 import { writeLetter } from './letterClient'
 import { t } from '../i18n/index.js'
 
@@ -33,15 +34,7 @@ export function LetterCard({ letter, onOpen }) {
   </section>
 }
 
-function WaitingRow({ item }) {
-  return <li className="letter-waiting-row">
-    <ItemCover item={item} className={item.category === 'muzik' ? 'letter-waiting-cover is-square' : 'letter-waiting-cover'} />
-    <span className="letter-waiting-title">{item.title}</span>
-    <StatusBadge category={item.category} status={item.status} />
-  </li>
-}
-
-/** Mektup penceresi. İlk açılışta önce kapalı zarf görünür; "Zarfı aç" deyince kapak açılır, mektup yukarı çıkar. */
+/** Mektup penceresi. İlk açılışta önce kapalı zarf görünür; "Zarfı aç" deyince kapak açılır, sahneler yukarı çıkar. */
 export function LetterDialog({ letter, name, onOpened, onGo, onClose }) {
   const dialog = useRef(null), sealButton = useRef(null), closeRef = useRef(onClose)
   closeRef.current = onClose
@@ -59,8 +52,6 @@ export function LetterDialog({ letter, name, onOpened, onGo, onClose }) {
     // Önizleme kaydedilmez; açıldı bilgisi yalnızca gerçek mektupta yazılır.
     if (!letter.preview) writeLetter('open', { id: letter.id }).then(data => onOpened?.(data.letter)).catch(() => {})
   }
-  const text = letterText(letter, name)
-  const data = letter.data || {}
   return <dialog ref={dialog} className={'letter-dialog is-' + stage} aria-label={letterLabel(letter.period)}
     onCancel={event => { event.preventDefault(); closeRef.current() }}
     onClick={event => { if (event.target === dialog.current) closeRef.current() }}>
@@ -72,25 +63,8 @@ export function LetterDialog({ letter, name, onOpened, onGo, onClose }) {
           <button type="button" className="btn-cancel" onClick={onClose}>{t('Kapat')}</button>
         </div>}
       </div>}
-      {stage !== 'envelope' && <article className="letter-paper" onAnimationEnd={event => { if (event.target === event.currentTarget) setStage('letter') }}>
-        <button type="button" className="icon-button letter-close" aria-label={t('Kapat')} onClick={onClose}><X aria-hidden="true" /></button>
-        <p className="letter-date">{letter.preview ? t('Örnek mektup: bu ayın şimdiye kadarki hâli') : <DateText value={letter.created_at} />}</p>
-        <h2 className="letter-greeting">{text.greeting}</h2>
-        {text.intro.length > 0 && <p>{text.intro.join(' ')}</p>}
-        {!text.quiet && (data.top || data.longest) && <div className="letter-facts">
-          {data.top && <div className="letter-fact"><small>{text.topLabel}</small><strong>{data.top.title}</strong><Rating value={data.top.rating} /></div>}
-          {data.longest && <div className="letter-fact"><small>{text.longestLabel}</small><strong>{data.longest.title}</strong><span>{text.longestDays}</span></div>}
-        </div>}
-        {text.friends && <p>{text.friends.before}<strong>{text.friends.title}</strong>{text.friends.after}</p>}
-        {text.waitingTitle && (text.quiet ? <p>{text.waitingTitle}</p> : <h3 className="letter-subtitle">{text.waitingTitle}</h3>)}
-        {data.waiting?.length > 0 && <ul className="letter-waiting">{data.waiting.map(item => <WaitingRow key={item.id} item={item} />)}</ul>}
-        {text.lastYear && <div className="letter-fact is-wide"><small>{text.lastYearLabel}</small><span>{text.lastYear}</span></div>}
-        <p className="letter-sign">{text.sign}<br /><strong>koleksiyonum</strong></p>
-        <div className="letter-actions">
-          <button type="button" className="btn-save" onClick={onGo}>{text.action}</button>
-          <button type="button" className="btn-cancel" onClick={onClose}>{t('Kapat')}</button>
-        </div>
-      </article>}
+      {stage !== 'envelope' && <LetterStory letter={letter} name={name} onGo={onGo} onClose={onClose}
+        onAnimationEnd={event => { if (event.target === event.currentTarget) setStage('letter') }} />}
     </div>
   </dialog>
 }
