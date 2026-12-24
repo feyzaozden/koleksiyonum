@@ -76,7 +76,7 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
     </div>
     {selected.note&&<ItemNote note={selected.note}/>}
     {playing&&<MusicPlayer inline item={selected} onClose={()=>setPlaying(false)} onSaved={onItemSaved}/>}
-    <ItemEngagement itemId={selected.id} summary={engagement.values[selected.id]} error={engagement.error} onRetry={engagement.reload} wordy/>
+    <ItemEngagement itemId={selected.id} item={selected} summary={engagement.values[selected.id]} error={engagement.error} onRetry={engagement.reload} wordy inline/>
    </div>
   </FavoriteDialog>}
  </section>

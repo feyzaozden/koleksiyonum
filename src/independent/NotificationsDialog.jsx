@@ -78,7 +78,7 @@ export default function NotificationsDialog({onRead,onFriend,counts,onClose}){
         </div>
       </div>
       {target.item.note&&<p className="notification-target-note">{target.item.note}</p>}
-      <ItemEngagement key={target.item.id+':'+(target.comment_id||'')} itemId={target.item.id} summary={engagement.values[target.item.id]} error={engagement.error} onRetry={engagement.reload} focus={target.comment_id?target:null}/>
+      <ItemEngagement key={target.item.id+':'+(target.comment_id||'')} itemId={target.item.id} summary={engagement.values[target.item.id]} error={engagement.error} onRetry={engagement.reload} focus={target.comment_id?target:null} inline/>
     </article>
   </>:<>
     {!busy&&!entries.length&&!error&&<p className="notifications-empty">Henüz bildirimin yok.</p>}
