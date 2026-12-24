@@ -8,6 +8,7 @@ import CatalogSearch from './CatalogSearch'
 import MusicSearch from './MusicSearch'
 import BookSearch from './BookSearch'
 
+import { posterUrl } from '../utils/poster'
 import { TABS } from '../constants/tabs'
 import { datesFromForm, displayDate, itemYearError, localToday, parseDate } from '../utils/itemDates'
 
@@ -36,8 +37,8 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
   let minimumEnd
   // Film ve dizi yalnızca katalogdan eklenir: başlık, yönetmen ve yıl seçilen kayıttan gelir.
   const catalogOnly = !item && ['film', 'dizi'].includes(category)
-  // Elle eklenmiş film/dizi düzenlenirken katalogda aranıp posteri ve bilgileriyle bağlanabilir.
-  const linkable = Boolean(item) && ['film', 'dizi'].includes(category) && !item.source
+  // Elle eklenmiş ya da afişi olmayan katalog film/dizisi düzenlenirken katalogda aranıp posteri ve bilgileriyle bağlanabilir.
+  const linkable = Boolean(item) && ['film', 'dizi'].includes(category) && (!item.source || (item.source === 'tmdb' && !posterUrl(item)))
   const catalogLocked = Boolean(selected || catalogOnly || ['tmdb','youtube','musicbrainz'].includes(item?.source))
   function choose(metadata) {
     setSelected(metadata)
