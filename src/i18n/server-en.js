@@ -197,4 +197,7 @@ export default {
   'Mektup bulunamadı.': 'Letter not found.',
   'Geçersiz mektup.': 'Invalid letter.',
   'Geçersiz mektup ayarı.': 'Invalid letter setting.',
+  'E-posta gönderimi bu ortamda kapalı.': 'E-mail sending is turned off in this environment.',
+  'Bu test ortamında e-posta yalnızca izin verilen adreslere gider.': 'In this test environment e-mail only goes to allowed addresses.',
+  'E-posta gönderilemedi. Biraz sonra tekrar dene.': 'The e-mail could not be sent. Try again a little later.',
 }

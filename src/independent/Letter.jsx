@@ -56,7 +56,8 @@ export function LetterDialog({ letter, name, onOpened, onGo, onClose }) {
   }, [])
   function unseal() {
     setStage('opening')
-    writeLetter('open', { id: letter.id }).then(data => onOpened?.(data.letter)).catch(() => {})
+    // Önizleme kaydedilmez; açıldı bilgisi yalnızca gerçek mektupta yazılır.
+    if (!letter.preview) writeLetter('open', { id: letter.id }).then(data => onOpened?.(data.letter)).catch(() => {})
   }
   const text = letterText(letter, name)
   const data = letter.data || {}
@@ -73,7 +74,7 @@ export function LetterDialog({ letter, name, onOpened, onGo, onClose }) {
       </div>}
       {stage !== 'envelope' && <article className="letter-paper" onAnimationEnd={event => { if (event.target === event.currentTarget) setStage('letter') }}>
         <button type="button" className="icon-button letter-close" aria-label={t('Kapat')} onClick={onClose}><X aria-hidden="true" /></button>
-        <p className="letter-date"><DateText value={letter.created_at} /></p>
+        <p className="letter-date">{letter.preview ? t('Örnek mektup: bu ayın şimdiye kadarki hâli') : <DateText value={letter.created_at} />}</p>
         <h2 className="letter-greeting">{text.greeting}</h2>
         {text.intro.length > 0 && <p>{text.intro.join(' ')}</p>}
         {!text.quiet && (data.top || data.longest) && <div className="letter-facts">

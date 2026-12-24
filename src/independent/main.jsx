@@ -33,7 +33,7 @@ import PolicyPage from './PolicyDialog'
 import useSiteVisit from './useSiteVisit'
 import ThemeMenu from './ThemeMenu'
 import { LetterCard, LetterDialog } from './Letter'
-import { readLetter } from './letterClient'
+import { readLetter, writeLetter } from './letterClient'
 import { lang, setLang, t } from '../i18n/index.js'
 
 function CollectionApp() {
@@ -99,6 +99,8 @@ function CollectionApp() {
     if (!user?.id) { setLatestLetter(null); return }
     const controller = new AbortController()
     readLetter('latest', {}, controller.signal).then(data => { if (!controller.signal.aborted) setLatestLetter(data.letter) }).catch(() => {})
+    // Mektup e-postası seçilen dilde gitsin: tarayıcıdaki dil seçimi sunucuya da yazılır.
+    readLetter('settings', {}, controller.signal).then(data => { if (!controller.signal.aborted && data.lang !== lang) return writeLetter('settings-save', { lang }) }).catch(() => {})
     return () => controller.abort()
   }, [user?.id])
   const openLetter = id => readLetter('get', { id }).then(data => setLetterView(data.letter)).catch(() => {})

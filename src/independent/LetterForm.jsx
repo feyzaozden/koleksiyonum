@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { BellOff, Check, ChevronDown, Mail, MonitorSmartphone } from 'lucide-react'
+import { BellOff, Check, ChevronDown, Eye, Mail, MonitorSmartphone, Send } from 'lucide-react'
+import { LetterDialog } from './Letter'
 import { readLetter, writeLetter } from './letterClient'
 import { t } from '../i18n/index.js'
 
@@ -10,13 +11,15 @@ const OPTIONS = [
 ]
 
 // Profilim'de "Aylık mektup" satırı: "Hesap gizliliği" ile aynı açılır menü. Seçim hemen kaydedilir.
-export default function LetterForm({ disabled }) {
+// Yöneticiye ayrıca "Örnek mektubu gör" ve "Bana örnek e-posta gönder" düğmeleri görünür.
+export default function LetterForm({ disabled, name }) {
   const [mode, setMode] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const [admin, setAdmin] = useState(false), [preview, setPreview] = useState(null), [notice, setNotice] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRoot = useRef(null), menuButton = useRef(null), menuId = useId()
   useEffect(() => {
     const controller = new AbortController()
-    readLetter('settings', {}, controller.signal).then(data => { if (!controller.signal.aborted) setMode(data.mode) })
+    readLetter('settings', {}, controller.signal).then(data => { if (!controller.signal.aborted) { setMode(data.mode); setAdmin(Boolean(data.admin)) } })
       .catch(err => { if (!controller.signal.aborted) setError(err.message) })
     return () => controller.abort()
   }, [])
@@ -45,6 +48,13 @@ export default function LetterForm({ disabled }) {
     catch (err) { setMode(previous); setError(err.message) }
     finally { setBusy(false) }
   }
+  async function run(action) {
+    if (busy) return
+    setBusy(true); setError(''); setNotice('')
+    try { await action() } catch (err) { setError(err.message) } finally { setBusy(false) }
+  }
+  const showPreview = () => run(async () => setPreview((await readLetter('preview')).letter))
+  const mailPreview = () => run(async () => setNotice(t('Örnek e-posta {email} adresine gönderildi.', { email: (await writeLetter('preview-mail', {})).email })))
   const current = OPTIONS.find(option => option.value === mode)
   const label = t('Aylık mektup')
   return <section className="profile-password" aria-label={label}>
@@ -67,6 +77,15 @@ export default function LetterForm({ disabled }) {
         </div>}
       </div>
     </div>
+    {admin && <div className="letter-admin">
+      <p>{t('Yalnızca yöneticiler görür: bu ayın şimdiye kadarki mektubu. Hiçbir şey kaydedilmez, kimseye gitmez.')}</p>
+      <div className="letter-admin-actions">
+        <button type="button" className="btn-cancel" disabled={disabled || busy} onClick={showPreview}><Eye aria-hidden="true" />{t('Örnek mektubu gör')}</button>
+        <button type="button" className="btn-cancel" disabled={disabled || busy} onClick={mailPreview}><Send aria-hidden="true" />{t('Bana örnek e-posta gönder')}</button>
+      </div>
+      {notice && <p role="status" className="letter-admin-notice">{notice}</p>}
+    </div>}
     {error && <p role="alert" className="auth-error">{error}</p>}
+    {preview && <LetterDialog letter={preview} name={name} onGo={() => { setPreview(null); location.hash = 'koleksiyonum' }} onClose={() => setPreview(null)} />}
   </section>
 }

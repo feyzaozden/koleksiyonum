@@ -33,7 +33,17 @@ export function createResendMail(pool, { origin, apiKey, from, recipients, allow
         ? `${subject}\n\nThis link was requested to ${verify ? 'verify your e-mail address' : 'reset your password'}.\n\n${link}\n\nThe link is valid for ${verify ? '24 hours' : '30 minutes'} and can be used only once.\nIf you did not request this, you can ignore this message.`
         : `${subject}\n\nBu bağlantı ${verify ? 'e-posta adresini doğrulamak' : 'şifreni sıfırlamak'} için istendi.\n\n${link}\n\nBağlantı ${verify ? '24 saat' : '30 dakika'} geçerlidir ve yalnızca bir kez kullanılabilir.\nBu işlemi sen başlatmadıysan bu mesajı yok sayabilirsin.`
       const body = JSON.stringify({ from:`Koleksiyonum <${from}>`, to:[email], subject, text })
-      const idempotencyKey = `auth/${randomUUID()}`
+      await deliver(body, `auth/${randomUUID()}`, 'E-posta gönderimi tamamlanamadı. Biraz sonra yeniden bağlantı iste.')
+    },
+    // Aylık mektup gibi tasarımlı e-postalar. headers: List-Unsubscribe gibi ek başlıklar.
+    async sendMessage({ to, subject, html, text, headers = {}, idempotencyKey }) {
+      if (!allows(to)) return false
+      const body = JSON.stringify({ from:`Koleksiyonum <${from}>`, to:[to], subject, html, text, headers })
+      await deliver(body, idempotencyKey || `message/${randomUUID()}`, 'E-posta gönderilemedi. Biraz sonra tekrar dene.')
+      return true
+    },
+  }
+  async function deliver(body, idempotencyKey, failure) {
       for (let attempt=0; attempt<3; attempt++) {
         let retry = true
         try {
@@ -49,7 +59,6 @@ export function createResendMail(pool, { origin, apiKey, from, recipients, allow
         if (!retry || attempt === 2) break
         await sleep(500 * (attempt+1))
       }
-      throw Object.assign(new Error('E-posta gönderimi tamamlanamadı. Biraz sonra yeniden bağlantı iste.'),{status:503})
-    },
+      throw Object.assign(new Error(failure),{status:503})
   }
 }

@@ -20,7 +20,7 @@ const app = createApp(pool, { origin: process.env.AUTH_ORIGIN, allowLocalRegistr
 app.requestTimeout = 30000
 app.headersTimeout = 10000
 app.listen(3000, '0.0.0.0', () => console.log('Independent backend listening on port 3000'))
-const stopLetters = startLetterSchedule(pool)
+const stopLetters = startLetterSchedule(pool, { mail: realMail, origin: process.env.AUTH_ORIGIN })
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {
   stopLetters()
   app.close(async () => { await pool.end(); process.exit(0) })

@@ -33,7 +33,7 @@ export const letterLabel = period => {
   const { month } = letterPeriod(period)
   return en ? `${monthName(month)} letter` : `${monthName(month)} mektubu`
 }
-export const isQuiet = data => !data?.finished?.total && !data?.added && !data?.songs
+export const isQuiet = data => !data?.finished?.total && !data?.started?.total && !data?.added && !data?.songs
 const songs = n => plural(n, en ? 'song' : 'şarkı', 'songs')
 
 export function letterTeaser(letter) {
@@ -41,7 +41,10 @@ export function letterTeaser(letter) {
   if (isQuiet(data)) return en
     ? `${monthName(month)} was a quiet month. ${data.waiting_total ? `${items(data.waiting_total)} are waiting on your list.` : 'Your list is waiting for something new.'}`
     : `${monthName(month)} biraz sessiz geçti. ${data.waiting_total ? `Listende seni bekleyen ${data.waiting_total} içerik var.` : 'Listen yeni bir şey bekliyor.'}`
-  if (!data.finished.total) {
+  if (!data.finished?.total && data.started?.total) return en
+    ? `You started ${items(data.started.total)} ${monthIn(month)}. Your month and what's waiting are inside.`
+    : `${IN_TR[month]} ${data.started.total} içeriğe başladın. Ayın özeti ve seni bekleyenler içeride.`
+  if (!data.finished?.total) {
     const what = joinList([data.added && (en ? items(data.added) : data.added + ' yeni içerik'), data.songs && songs(data.songs)].filter(Boolean))
     return en ? `You added ${what} ${monthIn(month)}. Your month is inside.` : `${IN_TR[month]} ${what} ekledin. Ayın özeti içeride.`
   }
@@ -78,19 +81,24 @@ export function letterText(letter, name) {
       ? (en ? `There are ${items(data.waiting_total)} waiting on your list. Maybe start with one of these:` : `Listende seni bekleyen ${data.waiting_total} içerik var. Belki bunlardan biriyle başlarsın:`)
       : (en ? 'Your list is empty for now. How about adding something new?' : 'Listen şimdilik boş. Yeni bir şey eklemeye ne dersin?')
   } else {
+    const began = data.started || {}
+    const kinds = group => joinList(['film', 'dizi', 'kitap'].filter(key => group[key]).map(key => plural(group[key], ...UNITS[key])))
     if (done.total) {
-      const parts = ['film', 'dizi', 'kitap'].filter(key => done[key]).map(key => plural(done[key], ...UNITS[key]))
-      out.intro.push(en ? `${capital(monthIn(month))} you finished ${items(done.total)}: ${joinList(parts)}.`
-        : `${IN_TR[month]} ${done.total} içerik bitirdin: ${joinList(parts)}.`)
+      out.intro.push(en ? `${capital(monthIn(month))} you finished ${items(done.total)}: ${kinds(done)}.`
+        : `${IN_TR[month]} ${done.total} içerik bitirdin: ${kinds(done)}.`)
       const diff = done.total - (data.previous_total || 0)
       if (data.previous_total) out.intro.push(diff > 0 ? (en ? `That's ${diff} more than last month.` : `Geçen aydan ${diff} fazla.`)
         : diff < 0 ? (en ? `That's ${-diff} fewer than last month.` : `Geçen aydan ${-diff} az.`)
         : (en ? 'The same as last month.' : 'Geçen ayla aynı.'))
-      if (added) out.intro.push(en ? `You added ${added} to your collection.` : `Koleksiyonuna ${added} ekledin.`)
-    } else {
-      out.intro.push(en ? `You didn't finish anything ${monthIn(month)}, but you added ${added} to your collection.`
-        : `${IN_TR[month]} bitirdiğin bir şey olmadı ama koleksiyonuna ${added} ekledin.`)
     }
+    // Başlananlar ayrı cümle: "2 içeriğe başladın: 1 dizi ve 1 kitap."
+    if (began.total) out.intro.push(done.total
+      ? (en ? `You started ${items(began.total)}: ${kinds(began)}.` : `${began.total} içeriğe başladın: ${kinds(began)}.`)
+      : (en ? `${capital(monthIn(month))} you started ${items(began.total)}: ${kinds(began)}.` : `${IN_TR[month]} ${began.total} içeriğe başladın: ${kinds(began)}.`))
+    if (added) out.intro.push(done.total || began.total
+      ? (en ? `You added ${added} to your collection.` : `Koleksiyonuna ${added} ekledin.`)
+      : (en ? `You didn't finish or start anything ${monthIn(month)}, but you added ${added} to your collection.`
+        : `${IN_TR[month]} bitirdiğin ya da başladığın bir şey olmadı ama koleksiyonuna ${added} ekledin.`))
     if (data.waiting?.length) out.waitingTitle = en ? `Waiting for you ${monthIn(next)}` : `${IN_TR[next]} seni bekleyenler`
   }
   const f = data.friends_top

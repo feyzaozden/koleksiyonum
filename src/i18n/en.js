@@ -581,4 +581,9 @@ export default {
   'Zarf ve zil bildirimi': 'Envelope and bell notification',
   'Kapalı': 'Off',
   'Mektup hazırlanmaz': 'No letter is prepared',
+  'Örnek mektubu gör': 'See a sample letter',
+  'Bana örnek e-posta gönder': 'Send me a sample e-mail',
+  'Örnek e-posta {email} adresine gönderildi.': 'A sample e-mail was sent to {email}.',
+  'Örnek mektup: bu ayın şimdiye kadarki hâli': 'Sample letter: this month so far',
+  'Yalnızca yöneticiler görür: bu ayın şimdiye kadarki mektubu. Hiçbir şey kaydedilmez, kimseye gitmez.': 'Only admins see this: this month\'s letter so far. Nothing is saved or sent to anyone.',
 }
