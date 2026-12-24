@@ -1,13 +1,13 @@
-/* Koleksiyonum araç çubuğu: tür sekmeleri, arama, Durum / Sırala menüleri ve altlarında Yeni ekle */
-.library-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-5); }
-.library-toolbar > .type-tabs { margin-right: auto; }
-/* Sağ blok: üstte arama + Durum + Sırala, altta Durum ile Sırala genişliğinde Yeni ekle; her zaman sağa yaslı */
-.library-controls { display: grid; grid-template-columns: minmax(180px, 240px) auto auto; gap: var(--space-3); margin-left: auto; }
-.library-controls.is-single { grid-template-columns: minmax(180px, 240px) auto; }
-.library-search { grid-column: 1; }
+/* Koleksiyonum araç çubuğu: solda tür sekmeleri ve altında arama; sağda Durum + Sırala, altında Yeni ekle.
+   Sağ blok her sekmede aynı genişlikte; Müzikte Durum'un yeri boş kalır, Sırala ve Yeni ekle kaymaz. */
+.library-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tabs . controls" "search . add"; align-items: start; gap: var(--space-3); margin-bottom: var(--space-5); }
+.library-toolbar > .type-tabs { grid-area: tabs; justify-self: start; }
+.library-search { grid-area: search; min-width: 0; }
+.library-controls { grid-area: controls; display: grid; grid-template-columns: repeat(2, 196px); gap: var(--space-3); }
+.library-controls.is-single > .menu-select { grid-column: 2; }
 :is(.library-search, .toolbar-search, .friend-search, .workspace-search) input { height: var(--control-h); border-color: transparent; background: var(--surface); }
 .toolbar .select-field select { border-color: transparent; background: var(--surface); }
-.library-add { grid-column: 2 / -1; justify-content: center; height: var(--control-h); }
+.library-add { grid-area: add; justify-content: center; height: var(--control-h); }
 
 .type-tabs { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-md); background: var(--surface); }
 .type-tab { display: inline-flex; align-items: center; gap: 6px; height: var(--pill-h); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); font-size: var(--text-sm); font-weight: 600; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
@@ -39,10 +39,16 @@
 .empty p { font-size: var(--text-sm); }
 .empty-clear-filters { margin-top: var(--space-2); }
 
+/* Orta genişlik: sekmeler üstte; altında solda arama, sağda Durum + Sırala, onların altında Yeni ekle */
+@media (max-width: 1100px) {
+  .library-toolbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tabs tabs" "search controls" ". add"; }
+}
+
 @media (max-width: 760px) {
-  .library-toolbar > .type-tabs { margin-right: 0; width: 100%; }
+  .library-toolbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tabs" "search" "controls" "add"; }
+  .library-toolbar > .type-tabs { width: 100%; }
   .type-tab { flex: 1 1 auto; justify-content: center; padding: 0 var(--space-3); }
-  .library-controls { flex: 1 1 100%; margin-left: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .library-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .library-controls.is-single { grid-template-columns: minmax(0, 1fr); }
-  .library-search, .library-add { grid-column: 1 / -1; }
+  .library-controls.is-single > .menu-select { grid-column: auto; }
 }
