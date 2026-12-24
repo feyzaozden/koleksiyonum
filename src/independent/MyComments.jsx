@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, Trash2 } from 'lucide-react'
 import { DateText } from '../components/ui'
 import { readDiscussion, writeDiscussion } from './discussionClient'
 
+// Yorumun bulunduğu içerik: kendi içeriğinse Koleksiyonum'da, arkadaşınınsa onun profilinde açılır; yorumlar da açılır.
+const commentHref=entry=>entry.own?'#koleksiyonum/'+entry.item_id+'/yorumlar':entry.owner_id?'#kesfet/'+entry.owner_id+'/'+entry.item_id+'/yorumlar':null
 export default function MyComments({disabled,onBusyChange}){
   const [open,setOpen]=useState(false),[entries,setEntries]=useState([]),[error,setError]=useState(''),[deleteError,setDeleteError]=useState(''),[busy,setBusy]=useState(false)
   const [more,setMore]=useState(false),[cursor,setCursor]=useState('0'),[deleting,setDeleting]=useState(null),[attempt,setAttempt]=useState(0)
@@ -26,10 +28,10 @@ export default function MyComments({disabled,onBusyChange}){
     <button type="button" className="password-toggle" aria-expanded={open} aria-controls="profile-my-comments" disabled={disabled||busy} onClick={()=>setOpen(value=>!value)}><span>Yorumlarım</span><ChevronDown aria-hidden="true" className="password-toggle-icon"/></button>
     {open&&<div id="profile-my-comments" className="my-comments">
       {error&&<p role="alert" className="auth-error">{error} <button type="button" className="btn-cancel" disabled={busy} onClick={()=>setAttempt(value=>value+1)}>Yenile</button></p>}
-      {entries.length>0&&<ul className="my-comments-list">{entries.map(entry=><li className="my-comment-card" key={entry.id}>
+      {entries.length>0&&<ul className="my-comments-list">{entries.map(entry=><li className={'my-comment-card'+(commentHref(entry)?' is-link':'')} key={entry.id}>
         <div className="my-comment-head">
           <div className="my-comment-meta">
-            <strong>{entry.title}</strong>
+            {commentHref(entry)?<a className="my-comment-link" href={commentHref(entry)}><strong>{entry.title}</strong><ChevronRight aria-hidden="true"/></a>:<strong>{entry.title}</strong>}
             {(entry.created_at||entry.anonymous)&&<small><DateText value={entry.created_at}/>{entry.created_at&&entry.anonymous&&' · '}{entry.anonymous&&'Anonim'}</small>}
           </div>
           <button type="button" className="my-comment-delete" disabled={disabled||busy} onClick={()=>{setDeleteError('');setDeleting(entry)}}><Trash2 aria-hidden="true"/>Sil</button>

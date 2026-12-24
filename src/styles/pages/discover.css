@@ -74,4 +74,4 @@
 }
 .friend-collection-head .friend-search { flex: 0 1 300px; min-width: 0; }
 @media (max-width: 640px) { .friend-collection-head .friend-search { flex: 1 1 100%; } }
-.friend-collection .item-card.is-focused { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.friend-collection, .workspace-library) .item-card.is-focused { outline: 2px solid var(--accent); outline-offset: 2px; }

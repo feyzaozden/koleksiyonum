@@ -11,6 +11,7 @@ import CollectionCard from '../components/CollectionCard'
 import Favorites from './Favorites'
 import MusicLibrary from './MusicLibrary'
 import useEngagement from './useEngagement'
+import { focusCard } from '../utils/focusCard'
 
 const api = (operation, data, signal) => request('/api/collection/social/' + operation + '?' + new URLSearchParams(data), signal)
 const NAMES = { kitap: 'Kitaplar', film: 'Filmler', dizi: 'Diziler', muzik: 'Müzik' }
@@ -35,7 +36,7 @@ async function loadItems(userId, signal) {
   }
 }
 
-export default function FriendProfile({ userId, focusItem = null, onTitle }) {
+export default function FriendProfile({ userId, focusItem = null, openComments = false, onTitle }) {
   const [profile, setProfile] = useState(null), [relationship, setRelationship] = useState('none'), [items, setItems] = useState([])
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [attempt, setAttempt] = useState(0)
   const [category, setCategory] = useState('kitap'), [status, setStatus] = useState('tumu'), [limit, setLimit] = useState(PAGE), [search, setSearch] = useState('')
@@ -55,24 +56,15 @@ export default function FriendProfile({ userId, focusItem = null, onTitle }) {
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [userId, attempt])
-  // Arkadaşlar panelinden bir içeriğe basıldıysa: türünü seç, karta kaydır ve vurgula.
+  // Arkadaşlar panelinden ya da Yorumlarım'dan bir içeriğe gelindiyse: türünü seç, karta kaydır, vurgula; istenirse yorumları aç.
   const focusTarget = focusItem ? items.find(item => String(item.id) === focusItem) : null
   useEffect(() => {
     if (!focusTarget) return
     const sameType = items.filter(item => item.category === focusTarget.category)
     setCategory(focusTarget.category); setStatus('tumu'); setSearch('')
     setLimit(Math.max(PAGE, Math.ceil((sameType.indexOf(focusTarget) + 1) / PAGE) * PAGE))
-    let tries = 0
-    const timer = setInterval(() => {
-      const card = document.querySelector('.friend-collection [data-item-id="' + focusTarget.id + '"]')
-      if (card) {
-        document.querySelectorAll('.item-card.is-focused').forEach(element => element.classList.remove('is-focused'))
-        card.classList.add('is-focused'); card.scrollIntoView({ block: 'center' })
-      }
-      if (card || ++tries > 50) clearInterval(timer)
-    }, 100)
-    return () => clearInterval(timer)
-  }, [focusTarget, items])
+    return focusCard('.friend-collection [data-item-id="' + focusTarget.id + '"]', openComments)
+  }, [focusTarget, items, openComments])
   useEffect(() => { onTitle?.(relationship === 'accepted' ? 'Arkadaş profili' : 'Profil') }, [relationship, onTitle])
   useEffect(() => {
     if (!menu) return

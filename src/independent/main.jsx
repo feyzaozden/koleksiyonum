@@ -13,6 +13,7 @@ import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
 import { Avatar } from '../components/ui'
 import { ArrowLeft, ChevronDown, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
+import { focusCard } from '../utils/focusCard'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem, linkCatalogItem, setBookCover } from './client'
 import { ProgressDialog } from '../components/ItemProgress'
 import ItemFormDialog from './ItemFormDialog'
@@ -37,6 +38,8 @@ function CollectionApp() {
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const [page, setPage] = useState(() => workspacePage())
+  // #koleksiyonum/<id>[/yorumlar]: Koleksiyonum'da o içeriği bul, vurgula; istenirse yorumlarını aç.
+  const [ownFocus, setOwnFocus] = useState(() => collectionFocus())
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const [profileTitle, setProfileTitle] = useState('Profil')
@@ -46,6 +49,7 @@ function CollectionApp() {
     const sync = () => {
       moved.current = true
       setPage(workspacePage())
+      setOwnFocus(collectionFocus())
       window.scrollTo(0, 0)
       setMenuOpen(false)
       setFriendsOpen(false)
@@ -138,9 +142,21 @@ function CollectionApp() {
     return () => controller.abort()
   }, [attempt])
   const tab = TABS[category]
+  const handledFocus = useRef(null)
+  useEffect(() => {
+    if (!ownFocus || loading) return
+    const key = ownFocus.id + (ownFocus.comments ? '/yorumlar' : '')
+    if (handledFocus.current === key) return
+    const target = items.find(item => String(item.id) === ownFocus.id)
+    if (!target) return
+    handledFocus.current = key
+    setCategory(target.category); setSearch(''); setStatusFilter('tumu')
+    return focusCard('.workspace-library [data-item-id="' + target.id + '"]', ownFocus.comments)
+  }, [ownFocus, items, loading])
+  useEffect(() => { if (!ownFocus) handledFocus.current = null }, [ownFocus])
   const visible = filterAndSortItems(items, { category, search, statusFilter, sort })
   const engagement = useEngagement(visible)
-  const [, friendId = null, friendItem = null] = page.startsWith('discover/') ? page.split('/') : []
+  const [, friendId = null, friendItem = null, friendExtra = null] = page.startsWith('discover/') ? page.split('/') : []
   const title = friendId ? profileTitle : page === 'home' ? (user ? 'Hoş geldin, ' + user.display_name + '!' : 'Koleksiyonum')
     : PAGE_TITLES[page.split('/')[0]] || 'Koleksiyonum'
   // Sayfa içi araması olan sayfalarda üst çubuktaki genel arama gizlenir.
@@ -246,7 +262,7 @@ function CollectionApp() {
     {deleting && <DeleteConfirm item={deleting} onCancel={() => setDeleting(null)} onConfirm={remove} />}
 {page === 'profile' && user && <ProfileDialog onSaved={profile => setUser(previous => ({ ...previous, ...profile }))} />}
 {page === 'discover' && user && <SocialDialog />}
-{friendId && user && <FriendProfile key={friendId} userId={friendId} focusItem={friendItem} onTitle={setProfileTitle} />}
+{friendId && user && <FriendProfile key={friendId} userId={friendId} focusItem={friendItem} openComments={friendExtra === 'yorumlar'} onTitle={setProfileTitle} />}
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
     {page === 'privacy' && <PolicyPage />}
@@ -259,14 +275,18 @@ function CollectionApp() {
 const TAB_NAMES = { kitap: 'Kitaplar', film: 'Filmler', dizi: 'Diziler', muzik: 'Müzik' }
 const PAGE_TITLES = { collection: 'Koleksiyonum', discover: 'Keşfet', ranking: 'Sıralama', profile: 'Profilim', notifications: 'Bildirimlerim', privacy: 'Gizlilik politikası' }
 
+function collectionFocus() {
+  const match = /^#koleksiyonum\/(\d{1,19})(\/yorumlar)?$/.exec(location.hash)
+  return match ? { id: match[1], comments: Boolean(match[2]) } : null
+}
 function openFriend(person, item) {
   location.hash = person?.id ? 'kesfet/' + person.id + (item?.id ? '/' + item.id : '') : 'kesfet'
 }
 
 function workspacePage() {
-  if (location.hash === '#koleksiyonum') return 'collection'
+  if (location.hash === '#koleksiyonum' || /^#koleksiyonum\/\d{1,19}(\/yorumlar)?$/.test(location.hash)) return 'collection'
   if (location.hash === '#kesfet') return 'discover'
-  if (/^#kesfet\/[0-9a-f-]{36}(\/\d{1,19})?$/i.test(location.hash)) return 'discover/' + location.hash.slice(8)
+  if (/^#kesfet\/[0-9a-f-]{36}(\/\d{1,19}(\/yorumlar)?)?$/i.test(location.hash)) return 'discover/' + location.hash.slice(8)
   if (location.hash === '#profilim') return 'profile'
   if (location.hash === '#bildirimlerim') return 'home'
   if (location.hash === '#siralama' || location.hash === '#imdb') return 'ranking'

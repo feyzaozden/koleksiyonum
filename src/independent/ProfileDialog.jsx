@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { normalizeUsername, validateUsername } from '../utils/username'
 import { request } from './client'
 import PasswordForm from './PasswordForm'
@@ -7,6 +7,20 @@ import MyComments from './MyComments'
 import AdminContent from './AdminContent'
 import { Avatar } from '../components/ui'
 import { ImageUp, Trash2, X } from 'lucide-react'
+
+/** Tek satırla başlar, yazdıkça (ve satır kaydıkça) uzar. */
+function GrowingTextarea({ value, ...props }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const element = ref.current
+    const fit = () => { element.style.height = 'auto'; element.style.height = element.scrollHeight + element.offsetHeight - element.clientHeight + 'px' }
+    fit()
+    const observer = new ResizeObserver(() => fit())
+    observer.observe(element.parentElement)
+    return () => observer.disconnect()
+  }, [value])
+  return <textarea ref={ref} rows={1} value={value} {...props} />
+}
 
 /** "Profil fotoğrafını değiştir" penceresi: Fotoğraf yükle / Fotoğrafı kaldır. */
 function PhotoDialog({ hasPhoto, onFile, onRemove, onClose }) {
@@ -86,7 +100,7 @@ export default function ProfileDialog({ onSaved }) {
       <label>Kullanıcı adı<input autoCapitalize="none" autoCorrect="off" spellCheck={false} value={profile.username} onBlur={() => setUsernameTouched(true)} onChange={event => set('username', normalizeUsername(event.target.value))} aria-invalid={Boolean(usernameError)} aria-describedby={usernameError ? 'profile-username-error' : undefined} /></label>
       {usernameError && <p id="profile-username-error" className="auth-error" role="alert">{usernameError}</p>}
       <label>Ad soyad<input required maxLength={80} autoComplete="name" value={profile.display_name} onChange={event => set('display_name', event.target.value)} /></label>
-      <label>Biyografi<textarea className="workspace-profile-bio" maxLength={160} rows={2} value={profile.bio} onChange={event => set('bio', event.target.value)} /></label>
+      <label>Biyografi<GrowingTextarea className="workspace-profile-bio" maxLength={160} value={profile.bio} onChange={event => set('bio', event.target.value)} /></label>
     </fieldset><div className="modal-actions"><button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>Vazgeç</button><button type="submit" className="btn-save" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Kaydet'}</button></div></form>}
     {error && <div className="auth-error" role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">Giriş yap</a> : <button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>{profile ? 'Değişikliklerden vazgeç ve güncel profili yükle' : 'Tekrar dene'}</button>}</div>}
     {profile && <PrivacyForm profile={profile} disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} onSaved={saved => { setProfile(previous => ({ ...previous, is_public:saved.is_public, revision:saved.revision })); onSaved(saved) }} />}
