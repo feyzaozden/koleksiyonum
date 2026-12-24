@@ -38,7 +38,7 @@ export default function CollectionCard({ item, engagement, menu, onProgress, onP
           {summary}
         </span>}
       </div>}
-      {item.note && <ItemNote note={item.note} />}
+      {item.note && <ItemNote note={item.note} title={item.title} />}
       <div className="item-footer">
         {engagement && <ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} item={item} wordy />}
         {onProgress && !music && <ItemProgress item={item} isOwner bar={false} onSave={onProgress} />}

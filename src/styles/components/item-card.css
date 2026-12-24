@@ -29,6 +29,16 @@
 .item-note-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-top: 0; padding-bottom: 0; border-top: var(--space-2) solid transparent; border-bottom: var(--space-2) solid transparent; }
 .item-note-toggle { padding: var(--space-2) 0; margin-block: calc(-1 * var(--space-1)); border: 0; background: none; color: var(--text-muted); font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 3px; }
 .item-note-toggle:hover { color: var(--text); }
+/* Notun tamamı: ortada açılan pencere */
+.note-dialog { width: min(560px, calc(100vw - 28px)); max-width: none; max-height: min(640px, calc(100dvh - 48px)); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-xl); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lift); }
+.note-dialog[open] { display: flex; flex-direction: column; animation: rise-in var(--dur) var(--ease); }
+.note-dialog::backdrop { background: var(--backdrop); }
+.note-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-3); }
+.note-dialog-title { display: grid; gap: 2px; min-width: 0; }
+.note-dialog-title small { color: var(--text-muted); font-size: var(--text-xs); }
+.note-dialog-title h2 { font-size: var(--text-lg); font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.note-dialog-head .icon-button { flex: none; }
+.note-dialog-body { flex: 1; min-height: 0; overflow-y: auto; margin: 0 var(--space-5) var(--space-5); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-2); font-size: var(--text-sm); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Alt satır: beğen / beğenme / yorum solda, ilerleme eylemi sağda */
 .item-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: auto; padding-top: var(--space-1); }
