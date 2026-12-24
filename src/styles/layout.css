@@ -34,9 +34,9 @@
 .top-button .workspace-nav-icon { width: 19px; height: 19px; }
 .top-icon-button .unread-dot { position: absolute; top: 9px; right: 10px; box-shadow: 0 0 0 2px var(--surface); }
 
-/* Bildirimler: zile basınca açılan panel; telefonda tam ekran */
+/* Bildirimler: zile basınca Arkadaşlar gibi sağdan açılan yan panel */
 .notifications-anchor { position: relative; }
-.notifications-panel { position: absolute; z-index: 18; top: calc(100% + var(--space-2)); right: 0; width: min(400px, calc(100vw - 32px)); max-height: min(560px, calc(100dvh - 120px)); overflow: auto; display: grid; align-content: start; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-pop); animation: rise-in var(--dur) var(--ease); }
+.notifications-panel { position: fixed; inset: var(--space-3) var(--space-3) var(--space-3) auto; z-index: 20; width: min(400px, calc(100vw - 24px)); overflow: auto; display: grid; align-content: start; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-lift); animation: slide-in-right var(--dur) var(--ease); }
 .notifications-panel:focus { outline: none; }
 .notifications-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .notifications-head h2 { font-size: var(--text-lg); font-weight: 700; }
@@ -110,8 +110,7 @@
   .workspace-menu { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-h); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: var(--surface); font-size: var(--text-sm); font-weight: 600; }
   .workspace-overlay { display: block; position: fixed; inset: 0; z-index: 11; border: 0; background: var(--backdrop); }
   .workspace-sidebar { background: var(--bg); box-shadow: var(--shadow-lift); }
-  .notifications-panel { position: fixed; inset: 0; width: auto; max-height: none; border-radius: 0; }
-  .workspace-friends { padding: var(--space-4); }
+  .workspace-friends, .notifications-panel { padding: var(--space-4); }
   .workspace-top { flex-wrap: wrap; padding: var(--space-3) var(--space-4); }
   .workspace-title { order: 2; flex-basis: 100%; }
   /* Menü ve ikonlar ilk satırda; arama varsa ikinci satırın tamamını, başlık üçüncüyü alır. */

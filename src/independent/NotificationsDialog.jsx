@@ -54,8 +54,10 @@ export default function NotificationsDialog({onRead,onFriend,counts,onClose}){
  // Aşağı kaydırınca eskiler kendiliğinden yüklenir.
  const onScroll=event=>{const box=event.currentTarget;if(more&&!busy&&!target&&tab==='personal'&&box.scrollTop+box.clientHeight>=box.scrollHeight-80)loadMore()}
  const targetMeta=target?.item?[TABS[target.item.category]?.label,target.item.creator,target.item.year].filter(Boolean).join(' · '):''
- return <section ref={panel} id="notifications-panel" className="notifications-panel" aria-labelledby="notifications-title" tabIndex={-1} onScroll={onScroll}>
-  <div className="notifications-head"><h2 id="notifications-title">Bildirimler</h2><button type="button" className="icon-button" aria-label="Kapat" onClick={onClose}><X aria-hidden="true"/></button></div>
+ return <>
+  <div className="drawer-backdrop" aria-hidden="true" onClick={onClose}/>
+  <section ref={panel} id="notifications-panel" className="notifications-panel" aria-labelledby="notifications-title" tabIndex={-1} onScroll={onScroll}>
+  <div className="notifications-head"><h2 id="notifications-title">Bildirimler</h2><button type="button" className="icon-button" aria-label="Bildirimler panelini kapat" onClick={onClose}><X aria-hidden="true"/></button></div>
   {error&&<p role="alert" className="auth-error">{error}</p>}
   <div className="toolbar">
    <div className="chip-row" role="group" aria-label="Bildirim listeleri">
@@ -95,4 +97,5 @@ export default function NotificationsDialog({onRead,onFriend,counts,onClose}){
   </>}
   {busy&&tab==='personal'&&<p role="status" className="notifications-status">Yükleniyor…</p>}
  </section>
+ </>
 }
