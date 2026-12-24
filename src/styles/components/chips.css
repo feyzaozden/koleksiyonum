@@ -28,4 +28,5 @@
 .item-cover.is-placeholder { place-items: stretch; container-type: inline-size; }
 .item-cover-text { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-1); min-width: 0; padding: 10%; }
 .item-cover-text strong { font-size: clamp(.625rem, 14cqi, 1.125rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+@container (max-width: 64px) { .item-cover-text { padding: 8%; } .item-cover-text small { display: none; } }
 .item-cover-text small { font-size: clamp(.5rem, 9cqi, .75rem); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

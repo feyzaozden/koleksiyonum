@@ -114,8 +114,10 @@
   .workspace-friends { padding: var(--space-4); }
   .workspace-top { flex-wrap: wrap; padding: var(--space-3) var(--space-4); }
   .workspace-title { order: 2; flex-basis: 100%; }
-  .workspace-top-actions { flex: 1 1 auto; }
-  .workspace-search { flex: 1 1 auto; width: auto; }
+  /* Menü ve ikonlar ilk satırda; arama varsa ikinci satırın tamamını, başlık üçüncüyü alır. */
+  .workspace-top-actions { display: contents; }
+  .workspace-top-actions > .top-button:first-of-type { margin-left: auto; }
+  .workspace-search { order: 1; flex: 1 1 100%; width: auto; }
     .workspace-home, .workspace-library, .workspace-subpage { padding: var(--space-3) var(--space-4) var(--space-5); }
   .workspace-footer { margin: auto var(--space-4) 0; padding: var(--space-4) 0; }
   .workspace-source-panel { right: auto; left: 0; }
