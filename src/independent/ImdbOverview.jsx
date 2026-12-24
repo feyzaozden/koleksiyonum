@@ -4,6 +4,7 @@ import { formatRating } from '../utils/format'
 import { loadFriends, loadFriendItems } from './friendCollections'
 import { MusicCover } from './MusicSearch'
 import { Chip, ItemCover, Rating, SearchField, Select } from '../components/ui'
+import ItemNote from '../components/ItemNote'
 
 export default function ImdbOverview({ items, user }) {
   const [shared, setShared] = useState([])
@@ -74,7 +75,7 @@ export default function ImdbOverview({ items, user }) {
           <ul className="rank-notes">{entries.map(entry => <li className="rank-note" key={entry.owner.id}>
             <strong>@{entry.owner.username}</strong>
             <Rating value={entry.rating} />
-            {entry.note && <p>{entry.note}</p>}
+            {entry.note && <ItemNote note={entry.note} />}
           </li>)}</ul>
         </div>
       </li>

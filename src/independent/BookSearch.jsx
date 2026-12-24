@@ -43,7 +43,7 @@ export default function BookSearch({ onSelect, disabled, initialQuery = '' }) {
 
   return <section className="movie-search" aria-label="Kitap arama" onKeyDown={event => event.stopPropagation()}>
     <div className="movie-search-heading"><label htmlFor={queryId}>Kitap ara</label></div>
-    <input ref={input} id={queryId} type="search" placeholder="Kitap ya da yazar adı yaz… Örn. Kürk Mantolu Madonna" maxLength={100}
+    <input ref={input} id={queryId} type="search" placeholder="Kitap ya da yazar adı yaz…" maxLength={100}
       autoComplete="off" value={query} disabled={disabled} onChange={event => { setQuery(event.target.value); setPicked('') }} />
     <div role="status" aria-live="polite">
       {loading ? 'Kitaplar aranıyor…' : picked}

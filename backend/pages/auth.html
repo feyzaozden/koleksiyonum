@@ -217,7 +217,7 @@ h1, h2, h3, p { margin: 0; }
 #message.is-error { background: var(--danger-soft); color: var(--danger-text); }
 form { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
 label { display: grid; gap: var(--space-2); min-width: 0; font-size: var(--text-sm); font-weight: 500; color: var(--text-muted); }
-.forgot { justify-self: start; margin-top: calc(var(--space-2) * -1); color: var(--text-muted); font-weight: 500; }
+.forgot { justify-self: start; display: inline-flex; align-items: center; min-height: var(--pill-h); margin-block: calc(var(--space-2) * -2) calc(var(--space-2) * -1); color: var(--text-muted); font-weight: 500; }
 .forgot:hover { color: var(--text) !important; }
 input { width: 100%; min-width: 0; height: var(--control-h); padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--radius-md); background: var(--bg); font-size: var(--text-sm); transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
 input:hover { border-color: var(--line-strong); }

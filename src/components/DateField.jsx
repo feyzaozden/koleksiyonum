@@ -70,7 +70,7 @@ export default function DateField({ value, onChange, label, min, max, calendarMi
       {['Gün', 'Ay', 'Yıl'].map((part, index) => <span className="date-segment" key={part}>
         {index > 0 && <span className="date-separator" aria-hidden="true">/</span>}
         <input ref={(element) => { inputs.current[index] = element }} type="text" aria-label={`${label}: ${part}`} inputMode="numeric" autoComplete="off"
-          placeholder={index === 2 ? 'yyyy' : index === 1 ? 'mm' : 'dd'} maxLength={index === 2 ? 4 : 2}
+          placeholder={index === 2 ? 'yyyy' : index === 1 ? 'aa' : 'gg'} maxLength={index === 2 ? 4 : 2}
           value={parts[index] || ''} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
           onFocus={(event) => { event.target.select(); setCalendarOpen(false) }}
           onChange={(event) => updatePart(index, event.target.value)}
