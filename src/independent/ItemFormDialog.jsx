@@ -67,7 +67,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
   return <dialog ref={dialog} className="add-item-dialog" aria-labelledby="manual-item-title"
     onCancel={event => { event.preventDefault(); if (!saving.current) onClose() }}
     onClick={event => { if (event.target === event.currentTarget && !saving.current) { const rect = dialog.current.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose() } }}>
-    <div className="add-item-dialog-heading"><h2 id="manual-item-title">{TABS[category].label} {item ? 'düzenle' : 'ekle'}</h2><button type="button" onClick={onClose} disabled={busy} aria-label="Kapat"><X aria-hidden="true" /></button></div>
+    <div className="add-item-dialog-heading"><h2 id="manual-item-title">{TABS[category].label} {item ? 'düzenle' : 'ekle'}</h2><button type="button" className="icon-button" onClick={onClose} disabled={busy} aria-label="Kapat"><X aria-hidden="true" /></button></div>
     <form className="add-form" onSubmit={submit}>
       {((!item && (catalogOnly || category === 'muzik')) || linkable || category === 'kitap') && <div className="catalog-box">
       {(catalogOnly || linkable) && !selected && <CatalogSearch category={category} allowManual={false} posterMode={linkable} initialQuery={linkable ? item.title : ''} onSelect={choose} onPendingChange={setSelecting} disabled={busy || selecting} />}
@@ -78,7 +78,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
       {selected && <p className="catalog-picked"><CircleCheck aria-hidden="true" /><span><strong>{selected.title}</strong> seçildi.</span><button type="button" className="link-button" disabled={busy} onClick={() => { setSelected(null); if (linkable) setForm(previous => ({ ...previous, title: item.title || '', creator: item.creator || '', year: item.year || '' })) }}>{linkable ? 'Seçimi kaldır' : catalogOnly ? (category === 'dizi' ? 'Başka dizi seç' : 'Başka film seç') : 'Seçimi kaldır, elle ekle'}</button></p>}
       <p className="catalog-hint">{linkable ? (selected ? 'Kaydedince poster eklenir; başlık, ' + TABS[category].creatorLabel.toLocaleLowerCase('tr') + ' ve yıl katalogdan gelir. Notun, puanın ve tarihlerin korunur.' : 'Posteri yok mu? Katalogda arayıp doğru kaydı seç.') : category === 'kitap' ? 'Seçince ad, yazar, yıl ve kapak dolar; istersen aşağıda değiştirebilirsin.' : catalogOnly ? 'Listeden seç; başlık, ' + TABS[category].creatorLabel.toLocaleLowerCase('tr') + ' ve yıl kendiliğinden gelir.' : 'Seçince bilgiler kendiliğinden dolar. Bulamazsan aşağıya elle yaz.'}</p>
       </div>}
-      <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}>
+      <fieldset disabled={busy}>
         <div className="form-row form-row-title">
           <label>Başlık<input readOnly={catalogLocked} required maxLength={300} value={form.title} onChange={e => set('title', e.target.value)} /></label>
           <label>{TABS[category].creatorLabel}<input readOnly={catalogLocked} maxLength={300} value={form.creator} onChange={e => set('creator', e.target.value)} /></label>

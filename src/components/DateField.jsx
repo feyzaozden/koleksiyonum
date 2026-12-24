@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { Calendar } from 'lucide-react'
 import { displayDate, dateInputError, parseDate } from '../utils/itemDates'
 import DateCalendar from './DateCalendar'
 
@@ -14,7 +15,7 @@ export default function DateField({ value, onChange, label, min, max, calendarMi
   useLayoutEffect(() => {
     if (!calendarOpen) return
     const anchor = calendarButton.current.closest('.date-field').getBoundingClientRect()
-    const width = Math.min(300, window.innerWidth - 24)
+    const width = Math.min(304, window.innerWidth - 24)
     const height = panel.current.getBoundingClientRect().height
     const below = window.innerHeight - anchor.bottom - 12
     const above = anchor.top - 12
@@ -64,6 +65,7 @@ export default function DateField({ value, onChange, label, min, max, calendarMi
   }
   return <div ref={wrapper} className="date-field-wrapper">
     <div className="date-field date-segments" role="group" aria-label={label}
+      onClick={(event) => { if (event.target === event.currentTarget) inputs.current[0]?.focus() }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setBlurred(true) }}>
       {['Gün', 'Ay', 'Yıl'].map((part, index) => <span className="date-segment" key={part}>
         {index > 0 && <span className="date-separator" aria-hidden="true">/</span>}
@@ -77,10 +79,10 @@ export default function DateField({ value, onChange, label, min, max, calendarMi
           }} />
       </span>)}
       <button ref={calendarButton} className="date-calendar date-calendar-toggle" type="button" aria-label={`${label} için takvim aç`} aria-expanded={calendarOpen} aria-controls={`${id}-calendar`} onClick={() => setCalendarOpen(!calendarOpen)}>
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+        <Calendar aria-hidden="true" />
       </button>
     </div>
-    {calendarOpen && <div ref={panel} className="date-picker-popup" style={placement || { visibility: 'hidden', width: Math.min(300, window.innerWidth - 24) }} id={`${id}-calendar`} onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setCalendarOpen(false); calendarButton.current?.focus({ preventScroll: true }) } }}>
+    {calendarOpen && <div ref={panel} className="date-picker-popup" style={placement || { visibility: 'hidden', width: Math.min(304, window.innerWidth - 24) }} id={`${id}-calendar`} onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setCalendarOpen(false); calendarButton.current?.focus({ preventScroll: true }) } }}>
       <DateCalendar value={iso} min={calendarMin} max={max} onSelect={(date) => { onChange(displayDate(date)); setBlurred(false); setCalendarOpen(false); calendarButton.current?.focus({ preventScroll: true }) }} />
     </div>}
     {error && <small id={`${id}-error`} className="date-field-error" role="alert">{error}</small>}

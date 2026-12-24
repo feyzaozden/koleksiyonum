@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { localToday } from '../utils/itemDates'
+import { Select } from './ui'
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
 
@@ -23,12 +24,12 @@ export default function DateCalendar({ value, min, max, onSelect }) {
   }
   return <div className="date-picker-panel" role="group" aria-label="Takvim" onKeyDown={(event) => { if (event.key === 'Enter') { event.stopPropagation(); if (event.target.tagName !== 'BUTTON') event.preventDefault() } }}>
     <div className="date-picker-toolbar">
-      <button type="button" aria-label="Önceki ay" disabled={!validYear || (year === 1 && month === 1)} onClick={() => moveMonth(-1)}><ChevronLeft aria-hidden="true" /></button>
-      <select aria-label="Takvim ayı" value={month} onChange={(event) => setMonth(Number(event.target.value))}>
+      <button type="button" className="date-picker-nav" aria-label="Önceki ay" disabled={!validYear || (year === 1 && month === 1)} onClick={() => moveMonth(-1)}><ChevronLeft aria-hidden="true" /></button>
+      <Select aria-label="Takvim ayı" value={month} onChange={(event) => setMonth(Number(event.target.value))}>
         {MONTHS.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
-      </select>
+      </Select>
       <input aria-label="Takvim yılı" type="text" inputMode="numeric" maxLength={4} value={year || ''} onChange={(event) => { if (/^\d*$/.test(event.target.value)) setYear(Number(event.target.value)) }} />
-      <button type="button" aria-label="Sonraki ay" disabled={!validYear || (year === 9999 && month === 12)} onClick={() => moveMonth(1)}><ChevronRight aria-hidden="true" /></button>
+      <button type="button" className="date-picker-nav" aria-label="Sonraki ay" disabled={!validYear || (year === 9999 && month === 12)} onClick={() => moveMonth(1)}><ChevronRight aria-hidden="true" /></button>
     </div>
     {validYear ? <div className="date-picker-grid">
       {['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pa'].map((day) => <span key={day} aria-hidden="true">{day}</span>)}
@@ -36,7 +37,7 @@ export default function DateCalendar({ value, min, max, onSelect }) {
       {Array.from({ length: count }, (_, index) => {
         const day = index + 1
         const iso = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-        return <button key={iso} type="button" aria-label={`${day} ${MONTHS[month - 1]} ${year}`} aria-pressed={iso === value}
+        return <button key={iso} type="button" className="date-picker-day" aria-label={`${day} ${MONTHS[month - 1]} ${year}`} aria-pressed={iso === value}
           disabled={Boolean((min && iso < min) || (max && iso > max))} onClick={() => onSelect(iso)}>{day}</button>
       })}
     </div> : <p role="status">Geçerli bir yıl gir.</p>}
