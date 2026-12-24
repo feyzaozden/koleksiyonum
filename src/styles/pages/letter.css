@@ -1,0 +1,71 @@
+/* Aylık mektup: Ana sayfadaki zarf kartı ve açılan mektup penceresi */
+
+/* Zarf çizimi: arka yüz, ön cep, kapak ve mühür. Renkler gri tonlardan; koyu modda kendiliğinden koyulaşır. */
+.letter-envelope { position: relative; display: block; width: min(420px, 100%); aspect-ratio: 3 / 2; flex: none; perspective: 900px; }
+.letter-envelope.is-small { width: 132px; }
+.letter-envelope-back { position: absolute; inset: 0; border-radius: var(--radius-md); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.letter-envelope-front { position: absolute; inset: auto 0 0; height: 62%; border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--line-strong); clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); }
+.letter-envelope-flap { position: absolute; inset: 0 0 auto; height: 58%; border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--line-dashed); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform calc(var(--dur) * 2) var(--ease); }
+.letter-envelope-seal { position: absolute; left: 50%; top: 52%; width: var(--space-5); height: var(--space-5); margin: calc(var(--space-5) / -2); border-radius: var(--radius-pill); background: var(--accent); transition: opacity var(--dur) var(--ease); }
+.letter-envelope.is-small .letter-envelope-seal { width: var(--space-4); height: var(--space-4); margin: calc(var(--space-4) / -2); }
+
+/* Ana sayfa kartı */
+.letter-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
+.letter-card-body { flex: 1 1 260px; min-width: 0; }
+.letter-card-meta { color: var(--text-muted); font-size: var(--text-sm); font-weight: 600; }
+.letter-card h2 { margin-top: var(--space-1); font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
+.letter-card-teaser { margin-top: var(--space-2); color: var(--text-muted); font-size: var(--text-sm); line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.letter-card-button { flex: none; }
+@media (max-width: 520px) {
+  .letter-card { gap: var(--space-4); padding: var(--space-4); }
+  .letter-card .letter-envelope.is-small { width: 96px; }
+  .letter-card-button { width: 100%; }
+}
+
+/* Pencere: zemin saydam; önce zarf, sonra kâğıt görünür */
+.letter-dialog { width: min(560px, calc(100vw - 28px)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: transparent; color: var(--text); overflow: visible; }
+.letter-dialog::backdrop { background: var(--backdrop); }
+.letter-dialog[open] { animation: rise-in var(--dur) var(--ease); }
+.letter-stage { display: grid; place-items: center; }
+.letter-stage > * { grid-area: 1 / 1; }
+.letter-sealed { display: grid; justify-items: center; gap: var(--space-5); width: 100%; }
+.letter-sealed .letter-envelope { width: min(420px, 100%); }
+.letter-sealed-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.letter-sealed-actions .btn-cancel { background: var(--surface); }
+
+/* Açılış: kapak döner, mühür kaybolur, zarf aşağı iner; kâğıt yukarı çıkar */
+.letter-dialog.is-opening .letter-envelope-flap { transform: rotateX(180deg); }
+.letter-dialog.is-opening .letter-envelope-seal { opacity: 0; }
+.letter-dialog.is-opening .letter-sealed { animation: letter-sink calc(var(--dur) * 2) var(--ease) var(--dur) forwards; }
+.letter-dialog.is-opening .letter-paper { animation: letter-rise calc(var(--dur) * 2) var(--ease) calc(var(--dur) * 2) both; }
+@keyframes letter-sink { to { opacity: 0; transform: translateY(var(--space-7)); } }
+@keyframes letter-rise { from { opacity: 0; transform: translateY(var(--space-7)); } }
+
+/* Kâğıt */
+.letter-paper { position: relative; display: flex; flex-direction: column; gap: var(--space-4); width: 100%; max-height: min(860px, calc(100dvh - 32px)); overflow: auto; padding: var(--space-6) var(--space-6) var(--space-5); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-lift); font-size: var(--text-base); line-height: 1.6; }
+.letter-paper p { overflow-wrap: anywhere; }
+.letter-close { position: absolute; top: var(--space-3); right: var(--space-3); }
+.letter-date { color: var(--text-muted); font-size: var(--text-sm); }
+.letter-greeting { margin-top: calc(var(--space-2) * -1); padding-right: var(--space-7); font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
+.letter-subtitle { margin-top: var(--space-1); font-size: var(--text-base); font-weight: 600; }
+.letter-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.letter-fact { display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-2); line-height: 1.4; }
+.letter-fact small { color: var(--text-muted); font-size: var(--text-xs); }
+.letter-fact strong { overflow-wrap: anywhere; }
+.letter-fact > span { color: var(--text-muted); font-size: var(--text-sm); }
+.letter-fact.is-wide > span { color: var(--text); font-size: var(--text-base); }
+.letter-waiting { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+.letter-waiting-row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-radius: var(--radius-md); background: var(--surface-2); }
+.letter-waiting-cover { width: 36px; height: 54px; flex: none; border-radius: var(--radius-sm); }
+.letter-waiting-cover.is-square { height: 36px; }
+.letter-waiting-cover .item-cover-text { display: none; }
+.letter-waiting-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: 600; }
+.letter-sign { margin-top: var(--space-1); }
+.letter-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.letter-actions .btn-save { flex: 1 1 200px; }
+@media (max-width: 520px) {
+  .letter-paper { padding: var(--space-5) var(--space-4) var(--space-4); }
+  .letter-facts { grid-template-columns: minmax(0, 1fr); }
+  .letter-actions > * { flex: 1 1 100%; }
+}
+.letter-greeting, .letter-fact strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

@@ -12,6 +12,7 @@ import { createFavorites } from './favorites.js'
 import { createContent } from './content.js'
 import { createActivity } from './activity.js'
 import { createAccountControls } from './accountControls.js'
+import { createLetters } from './letters.js'
 
 export function createApp(pool, options = {}) {
   const auth = options.origin ? createAuth(pool, options) : null
@@ -26,6 +27,7 @@ export function createApp(pool, options = {}) {
   const content = options.origin ? createContent(pool, options) : null
   const activity = options.origin ? createActivity(pool, options) : null
   const accountControls = options.origin ? createAccountControls(pool, options) : null
+  const letters = options.origin ? createLetters(pool, options) : null
   return createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
@@ -35,6 +37,7 @@ export function createApp(pool, options = {}) {
     if (path.startsWith('/api/collection/activity/') && activity) return activity(req,res,path)
     if (path.startsWith('/api/collection/accounts/') && accountControls) return accountControls(req,res,path)
     if (path.startsWith('/api/collection/content/') && content) return content(req,res,path)
+    if (path.startsWith('/api/collection/letters/') && letters) return letters(req,res,path)
     if (path.startsWith('/api/collection/favorites/') && favorites) return favorites(req,res,path)
     if (path.startsWith('/api/collection/playlists/') && playlists) return playlists(req,res,path)
     if (path.startsWith('/api/collection/music/') && music) return music(req,res,path)

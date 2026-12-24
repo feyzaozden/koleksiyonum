@@ -3,12 +3,13 @@ import { markNotificationRead, notificationText, readNotifications } from './not
 import ItemEngagement from './ItemEngagement'
 import useEngagement from './useEngagement'
 import Announcements from './Announcements'
-import { ArrowLeft, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus, X } from 'lucide-react'
+import { ArrowLeft, Mail, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus, X } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { Chip, DateText, ItemCover, Rating } from '../components/ui'
 import { t } from '../i18n/index.js'
 
 function kindIcon(entry){
+ if(entry.kind==='letter')return Mail
  if(entry.kind==='comment'||entry.kind==='reply')return MessageCircle
  if(entry.kind==='friend'||entry.kind==='friend_request')return UserPlus
  return entry.reaction===1?ThumbsUp:ThumbsDown
@@ -18,7 +19,7 @@ function Message({entry}){
  return notificationText(entry).split(/“(.+?)”/).map((part,index)=>index%2?<strong key={index}>{part}</strong>:part)
 }
 
-export default function NotificationsDialog({onRead,onFriend,counts,onClose}){
+export default function NotificationsDialog({onRead,onFriend,onLetter,counts,onClose}){
  const panel=useRef(null),closeRef=useRef(onClose)
  closeRef.current=onClose
  const [tab,setTab]=useState('personal'),[newsReload,setNewsReload]=useState(0)
@@ -48,6 +49,7 @@ export default function NotificationsDialog({onRead,onFriend,counts,onClose}){
  const open=entry=>run(async()=>{
   const data=await readNotifications('target',{id:entry.id})
   await mark(entry)
+  if(data.kind==='letter'){onLetter(data.letter_id);return}
   if(data.kind==='friend'||data.kind==='friend_request'){onFriend(data.kind==='friend'?{id:data.profile_id}:null);return}
   setTarget(data)
  })

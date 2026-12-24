@@ -570,4 +570,15 @@ export default {
   'Koyu': 'Dark',
   'Sistem': 'System',
   'Cihazının ayarına göre': 'Follows your device',
+  // Aylık mektup
+  'Aylık mektup': 'Monthly letter',
+  'Mektubu aç': 'Open the letter',
+  'Tekrar oku': 'Read again',
+  'Zarfı aç': 'Open the envelope',
+  'Sitede ve e-postayla': 'On the site and by e-mail',
+  'Zarf, zil bildirimi ve e-posta': 'Envelope, bell notification and e-mail',
+  'Yalnızca sitede': 'On the site only',
+  'Zarf ve zil bildirimi': 'Envelope and bell notification',
+  'Kapalı': 'Off',
+  'Mektup hazırlanmaz': 'No letter is prepared',
 }

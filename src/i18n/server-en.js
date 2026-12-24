@@ -193,4 +193,8 @@ export default {
   'Bildirimler yüklenemedi. Tekrar dene.': 'Notifications could not be loaded. Try again.',
   'Bildirim bulunamadı.': 'Notification not found.',
   'Çok sık ziyaret bildirimi.': 'Too many visit reports.',
+  'Mektup yüklenemedi. Tekrar dene.': 'The letter could not be loaded. Try again.',
+  'Mektup bulunamadı.': 'Letter not found.',
+  'Geçersiz mektup.': 'Invalid letter.',
+  'Geçersiz mektup ayarı.': 'Invalid letter setting.',
 }

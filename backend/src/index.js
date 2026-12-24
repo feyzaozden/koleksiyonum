@@ -1,6 +1,7 @@
 import pg from 'pg'
 import { createApp } from './app.js'
 import { createResendMail } from './resend-mail.js'
+import { startLetterSchedule } from './letters.js'
 
 for (const name of ['PGHOST', 'PGDATABASE', 'PGUSER', 'PGPASSWORD']) {
   if (!process.env[name]) throw new Error(`Missing configuration: ${name}`)
@@ -19,7 +20,9 @@ const app = createApp(pool, { origin: process.env.AUTH_ORIGIN, allowLocalRegistr
 app.requestTimeout = 30000
 app.headersTimeout = 10000
 app.listen(3000, '0.0.0.0', () => console.log('Independent backend listening on port 3000'))
+const stopLetters = startLetterSchedule(pool)
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {
+  stopLetters()
   app.close(async () => { await pool.end(); process.exit(0) })
   setTimeout(() => process.exit(1), 8000).unref()
 })

@@ -1,8 +1,10 @@
 import { request } from './client.js'
 import { t } from '../i18n/index.js'
+import { letterTitle } from '../utils/letterText.js'
 export const readNotifications=(op,data={},signal)=>request('/api/collection/notifications/'+op+'?'+new URLSearchParams(data),signal)
 export const markNotificationRead=id=>request('/api/collection/notifications/read',undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
 export function notificationText(entry){
+ if(entry.kind==='letter')return letterTitle(entry.period)+'.'
  const who=entry.username?'@'+entry.username:t('Bir kişi')
  const title=entry.title||t('İçeriğin')
  if(entry.kind==='friend_request')return t('{who} sana arkadaşlık isteği gönderdi.', { who })

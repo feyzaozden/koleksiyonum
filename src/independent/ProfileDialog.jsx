@@ -4,6 +4,7 @@ import { request } from './client'
 import PasswordForm from './PasswordForm'
 import PrivacyForm from './PrivacyForm'
 import LanguageForm from './LanguageForm'
+import LetterForm from './LetterForm'
 import ThemeMenu from './ThemeMenu'
 import MyComments from './MyComments'
 import AdminContent from './AdminContent'
@@ -109,6 +110,7 @@ export default function ProfileDialog({ onSaved }) {
     {profile && <PrivacyForm profile={profile} disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} onSaved={saved => { setProfile(previous => ({ ...previous, is_public:saved.is_public, revision:saved.revision })); onSaved(saved) }} />}
     {profile && <ThemeMenu disabled={busy} />}
     {profile && <LanguageForm disabled={busy} />}
+    {profile && <LetterForm disabled={busy} />}
     {profile && <PasswordForm disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <MyComments disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <AdminContent disabled={busy} onBusyChange={value=>{locked.current=value;setBusy(value)}}/>}

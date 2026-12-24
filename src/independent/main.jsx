@@ -32,6 +32,8 @@ import Favorites from './Favorites'
 import PolicyPage from './PolicyDialog'
 import useSiteVisit from './useSiteVisit'
 import ThemeMenu from './ThemeMenu'
+import { LetterCard, LetterDialog } from './Letter'
+import { readLetter } from './letterClient'
 import { lang, setLang, t } from '../i18n/index.js'
 
 function CollectionApp() {
@@ -91,6 +93,15 @@ function CollectionApp() {
     finally{favoriteLock.current=false;setFavoriteBusy(false)}
   }
   const notifications = useNotificationCount(Boolean(user))
+  // Aylık mektup: Ana sayfadaki zarf son mektubu gösterir; zilden de aynı pencere açılır.
+  const [latestLetter, setLatestLetter] = useState(null), [letterView, setLetterView] = useState(null)
+  useEffect(() => {
+    if (!user?.id) { setLatestLetter(null); return }
+    const controller = new AbortController()
+    readLetter('latest', {}, controller.signal).then(data => { if (!controller.signal.aborted) setLatestLetter(data.letter) }).catch(() => {})
+    return () => controller.abort()
+  }, [user?.id])
+  const openLetter = id => readLetter('get', { id }).then(data => setLetterView(data.letter)).catch(() => {})
   useSiteVisit(user?.id)
   function reload() { setEditor(null); setDeleting(null); setAttempt(value => value + 1) }
   // cover: kitap formunda seçilen Open Library kapak numarası (null = kapak yok, undefined = dokunulmadı).
@@ -215,7 +226,7 @@ function CollectionApp() {
         <button type="button" className="top-button top-icon-button" aria-label={t('Arkadaşlar')} aria-expanded={friendsOpen} aria-controls={friendsOpen ? 'workspace-friends' : undefined} onClick={() => { setNotificationsOpen(false); setFriendsOpen(value => !value) }}><WorkspaceIcon name="friends" /></button>
         <div className="notifications-anchor">
           <button type="button" className="top-button top-icon-button" aria-label={unread ? t('Bildirimler, {count} okunmamış', { count: notifications.count }) : t('Bildirimler')} aria-expanded={notificationsOpen} aria-controls={notificationsOpen ? 'notifications-panel' : undefined} onClick={() => { setFriendsOpen(false); setNotificationsOpen(value => !value) }}><WorkspaceIcon name="bell" />{unread && <span className="unread-dot" />}</button>
-          {notificationsOpen && <NotificationsDialog counts={notifications.counts} onRead={notifications.refresh} onFriend={person => { setNotificationsOpen(false); openFriend(person) }} onClose={() => setNotificationsOpen(false)} />}
+          {notificationsOpen && <NotificationsDialog counts={notifications.counts} onRead={notifications.refresh} onLetter={id => { setNotificationsOpen(false); openLetter(id) }} onFriend={person => { setNotificationsOpen(false); openFriend(person) }} onClose={() => setNotificationsOpen(false)} />}
         </div>
         <ThemeMenu compact />
       </div>}
@@ -226,6 +237,7 @@ function CollectionApp() {
     </div>}
     {page === 'ranking' && (user ? <ImdbOverview items={items} user={user} /> : <section className="workspace-home">{loading ? <p>{t('Yükleniyor…')}</p> : <a href="/auth#giris">{t('Giriş yap')}</a>}</section>)}
     {page === 'home' && <section className="workspace-home" aria-label={t('Ana Sayfa')}>
+      {user && !loading && !error && <LetterCard letter={latestLetter} onOpen={setLetterView} />}
       {loading ? <p role="status">{t('Koleksiyon yükleniyor…')}</p> : error ? <p role="alert">
         {error.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" onClick={reload}>{t('Tekrar dene')}</button>}
       </p> : <RecentCarousel items={items} onOpen={item => {
@@ -266,6 +278,9 @@ function CollectionApp() {
     {editor && <ItemFormDialog category={editor.category} item={editor.item} onClose={() => setEditor(null)} onSave={save} onReload={reload} />}
     {deleting && <DeleteConfirm item={deleting} onCancel={() => setDeleting(null)} onConfirm={remove} />}
 {page === 'profile' && user && <ProfileDialog onSaved={profile => setUser(previous => ({ ...previous, ...profile }))} />}
+{letterView && <LetterDialog key={letterView.id} letter={letterView} name={user?.display_name || user?.username || ''}
+  onOpened={opened => setLatestLetter(previous => previous && previous.id === opened.id ? opened : previous)}
+  onGo={() => { setLetterView(null); location.hash = 'koleksiyonum' }} onClose={() => setLetterView(null)} />}
 {page === 'discover' && user && <SocialDialog />}
 {friendId && user && <FriendProfile key={friendId} userId={friendId} focusItem={friendItem} openComments={friendExtra === 'yorumlar'} onTitle={setProfileTitle} />}
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}

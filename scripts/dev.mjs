@@ -26,6 +26,7 @@ const dataDir = process.env.LOCALAPPDATA
 const env = loadEnv('development', rootDir, '')
 for (const key of ['TMDB_READ_ACCESS_TOKEN', 'YOUTUBE_API_KEY']) if (env[key] && !process.env[key]) process.env[key] = env[key]
 const { createApp } = await import('../backend/src/app.js')
+const { startLetterSchedule } = await import('../backend/src/letters.js')
 
 async function openDatabase() {
   await mkdir(dataDir, { recursive: true })
@@ -80,6 +81,8 @@ await db.exec('SET ROLE collection_app')
 const pool = { query: async (...args) => { const result = await db.query(...args); return { ...result, rowCount: result.rows.length || result.affectedRows || 0 } } }
 const backend = createApp(pool, { origin, allowLocalRegistration: true, requireEmailVerification: false, localRehearsal: true })
 const handleBackend = backend.listeners('request')[0]
+// Aylık mektup: canlıdaki gibi dakikada bir zamanı gelen mektuplara bakar.
+startLetterSchedule(pool)
 
 const server = createServer()
 const vite = await createVite({
