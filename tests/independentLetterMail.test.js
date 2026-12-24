@@ -33,7 +33,7 @@ test('letter e-mails: started items, quiet months skipped, one-click unsubscribe
    await db.query('INSERT INTO collection.profiles(id,username,display_name) VALUES($1,$2,$2)',[id,`mail${n}`])
    await db.query('INSERT INTO accounts.sessions(token_hash,user_id) VALUES($1,$2)',[createHash('sha256').update(tokens[n]).digest('hex'),id])
   }
-  const [a,quiet,siteOnly,english]=ids
+  const [a,,siteOnly,english]=ids // ikinci kişi: hiç içeriği yok (sessiz ay)
   await db.query("UPDATE collection.profiles SET letter_mode='site' WHERE id=$1",[siteOnly])
   await db.query("UPDATE collection.profiles SET lang='en' WHERE id=$1",[english])
   await db.query('INSERT INTO collection.admins(user_id) VALUES($1)',[a])
