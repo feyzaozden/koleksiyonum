@@ -4,6 +4,7 @@ import { request } from './client'
 import PasswordForm from './PasswordForm'
 import PrivacyForm from './PrivacyForm'
 import LanguageForm from './LanguageForm'
+import ThemeMenu from './ThemeMenu'
 import MyComments from './MyComments'
 import AdminContent from './AdminContent'
 import { Avatar } from '../components/ui'
@@ -106,6 +107,7 @@ export default function ProfileDialog({ onSaved }) {
     </fieldset><div className="modal-actions"><button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>{t('Vazgeç')}</button><button type="submit" className="btn-save" disabled={busy}>{busy ? t('Kaydediliyor…') : t('Kaydet')}</button></div></form>}
     {error && <div className="auth-error" role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>{profile ? t('Değişikliklerden vazgeç ve güncel profili yükle') : t('Tekrar dene')}</button>}</div>}
     {profile && <PrivacyForm profile={profile} disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} onSaved={saved => { setProfile(previous => ({ ...previous, is_public:saved.is_public, revision:saved.revision })); onSaved(saved) }} />}
+    {profile && <ThemeMenu disabled={busy} />}
     {profile && <LanguageForm disabled={busy} />}
     {profile && <PasswordForm disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <MyComments disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}

@@ -40,3 +40,9 @@ export function tn(count, text, vars) {
   const one = text + '|1'
   return count === 1 && Object.hasOwn(dictionary, one) ? t(one, vars) : t(text, vars)
 }
+
+/** Aynı Türkçe kelimenin bağlama göre farklı çevirisi: sözlükte "metin|bağlam" varsa o kullanılır ("Açık|tema" = Light). */
+export function tc(context, text, vars) {
+  const key = text + '|' + context
+  return Object.hasOwn(dictionary, key) ? t(key, vars) : t(text, vars)
+}

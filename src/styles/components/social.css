@@ -36,7 +36,7 @@
 .discussion-compose:focus-within { outline: 1px solid var(--accent); outline-offset: -1px; }
 .discussion-compose textarea { flex: 1; min-width: 0; min-height: var(--pill-h); max-height: 160px; padding: 7px 0; border: 0; border-radius: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--text-sm); line-height: 1.55; resize: none; overflow-y: auto; outline: none; box-shadow: none; }
 .discussion-compose textarea:focus, .discussion-compose textarea:focus-visible { outline: none; box-shadow: none; }
-.discussion-send { display: grid; place-items: center; flex: none; width: var(--pill-h); height: var(--pill-h); padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--accent); color: var(--text-on-dark); transition: background var(--dur) var(--ease); }
+.discussion-send { display: grid; place-items: center; flex: none; width: var(--pill-h); height: var(--pill-h); padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--accent); color: var(--text-on-accent); transition: background var(--dur) var(--ease); }
 .discussion-send:hover:not(:disabled) { background: var(--accent-hover); }
 .discussion-send:disabled { background: var(--accent-soft); color: var(--text-muted); cursor: default; }
 .discussion-send .lucide { width: 16px; height: 16px; }

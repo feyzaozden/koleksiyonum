@@ -9,7 +9,7 @@
   font-family: var(--font); font-size: var(--text-sm); font-weight: 600; line-height: 1.2; white-space: nowrap; text-decoration: none;
   transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
-.btn-add, .btn-save, .auth-btn { border-color: var(--accent); background: var(--accent); color: var(--text-on-dark); }
+.btn-add, .btn-save, .auth-btn { border-color: var(--accent); background: var(--accent); color: var(--text-on-accent); }
 .btn-add:hover:not(:disabled), .btn-save:hover:not(:disabled), .auth-btn:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); }
 .btn-cancel:hover:not(:disabled), .progress-primary:hover:not(:disabled), :where(.workspace) button:not([class]):hover:not(:disabled) { background: var(--accent-soft); }
 .workspace-content > section > .btn-cancel, .toolbar .btn-cancel { background: var(--surface); }

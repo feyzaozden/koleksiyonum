@@ -562,4 +562,12 @@ export default {
   ' yorum|1': ' comment',
   '{n} şarkı|1': '1 song',
   '{n} şarkı · {names}|1': '1 song · {names}',
+
+  // Görünüm (koyu mod)
+  'Görünüm': 'Appearance',
+  'Görünüm: {mode}': 'Appearance: {mode}',
+  'Açık|tema': 'Light',
+  'Koyu': 'Dark',
+  'Sistem': 'System',
+  'Cihazının ayarına göre': 'Follows your device',
 }

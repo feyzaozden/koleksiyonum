@@ -71,7 +71,7 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
 .favorite-choice-art { position: relative; display: block; margin-bottom: var(--space-1); }
 .favorite-choice-cover, .favorite-picker-grid .music-cover { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: var(--radius-sm); }
 .favorite-picker-grid.is-square .music-cover { aspect-ratio: 1; }
-.favorite-choice-add { position: absolute; right: var(--space-2); bottom: var(--space-2); display: grid; place-items: center; width: var(--pill-h); height: var(--pill-h); border-radius: 50%; background: var(--accent); color: var(--text-on-dark); opacity: 0; transition: opacity var(--dur) var(--ease); }
+.favorite-choice-add { position: absolute; right: var(--space-2); bottom: var(--space-2); display: grid; place-items: center; width: var(--pill-h); height: var(--pill-h); border-radius: 50%; background: var(--accent); color: var(--text-on-accent); opacity: 0; transition: opacity var(--dur) var(--ease); }
 .favorite-choice-add .lucide { width: 18px; height: 18px; }
 .favorite-choice:hover:not(:disabled) .favorite-choice-add, .favorite-choice:focus-visible .favorite-choice-add { opacity: 1; }
 .favorite-choice > strong { font-size: var(--text-sm); font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
@@ -102,7 +102,7 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
 .monthly-picker-year .icon-button { width: 36px; height: 36px; }
 .monthly-picker-months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin-top: var(--space-2); }
 .monthly-picker-months button { height: 36px; border: 0; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--text-sm); }
-.monthly-picker-months button[aria-pressed="true"] { background: var(--accent); color: var(--text-on-dark); font-weight: 600; }
+.monthly-picker-months button[aria-pressed="true"] { background: var(--accent); color: var(--text-on-accent); font-weight: 600; }
 .monthly-summary { margin-top: var(--space-1); color: var(--text-muted); font-size: var(--text-sm); }
 .monthly-body { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-4); }
 .monthly-calendar { flex: 0 0 236px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; align-content: start; }
@@ -113,8 +113,8 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
 .monthly-day.has-activity::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
 .monthly-day.has-activity:hover { background: var(--surface-2); }
 .monthly-day.is-today { box-shadow: inset 0 0 0 1.5px var(--accent); }
-.monthly-day[aria-pressed="true"] { background: var(--accent); color: var(--text-on-dark); }
-.monthly-day[aria-pressed="true"]::after { background: var(--text-on-dark); }
+.monthly-day[aria-pressed="true"] { background: var(--accent); color: var(--text-on-accent); }
+.monthly-day[aria-pressed="true"]::after { background: var(--text-on-accent); }
 .monthly-list { flex: 1 1 240px; min-width: 0; }
 .monthly-list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 28px; font-size: var(--text-sm); }
 .monthly-list ul { list-style: none; }

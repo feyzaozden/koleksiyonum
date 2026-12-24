@@ -3,6 +3,8 @@
    Bileşen CSS'inde #hex, rgb() veya sabit renk yazılmaz. */
 
 :root {
+  color-scheme: light;
+
   /* Zemin ve yüzeyler: açık gri zemin üstünde beyaz, yuvarlak kutular */
   --bg: #f2f3f5;             /* sayfa zemini ve sol menü */
   --surface: #ffffff;        /* kutular, kartlar, paneller */
@@ -20,7 +22,8 @@
   --text: #111318;
   --text-muted: #4f535c;     /* beyaz ve gri zeminde en az 7:1 */
   --text-faint: #9a9da5;     /* yalnızca etkin olmayan öğe (gelecek günler); bilgi taşıyan metinde kullanma */
-  --text-on-dark: #ffffff;
+  --text-on-dark: #ffffff;   /* renkli kapak ve kaydırmalı kart üstündeki yazı; iki modda da beyaz */
+  --text-on-accent: #ffffff; /* --accent zeminli buton, sekme ve çip üstündeki yazı; koyu modda koyulaşır */
   --star: #e0a100;           /* puan yıldızı (dekoratif; yanında her zaman "7/10" yazar) */
 
   /* İçerik renkleri: kapağı olmayan içeriğin yer tutucusu ve kaydırmalı kartın zemini.
@@ -74,6 +77,53 @@
   --control-h: 44px;
   --pill-h: 36px;     /* filtre çipi, küçük buton */
   --chip-h: 28px;     /* durum rozeti */
+}
+
+/* Koyu mod ("Grafit", 24 Ara 2026 onaylandı). Görünüm: Açık / Koyu / Sistem.
+   Sistem seçiliyken (data-theme yok) cihazın ayarı uygulanır. Kapak renkleri iki modda aynıdır. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111214;
+  --surface: #1b1c1f;
+  --surface-2: #242529;
+  --line: #2a2b2f;
+  --line-strong: #36383d;
+  --line-dashed: #4c4e55;
+  --accent: #ececee;          /* koyu modda vurgu açık renk olur; üstündeki yazı --text-on-accent */
+  --accent-hover: #d6d6da;
+  --accent-soft: #2d2e33;
+  --text: #eceef2;
+  --text-muted: #a3a7b0;      /* --surface üstünde 7:1, --surface-2 üstünde 6:1 */
+  --text-faint: #686c74;
+  --text-on-accent: #111318;
+  --star: #f0b429;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / .4);
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / .55);
+  --shadow-lift: 0 24px 56px rgb(0 0 0 / .6);
+  --backdrop: rgb(0 0 0 / .6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111214;
+    --surface: #1b1c1f;
+    --surface-2: #242529;
+    --line: #2a2b2f;
+    --line-strong: #36383d;
+    --line-dashed: #4c4e55;
+    --accent: #ececee;          /* koyu modda vurgu açık renk olur; üstündeki yazı --text-on-accent */
+    --accent-hover: #d6d6da;
+    --accent-soft: #2d2e33;
+    --text: #eceef2;
+    --text-muted: #a3a7b0;      /* --surface üstünde 7:1, --surface-2 üstünde 6:1 */
+    --text-faint: #686c74;
+    --text-on-accent: #111318;
+    --star: #f0b429;
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / .4);
+    --shadow-pop: 0 16px 40px rgb(0 0 0 / .55);
+    --shadow-lift: 0 24px 56px rgb(0 0 0 / .6);
+    --backdrop: rgb(0 0 0 / .6);
+  }
 }
 
 /* İçerik türü: öğeye data-type ver; --type yalnızca kapak yer tutucusunda kullanılır */

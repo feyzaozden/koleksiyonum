@@ -7,7 +7,7 @@
 .rank-list { list-style: none; display: grid; gap: var(--space-3); }
 .rank-card { display: flex; align-items: flex-start; gap: var(--space-4); min-width: 0; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface); }
 .rank-number { display: grid; place-items: center; width: var(--control-h); height: var(--control-h); flex: none; border-radius: 50%; background: var(--accent-soft); color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
-.rank-number.is-top { background: var(--accent); color: var(--text-on-dark); }
+.rank-number.is-top { background: var(--accent); color: var(--text-on-accent); }
 .rank-cover { width: 68px; height: 102px; border-radius: var(--radius-sm); }
 .rank-card .music-cover, .rank-cover.is-square { width: 68px; height: 68px; border-radius: var(--radius-sm); }
 .rank-body { flex: 1; min-width: 0; }

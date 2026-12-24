@@ -2,6 +2,8 @@
 // (boş) karşılama, #giris giriş, #kayit kayıt, #sifre bağlantı isteme. E-postadaki bağlantılar #verify= / #reset= ile gelir.
 // Dil: site Türkçe açılır. İngilizce seçildiyse (uygulamayla aynı tarayıcı kaydı) sayfadaki metinler
 // aşağıdaki sözlükten değiştirilir. E-postadaki "&lang=en" bağlantısı da İngilizceyi seçer.
+// Görünüm: uygulamada seçilen Açık / Koyu burada da uygulanır; Sistem'de cihaz izlenir (auth.html).
+try { const theme = localStorage.getItem('koleksiyonum-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme } catch { /* okunamazsa cihaz izlenir */ }
 const LANG_KEY = 'koleksiyonum-lang'
 const LANG = (() => {
   try {

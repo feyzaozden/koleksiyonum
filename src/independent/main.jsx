@@ -1,5 +1,6 @@
 import '@fontsource-variable/onest'
 import '../styles/index.css'
+import '../utils/theme'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import FriendsPanel from './FriendsPanel'
@@ -30,6 +31,7 @@ import MusicLibrary from './MusicLibrary'
 import Favorites from './Favorites'
 import PolicyPage from './PolicyDialog'
 import useSiteVisit from './useSiteVisit'
+import ThemeMenu from './ThemeMenu'
 import { lang, setLang, t } from '../i18n/index.js'
 
 function CollectionApp() {
@@ -215,6 +217,7 @@ function CollectionApp() {
           <button type="button" className="top-button top-icon-button" aria-label={unread ? t('Bildirimler, {count} okunmamış', { count: notifications.count }) : t('Bildirimler')} aria-expanded={notificationsOpen} aria-controls={notificationsOpen ? 'notifications-panel' : undefined} onClick={() => { setFriendsOpen(false); setNotificationsOpen(value => !value) }}><WorkspaceIcon name="bell" />{unread && <span className="unread-dot" />}</button>
           {notificationsOpen && <NotificationsDialog counts={notifications.counts} onRead={notifications.refresh} onFriend={person => { setNotificationsOpen(false); openFriend(person) }} onClose={() => setNotificationsOpen(false)} />}
         </div>
+        <ThemeMenu compact />
       </div>}
     </header>
     <main className="workspace-content">

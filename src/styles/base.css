@@ -10,6 +10,25 @@
   --legacy-error-soft: #fee2e2;
   --legacy-error-line: #fca5a5;
 }
+/* Koyu modda aynı kırmızılar koyu zemine uyarlanır (tokens.css'teki koyu mod seçicileriyle aynı). */
+:root[data-theme="dark"] {
+  --legacy-danger: #c0533b;
+  --legacy-danger-hover: #d0644b;
+  --legacy-danger-soft: #3a211c;
+  --legacy-error-text: #f4a49a;
+  --legacy-error-soft: #3a1e1e;
+  --legacy-error-line: #7f3434;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --legacy-danger: #c0533b;
+    --legacy-danger-hover: #d0644b;
+    --legacy-danger-soft: #3a211c;
+    --legacy-error-text: #f4a49a;
+    --legacy-error-soft: #3a1e1e;
+    --legacy-error-line: #7f3434;
+  }
+}
 
 /* Telefonda dokununca çıkan mavi parlama kapalı; basma hissini butonların kendi :active küçülmesi verir, klavye odağı :focus-visible ile görünür kalır. */
 body { min-height: 100vh; font-size: var(--text-base); line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
