@@ -3,7 +3,8 @@ import { TABS } from '../constants/tabs'
 import { formatRating } from '../utils/format'
 import { loadFriends, loadFriendItems } from './friendCollections'
 import { MusicCover } from './MusicSearch'
-import { Chip, ItemCover, Rating, SearchField, Select } from '../components/ui'
+import { ItemCover, Rating, SearchField } from '../components/ui'
+import { MenuSelect } from '../components/FilterBar'
 import ItemNote from '../components/ItemNote'
 
 export default function ImdbOverview({ items, user }) {
@@ -44,18 +45,18 @@ export default function ImdbOverview({ items, user }) {
     return { ...group, entries, average: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null }
   }).sort((a, b) => (b.average ?? -1) - (a.average ?? -1))
   return <section className="workspace-subpage workspace-rank" aria-label="Sıralama">
-    <div className="chip-row" role="group" aria-label="Türe göre filtrele">
-      {[['', 'Tümü'], ...Object.entries(TABS).map(([key, tab]) => [key, tab.label])].map(([key, label]) =>
-        <Chip key={key} selected={category === key} onClick={() => setCategory(key)}>{label}</Chip>)}
-    </div>
-    <div className="toolbar">
-      <SearchField className="toolbar-search" value={search} onChange={setSearch} label="Sıralamada içerik ara" placeholder="İçerik ara…" />
-      <Select aria-label="Kişiye göre filtrele" value={owner} onChange={event => setOwner(event.target.value)}>
-        <option value="">Ben ve arkadaşlarım</option>
-        <option value={user.id}>Sadece ben</option>
-        {[...people.values()].filter(person => person.id !== user.id).map(person =>
-          <option key={person.id} value={person.id}>Ben ve {person.display_name || person.username}</option>)}
-      </Select>
+    {/* Koleksiyonum ile aynı düzen: solda tür sekmeleri ve altında arama, sağda kişi seçimi */}
+    <div className="library-toolbar rank-toolbar" role="group" aria-label="Sıralama filtreleri">
+      <div className="type-tabs" role="group" aria-label="Türe göre filtrele">
+        {[['', 'Tümü'], ...Object.entries(TABS).map(([key, tab]) => [key, tab.label])].map(([key, label]) =>
+          <button type="button" key={key} className="type-tab" aria-pressed={category === key} onClick={() => setCategory(key)}>{label}</button>)}
+      </div>
+      <SearchField className="library-search" value={search} onChange={setSearch} label="Sıralamada içerik ara" placeholder="Sıralamada ara" />
+      <MenuSelect className="rank-person" label="Kişi" value={owner} onChange={setOwner} options={[
+        { value: '', label: 'Ben ve arkadaşlarım' },
+        { value: user.id, label: 'Sadece ben' },
+        ...[...people.values()].filter(person => person.id !== user.id).map(person => ({ value: person.id, label: 'Ben ve ' + (person.display_name || person.username) })),
+      ]} />
     </div>
     {status === 'loading' && <p role="status">Arkadaşlarının koleksiyonları yükleniyor…</p>}
     {status === 'error' && <p role="alert">Arkadaşlarının listesi yüklenemedi. <button type="button" className="btn-cancel" onClick={() => { setStatus('loading'); setAttempt(value => value + 1) }}>Tekrar dene</button></p>}
@@ -68,14 +69,14 @@ export default function ImdbOverview({ items, user }) {
           <div className="rank-heading">
             <div>
               <h2 className="rank-title" title={item.title}>{item.title}</h2>
-              <p className="rank-meta">{[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}</p>
+              <p className="rank-meta" title={[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}>{[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}</p>
             </div>
             {average != null && <span className="rank-score" title={`Ortalama puan: ${formatRating(average)}`}><Rating value={average} /></span>}
           </div>
           <ul className="rank-notes">{entries.map(entry => <li className="rank-note" key={entry.owner.id}>
             <strong>@{entry.owner.username}</strong>
             <Rating value={entry.rating} />
-            {entry.note && <ItemNote note={entry.note} />}
+            {entry.note && <ItemNote note={entry.note} title={item.title + ' · @' + entry.owner.username} />}
           </li>)}</ul>
         </div>
       </li>

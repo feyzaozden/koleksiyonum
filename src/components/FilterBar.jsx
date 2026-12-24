@@ -17,7 +17,7 @@ const SORTS = [
 const SEARCH_LABELS = { kitap: 'Kitaplarında ara', film: 'Filmlerinde ara', dizi: 'Dizilerinde ara', muzik: 'Müziklerinde ara' }
 
 /** "Durum: Tümü ⌄" biçiminde açılır seçim; seçenekler menüde, yanında sayı. */
-export function MenuSelect({ label, value, options, onChange }) {
+export function MenuSelect({ label, value, options, onChange, className = '' }) {
   const [open, setOpen] = useState(false)
   const root = useRef(null), button = useRef(null), id = useId()
   const current = options.find(option => option.value === value) || options[0]
@@ -37,7 +37,7 @@ export function MenuSelect({ label, value, options, onChange }) {
     document.addEventListener('pointerdown', outside); document.addEventListener('keydown', keys)
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', keys) }
   }, [open])
-  return <div className="menu-select" ref={root}>
+  return <div className={'menu-select' + (className ? ' ' + className : '')} ref={root}>
     <button type="button" ref={button} className="menu-select-button" aria-haspopup="menu" aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>
       <span className="menu-select-label">{label}:</span><strong>{current.label}</strong><ChevronDown aria-hidden="true" />
     </button>

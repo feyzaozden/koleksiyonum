@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Globe, Lock } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Check, ChevronDown, Globe, Lock } from 'lucide-react'
 import { request } from './client'
 
 const OPTIONS = [
@@ -9,12 +9,13 @@ const OPTIONS = [
     confirm: 'Hesabın açık olsun mu?', detail: 'Arkadaşın olmayan kişiler de profilini ve koleksiyonunu görebilir.', action: 'Evet, açık yap' },
 ]
 
-// Hesap gizliliği: tek satır; sağda Gizli | Açık seçici. Değiştirmeden önce onay istenir.
+// Hesap gizliliği: tek satır; sağdaki "Gizli ⌄" düğmesi yanında küçük bir menü açar. Değiştirmeden önce onay istenir.
 export default function PrivacyForm({ profile, disabled, onBusyChange, onSaved }) {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(null)
   const [busy, setBusy] = useState(false)
-  const locked = useRef(false), dialog = useRef(null), cancelButton = useRef(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const locked = useRef(false), dialog = useRef(null), cancelButton = useRef(null), menuRoot = useRef(null), menuButton = useRef(null), menuId = useId()
   const current = OPTIONS.find(option => option.value === Boolean(profile.is_public))
   useEffect(() => {
     if (!pending) return
@@ -23,6 +24,23 @@ export default function PrivacyForm({ profile, disabled, onBusyChange, onSaved }
     cancelButton.current?.focus()
     return () => { element.close(); if (opener?.isConnected) opener.focus({ preventScroll: true }) }
   }, [pending])
+  // Menü: dışına tıklayınca ya da Esc ile kapanır; ok tuşlarıyla seçenekler arasında gezilir.
+  useEffect(() => {
+    if (!menuOpen) return
+    menuRoot.current.querySelector('[aria-checked="true"]')?.focus()
+    const outside = event => { if (!menuRoot.current?.contains(event.target)) setMenuOpen(false) }
+    const keys = event => {
+      if (event.key === 'Escape') { setMenuOpen(false); menuButton.current?.focus() }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        const list = [...menuRoot.current.querySelectorAll('[role="menuitemradio"]')]
+        const index = list.indexOf(document.activeElement)
+        list[(index + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', outside); document.addEventListener('keydown', keys)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', keys) }
+  }, [menuOpen])
   async function change(is_public) {
     if (locked.current || disabled || Boolean(profile.is_public) === is_public) return
     locked.current = true; setBusy(true); onBusyChange(true); setError('')
@@ -36,14 +54,22 @@ export default function PrivacyForm({ profile, disabled, onBusyChange, onSaved }
   return <section className="profile-password" aria-label="Hesap gizliliği">
     <div className="privacy-row">
       <span id="profile-privacy-label">Hesap gizliliği</span>
-      <div className="privacy-switch" role="radiogroup" aria-labelledby="profile-privacy-label">
-        {OPTIONS.map(option => {
-          const selected = option.value === current.value
-          return <button type="button" role="radio" key={option.title} aria-checked={selected} title={option.text} disabled={disabled}
-            onClick={() => { if (!selected) { setError(''); setPending(option) } }}>
-            <option.Icon aria-hidden="true" />{option.short}
-          </button>
-        })}
+      <div className="menu-select privacy-menu" ref={menuRoot}>
+        <button type="button" ref={menuButton} className="menu-select-button" aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={menuId} aria-describedby="profile-privacy-label" disabled={disabled}
+          onClick={() => setMenuOpen(value => !value)}>
+          <current.Icon aria-hidden="true" className="privacy-menu-icon" /><strong>{current.short}</strong><ChevronDown aria-hidden="true" />
+        </button>
+        {menuOpen && <div className="menu-select-panel privacy-menu-panel" role="menu" id={menuId} aria-label="Hesap gizliliği">
+          {OPTIONS.map(option => {
+            const selected = option.value === current.value
+            return <button type="button" role="menuitemradio" key={option.title} aria-checked={selected}
+              onClick={() => { setMenuOpen(false); if (selected) { menuButton.current?.focus(); return } setError(''); setPending(option) }}>
+              <option.Icon aria-hidden="true" className="privacy-menu-icon" />
+              <span className="privacy-menu-text"><strong>{option.title}</strong><small>{option.text}</small></span>
+              {selected && <Check aria-hidden="true" />}
+            </button>
+          })}
+        </div>}
       </div>
     </div>
     {error && !pending && <p role="alert" className="auth-error privacy-error">{error}</p>}
