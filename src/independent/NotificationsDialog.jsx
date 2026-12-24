@@ -6,6 +6,7 @@ import Announcements from './Announcements'
 import { ArrowLeft, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus, X } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { Chip, DateText, ItemCover, Rating } from '../components/ui'
+import { t } from '../i18n/index.js'
 
 function kindIcon(entry){
  if(entry.kind==='comment'||entry.kind==='reply')return MessageCircle
@@ -57,17 +58,17 @@ export default function NotificationsDialog({onRead,onFriend,counts,onClose}){
  return <>
   <div className="drawer-backdrop" aria-hidden="true" onClick={onClose}/>
   <section ref={panel} id="notifications-panel" className="notifications-panel" aria-labelledby="notifications-title" tabIndex={-1} onScroll={onScroll}>
-  <div className="notifications-head"><h2 id="notifications-title">Bildirimler</h2><button type="button" className="icon-button" aria-label="Bildirimler panelini kapat" onClick={onClose}><X aria-hidden="true"/></button></div>
+  <div className="notifications-head"><h2 id="notifications-title">{t('Bildirimler')}</h2><button type="button" className="icon-button" aria-label={t('Bildirimler panelini kapat')} onClick={onClose}><X aria-hidden="true"/></button></div>
   {error&&<p role="alert" className="auth-error">{error}</p>}
   <div className="toolbar">
-   <div className="chip-row" role="group" aria-label="Bildirim listeleri">
-    <Chip disabled={busy} selected={tab==='personal'} count={counts?.personal||null} onClick={()=>setTab('personal')}>Bildirimler</Chip>
-    <Chip disabled={busy} selected={tab==='news'} count={counts?.news||null} onClick={()=>setTab('news')}>Yenilikler</Chip>
+   <div className="chip-row" role="group" aria-label={t('Bildirim listeleri')}>
+    <Chip disabled={busy} selected={tab==='personal'} count={counts?.personal||null} onClick={()=>setTab('personal')}>{t('Bildirimler')}</Chip>
+    <Chip disabled={busy} selected={tab==='news'} count={counts?.news||null} onClick={()=>setTab('news')}>{t('Yenilikler')}</Chip>
    </div>
-   {!target&&<button type="button" className="btn-cancel toolbar-end notifications-refresh" disabled={busy} onClick={()=>{if(tab==='news')setNewsReload(value=>value+1);else setAttempt(value=>value+1);onRead()}}><RefreshCw aria-hidden="true"/>Yenile</button>}
+   {!target&&<button type="button" className="btn-cancel toolbar-end notifications-refresh" disabled={busy} onClick={()=>{if(tab==='news')setNewsReload(value=>value+1);else setAttempt(value=>value+1);onRead()}}><RefreshCw aria-hidden="true"/>{t('Yenile')}</button>}
   </div>
   {tab==='news'?<Announcements onRead={onRead} reload={newsReload}/>:<>
-  {target?<><button type="button" className="btn-cancel back-button" disabled={busy} onClick={()=>setTarget(null)}><ArrowLeft aria-hidden="true"/>Bildirimlere dön</button>
+  {target?<><button type="button" className="btn-cancel back-button" disabled={busy} onClick={()=>setTarget(null)}><ArrowLeft aria-hidden="true"/>{t('Bildirimlere dön')}</button>
     <article className="notification-target">
       <div className="notification-target-head">
         <ItemCover item={target.item} className={target.item.category==='muzik'?'notification-poster is-square':'notification-poster'}/>
@@ -81,7 +82,7 @@ export default function NotificationsDialog({onRead,onFriend,counts,onClose}){
       <ItemEngagement key={target.item.id+':'+(target.comment_id||'')} itemId={target.item.id} summary={engagement.values[target.item.id]} error={engagement.error} onRetry={engagement.reload} focus={target.comment_id?target:null} inline/>
     </article>
   </>:<>
-    {!busy&&!entries.length&&!error&&<p className="notifications-empty">Henüz bildirimin yok.</p>}
+    {!busy&&!entries.length&&!error&&<p className="notifications-empty">{t('Henüz bildirimin yok.')}</p>}
     {entries.length>0&&<ul className="independent-notifications">{entries.map(entry=>{const Icon=kindIcon(entry);return <li key={entry.id}>
       <button type="button" className={'notification-row'+(entry.read_at?'':' is-unread')} disabled={busy} onClick={()=>open(entry)}>
         <span className="notification-icon" aria-hidden="true"><Icon/></span>
@@ -89,13 +90,13 @@ export default function NotificationsDialog({onRead,onFriend,counts,onClose}){
           <span className="notification-text"><Message entry={entry}/></span>
           <small><DateText value={entry.created_at}/></small>
         </span>
-        {!entry.read_at&&<span className="unread-dot"><span className="sr-only">Okunmadı</span></span>}
+        {!entry.read_at&&<span className="unread-dot"><span className="sr-only">{t('Okunmadı')}</span></span>}
       </button>
     </li>})}</ul>}
-    {more&&<button type="button" className="btn-cancel notifications-more" disabled={busy} onClick={loadMore}>Eskileri yükle</button>}
+    {more&&<button type="button" className="btn-cancel notifications-more" disabled={busy} onClick={loadMore}>{t('Eskileri yükle')}</button>}
   </>}
   </>}
-  {busy&&tab==='personal'&&<p role="status" className="notifications-status">Yükleniyor…</p>}
+  {busy&&tab==='personal'&&<p role="status" className="notifications-status">{t('Yükleniyor…')}</p>}
  </section>
  </>
 }

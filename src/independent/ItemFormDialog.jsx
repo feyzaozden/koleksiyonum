@@ -11,6 +11,7 @@ import BookSearch from './BookSearch'
 import { posterUrl } from '../utils/poster'
 import { TABS } from '../constants/tabs'
 import { datesFromForm, displayDate, itemYearError, localToday, parseDate } from '../utils/itemDates'
+import { lang, locale, t } from '../i18n/index.js'
 
 export default function ItemFormDialog({ category, item, onClose, onSave, onReload }) {
   const dialog = useRef(null)
@@ -57,8 +58,8 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
       const payload = { category, title: form.title.trim(), creator: form.creator.trim() || null,
         year: form.year.trim() || null, status: category === 'muzik' ? 'bekliyor' : form.status,
         note: form.note.trim() || null, rating: form.rating, ...dates }
-      if (catalogOnly && !selected) throw new Error(category === 'dizi' ? 'Listeden bir dizi seç.' : 'Listeden bir film seç.')
-      if (!payload.title) throw new Error('Başlık gir.')
+      if (catalogOnly && !selected) throw new Error(category === 'dizi' ? t('Listeden bir dizi seç.') : t('Listeden bir film seç.'))
+      if (!payload.title) throw new Error(t('Başlık gir.'))
       saving.current = true; setBusy(true)
       await onSave(payload, item, selected, category === 'kitap' ? cover : undefined)
       onClose()
@@ -68,30 +69,30 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
   return <dialog ref={dialog} className="add-item-dialog" aria-labelledby="manual-item-title"
     onCancel={event => { event.preventDefault(); if (!saving.current) onClose() }}
     onClick={event => { if (event.target === event.currentTarget && !saving.current) { const rect = dialog.current.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose() } }}>
-    <div className="add-item-dialog-heading"><h2 id="manual-item-title">{TABS[category].label} {item ? 'düzenle' : 'ekle'}</h2><button type="button" className="icon-button" onClick={onClose} disabled={busy} aria-label="Kapat"><X aria-hidden="true" /></button></div>
+    <div className="add-item-dialog-heading"><h2 id="manual-item-title">{t(item ? '{label} düzenle' : '{label} ekle', { label: lang === 'en' ? TABS[category].label.toLowerCase() : TABS[category].label })}</h2><button type="button" className="icon-button" onClick={onClose} disabled={busy} aria-label={t('Kapat')}><X aria-hidden="true" /></button></div>
     <form className="add-form" onSubmit={submit}>
       {((!item && (catalogOnly || category === 'muzik')) || linkable || category === 'kitap') && <div className="catalog-box">
       {(catalogOnly || linkable) && !selected && <CatalogSearch category={category} allowManual={false} posterMode={linkable} initialQuery={linkable ? item.title : ''} onSelect={choose} onPendingChange={setSelecting} disabled={busy || selecting} />}
       {category === 'kitap' && <BookSearch disabled={busy} onSelect={book => { setForm(previous => ({ ...previous, title: book.title, creator: book.creator || '', year: book.year || '' })); if (book.cover) setCover(book.cover) }} />}
-      {category === 'kitap' && cover && <div className="catalog-cover"><ItemCover item={{ category: 'kitap', poster_path: '/' + cover + '.jpg', title: form.title }} className="catalog-cover-image" alt="Kitap kapağı" /><span>Kitabın kapağı</span><button type="button" className="link-button" disabled={busy} onClick={() => setCover(null)}>Kapağı kaldır</button></div>}
+      {category === 'kitap' && cover && <div className="catalog-cover"><ItemCover item={{ category: 'kitap', poster_path: '/' + cover + '.jpg', title: form.title }} className="catalog-cover-image" alt={t('Kitap kapağı')} /><span>{t('Kitabın kapağı')}</span><button type="button" className="link-button" disabled={busy} onClick={() => setCover(null)}>{t('Kapağı kaldır')}</button></div>}
       {category==='muzik' && !selected && <MusicSearch disabled={busy} onSelect={song=>{setSelected(song);setForm(previous=>({...previous,title:song.title,creator:song.creator||'',year:song.year||''}))}}/>}
-      {selecting && <p role="status">İçerik bilgileri alınıyor…</p>}
-      {selected && <p className="catalog-picked"><CircleCheck aria-hidden="true" /><span><strong>{selected.title}</strong> seçildi.</span><button type="button" className="link-button" disabled={busy} onClick={() => { setSelected(null); if (linkable) setForm(previous => ({ ...previous, title: item.title || '', creator: item.creator || '', year: item.year || '' })) }}>{linkable ? 'Seçimi kaldır' : catalogOnly ? (category === 'dizi' ? 'Başka dizi seç' : 'Başka film seç') : 'Seçimi kaldır, elle ekle'}</button></p>}
-      <p className="catalog-hint">{linkable ? (selected ? 'Kaydedince poster eklenir; başlık, ' + TABS[category].creatorLabel.toLocaleLowerCase('tr') + ' ve yıl katalogdan gelir. Notun, puanın ve tarihlerin korunur.' : 'Posteri yok mu? Katalogda arayıp doğru kaydı seç.') : category === 'kitap' ? 'Seçince ad, yazar, yıl ve kapak dolar; istersen aşağıda değiştirebilirsin.' : catalogOnly ? 'Listeden seç; başlık, ' + TABS[category].creatorLabel.toLocaleLowerCase('tr') + ' ve yıl kendiliğinden gelir.' : 'Seçince bilgiler kendiliğinden dolar. Bulamazsan aşağıya elle yaz.'}</p>
+      {selecting && <p role="status">{t('İçerik bilgileri alınıyor…')}</p>}
+      {selected && <p className="catalog-picked"><CircleCheck aria-hidden="true" /><span><strong>{selected.title}</strong>{' '}{t('seçildi.')}</span><button type="button" className="link-button" disabled={busy} onClick={() => { setSelected(null); if (linkable) setForm(previous => ({ ...previous, title: item.title || '', creator: item.creator || '', year: item.year || '' })) }}>{linkable ? t('Seçimi kaldır') : catalogOnly ? (category === 'dizi' ? t('Başka dizi seç') : t('Başka film seç')) : t('Seçimi kaldır, elle ekle')}</button></p>}
+      <p className="catalog-hint">{linkable ? (selected ? t('Kaydedince poster eklenir; başlık, ') + TABS[category].creatorLabel.toLocaleLowerCase(locale) + t(' ve yıl katalogdan gelir. Notun, puanın ve tarihlerin korunur.') : t('Posteri yok mu? Katalogda arayıp doğru kaydı seç.')) : category === 'kitap' ? t('Seçince ad, yazar, yıl ve kapak dolar; istersen aşağıda değiştirebilirsin.') : catalogOnly ? t('Listeden seç; başlık, ') + TABS[category].creatorLabel.toLocaleLowerCase(locale) + t(' ve yıl kendiliğinden gelir.') : t('Seçince bilgiler kendiliğinden dolar. Bulamazsan aşağıya elle yaz.')}</p>
       </div>}
       <fieldset disabled={busy}>
         <div className="form-row form-row-title">
-          <label>Başlık<input readOnly={catalogLocked} required maxLength={300} value={form.title} onChange={e => set('title', e.target.value)} /></label>
+          <label>{t('Başlık')}<input readOnly={catalogLocked} required maxLength={300} value={form.title} onChange={e => set('title', e.target.value)} /></label>
           <label>{TABS[category].creatorLabel}<input readOnly={catalogLocked} maxLength={300} value={form.creator} onChange={e => set('creator', e.target.value)} /></label>
-          <label>Yıl<input readOnly={catalogLocked} inputMode="numeric" pattern="[0-9]{1,4}" maxLength={4} value={form.year} onChange={e => set('year', e.target.value.replace(/\D/g, ''))} /></label>
+          <label>{t('Yıl')}<input readOnly={catalogLocked} inputMode="numeric" pattern="[0-9]{1,4}" maxLength={4} value={form.year} onChange={e => set('year', e.target.value.replace(/\D/g, ''))} /></label>
         </div>
-        {category !== 'muzik' && <label>Durum<Select value={form.status} onChange={e => set('status', e.target.value)}>{Object.entries(TABS[category].statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></label>}
-        <label>Not<textarea maxLength={3000} value={form.note} onChange={e => set('note', e.target.value)} /></label>
-        {category !== 'muzik' && <div className="form-row"><div className="form-date-group"><span className="form-date-label">Başlangıç</span><DateField label="Başlangıç tarihi" value={form.start_date} onChange={value => set('start_date', value)} max={localToday()} /></div><div className="form-date-group"><span className="form-date-label">Bitiş</span><DateField label="Bitiş tarihi" value={form.end_date} onChange={value => set('end_date', value)} min={minimumEnd} max={localToday()} /></div></div>}
-        <div className="rating-row" role="group" aria-label="Puan, 10 üzerinden"><span className="field-label">Puan</span><StarInput name="manual-rating" value={form.rating} onChange={value => set('rating', value)} /><strong>{form.rating ? formatRating(form.rating) : 'Puan yok'}</strong>{form.rating != null && <button type="button" className="link-button" onClick={() => set('rating', null)}>Puanı kaldır</button>}</div>
+        {category !== 'muzik' && <label>{t('Durum')}<Select value={form.status} onChange={e => set('status', e.target.value)}>{Object.entries(TABS[category].statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></label>}
+        <label>{t('Not')}<textarea maxLength={3000} value={form.note} onChange={e => set('note', e.target.value)} /></label>
+        {category !== 'muzik' && <div className="form-row"><div className="form-date-group"><span className="form-date-label">{t('Başlangıç')}</span><DateField label={t('Başlangıç tarihi')} value={form.start_date} onChange={value => set('start_date', value)} max={localToday()} /></div><div className="form-date-group"><span className="form-date-label">{t('Bitiş')}</span><DateField label={t('Bitiş tarihi')} value={form.end_date} onChange={value => set('end_date', value)} min={minimumEnd} max={localToday()} /></div></div>}
+        <div className="rating-row" role="group" aria-label={t('Puan, 10 üzerinden')}><span className="field-label">{t('Puan')}</span><StarInput name="manual-rating" value={form.rating} onChange={value => set('rating', value)} /><strong>{form.rating ? formatRating(form.rating) : t('Puan yok')}</strong>{form.rating != null && <button type="button" className="link-button" onClick={() => set('rating', null)}>{t('Puanı kaldır')}</button>}</div>
       </fieldset>
-      {error && <div role="alert" className="auth-error"><p>{error.message}</p>{error.status === 401 && <a href="/auth#giris">Giriş yap</a>}{item && [404, 409].includes(error.status) && <button type="button" className="btn-cancel" onClick={onReload}>Vazgeç ve güncel listeyi yükle</button>}</div>}
-      <div className="modal-actions"><button type="button" className="btn-cancel" onClick={onClose} disabled={busy}>Vazgeç</button><button type="submit" className="btn-add" disabled={busy || selecting}>{busy ? 'Kaydediliyor…' : item ? 'Kaydet' : <><Plus aria-hidden="true" />Ekle</>}</button></div>
+      {error && <div role="alert" className="auth-error"><p>{error.message}</p>{error.status === 401 && <a href="/auth#giris">{t('Giriş yap')}</a>}{item && [404, 409].includes(error.status) && <button type="button" className="btn-cancel" onClick={onReload}>{t('Vazgeç ve güncel listeyi yükle')}</button>}</div>}
+      <div className="modal-actions"><button type="button" className="btn-cancel" onClick={onClose} disabled={busy}>{t('Vazgeç')}</button><button type="submit" className="btn-add" disabled={busy || selecting}>{busy ? t('Kaydediliyor…') : item ? t('Kaydet') : <><Plus aria-hidden="true" />{t('Ekle')}</>}</button></div>
     </form>
   </dialog>
 }

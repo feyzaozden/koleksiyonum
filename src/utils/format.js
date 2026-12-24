@@ -1,9 +1,10 @@
 // Tarih ve puan her yerde bu iki yardımcıyla yazılır (AGENTS.md: "Biçim ve dil").
+import { locale, t } from '../i18n/index.js'
 
 const DAY = 24 * 60 * 60 * 1000
-const shortDate = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
-const fullDateTime = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-const fullDay = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+const shortDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+const fullDateTime = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const fullDay = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
 
 // "2026-11-19" yalnızca gündür: yerel gece yarısı olarak okunur, saat dilimi kaymaz.
 function parse(value) {
@@ -25,14 +26,15 @@ export function formatDate(value, now = new Date()) {
   const days = Math.round((startOfDay(now) - startOfDay(date)) / DAY)
   if (days < 0 || days >= 7) return shortDate.format(date)
   if (days === 0) {
-    if (dayOnly) return 'Bugün'
+    if (dayOnly) return t('Bugün')
     const minutes = Math.floor((now - date) / 60000)
-    if (minutes < 1) return 'Az önce'
-    if (minutes < 60) return `${minutes} dakika önce`
-    return `${Math.floor(minutes / 60)} saat önce`
+    if (minutes < 1) return t('Az önce')
+    if (minutes < 60) return minutes === 1 ? t('1 dakika önce') : t('{n} dakika önce', { n: minutes })
+    const hours = Math.floor(minutes / 60)
+    return hours === 1 ? t('1 saat önce') : t('{n} saat önce', { n: hours })
   }
-  if (days === 1) return 'Dün'
-  return `${days} gün önce`
+  if (days === 1) return t('Dün')
+  return t('{n} gün önce', { n: days })
 }
 
 /** Tam tarih: `title` içinde durur. */

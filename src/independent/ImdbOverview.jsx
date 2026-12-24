@@ -6,6 +6,7 @@ import { MusicCover } from './MusicSearch'
 import { ItemCover, Rating, SearchField } from '../components/ui'
 import { MenuSelect } from '../components/FilterBar'
 import ItemNote from '../components/ItemNote'
+import { t } from '../i18n/index.js'
 
 export default function ImdbOverview({ items, user }) {
   const [shared, setShared] = useState([])
@@ -44,22 +45,22 @@ export default function ImdbOverview({ items, user }) {
     const scores = entries.filter(item => item.rating != null).map(item => Number(item.rating))
     return { ...group, entries, average: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null }
   }).sort((a, b) => (b.average ?? -1) - (a.average ?? -1))
-  return <section className="workspace-subpage workspace-rank" aria-label="Sıralama">
+  return <section className="workspace-subpage workspace-rank" aria-label={t('Sıralama')}>
     {/* Koleksiyonum ile aynı düzen: solda tür sekmeleri ve altında arama, sağda kişi seçimi */}
-    <div className="library-toolbar rank-toolbar" role="group" aria-label="Sıralama filtreleri">
-      <div className="type-tabs" role="group" aria-label="Türe göre filtrele">
-        {[['', 'Tümü'], ...Object.entries(TABS).map(([key, tab]) => [key, tab.label])].map(([key, label]) =>
+    <div className="library-toolbar rank-toolbar" role="group" aria-label={t('Sıralama filtreleri')}>
+      <div className="type-tabs" role="group" aria-label={t('Türe göre filtrele')}>
+        {[['', t('Tümü')], ...Object.entries(TABS).map(([key, tab]) => [key, tab.label])].map(([key, label]) =>
           <button type="button" key={key} className="type-tab" aria-pressed={category === key} onClick={() => setCategory(key)}>{label}</button>)}
       </div>
-      <SearchField className="library-search" value={search} onChange={setSearch} label="Sıralamada içerik ara" placeholder="Sıralamada ara" />
-      <MenuSelect className="rank-person" label="Kişi" value={owner} onChange={setOwner} options={[
-        { value: '', label: 'Ben ve arkadaşlarım' },
-        { value: user.id, label: 'Sadece ben' },
-        ...[...people.values()].filter(person => person.id !== user.id).map(person => ({ value: person.id, label: 'Ben ve ' + (person.display_name || person.username) })),
+      <SearchField className="library-search" value={search} onChange={setSearch} label={t('Sıralamada içerik ara')} placeholder={t('Sıralamada ara')} />
+      <MenuSelect className="rank-person" label={t('Kişi')} value={owner} onChange={setOwner} options={[
+        { value: '', label: t('Ben ve arkadaşlarım') },
+        { value: user.id, label: t('Sadece ben') },
+        ...[...people.values()].filter(person => person.id !== user.id).map(person => ({ value: person.id, label: t('Ben ve {name}', { name: person.display_name || person.username }) })),
       ]} />
     </div>
-    {status === 'loading' && <p role="status">Arkadaşlarının koleksiyonları yükleniyor…</p>}
-    {status === 'error' && <p role="alert">Arkadaşlarının listesi yüklenemedi. <button type="button" className="btn-cancel" onClick={() => { setStatus('loading'); setAttempt(value => value + 1) }}>Tekrar dene</button></p>}
+    {status === 'loading' && <p role="status">{t('Arkadaşlarının koleksiyonları yükleniyor…')}</p>}
+    {status === 'error' && <p role="alert">{t('Arkadaşlarının listesi yüklenemedi.')}{' '}<button type="button" className="btn-cancel" onClick={() => { setStatus('loading'); setAttempt(value => value + 1) }}>{t('Tekrar dene')}</button></p>}
     <ol className="rank-list">{ranked.map(({ key, item, entries, average }, index) => {
       const music = item.category === 'muzik'
       return <li className="rank-card" key={key}>
@@ -71,7 +72,7 @@ export default function ImdbOverview({ items, user }) {
               <h2 className="rank-title" title={item.title}>{item.title}</h2>
               <p className="rank-meta" title={[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}>{[TABS[item.category]?.label, item.creator, item.year].filter(Boolean).join(' · ')}</p>
             </div>
-            {average != null && <span className="rank-score" title={`Ortalama puan: ${formatRating(average)}`}><Rating value={average} /></span>}
+            {average != null && <span className="rank-score" title={t('Ortalama puan: {score}', { score: formatRating(average) })}><Rating value={average} /></span>}
           </div>
           <ul className="rank-notes">{entries.map(entry => <li className="rank-note" key={entry.owner.id}>
             <strong>@{entry.owner.username}</strong>
@@ -81,6 +82,6 @@ export default function ImdbOverview({ items, user }) {
         </div>
       </li>
     })}</ol>
-    {status === 'ready' && !ranked.length && <p className="rank-empty">{query ? 'Aramana uyan içerik bulunamadı.' : 'Bu görünümde puanlı veya notlu içerik yok.'}</p>}
+    {status === 'ready' && !ranked.length && <p className="rank-empty">{query ? t('Aramana uyan içerik bulunamadı.') : t('Bu görünümde puanlı veya notlu içerik yok.')}</p>}
   </section>
 }

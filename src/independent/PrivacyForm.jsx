@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ChevronDown, Globe, Lock } from 'lucide-react'
 import { request } from './client'
+import { t } from '../i18n/index.js'
 
 const OPTIONS = [
-  { value: false, title: 'Gizli hesap', short: 'Gizli', text: 'Profilini ve koleksiyonunu yalnızca arkadaşların görebilir.', Icon: Lock,
-    confirm: 'Hesabın gizli olsun mu?', detail: 'Arkadaşın olmayan kişiler profilini ve koleksiyonunu artık göremez.', action: 'Evet, gizli yap' },
-  { value: true, title: 'Açık hesap', short: 'Açık', text: 'Herkes profilini ve koleksiyonunu görebilir.', Icon: Globe,
-    confirm: 'Hesabın açık olsun mu?', detail: 'Arkadaşın olmayan kişiler de profilini ve koleksiyonunu görebilir.', action: 'Evet, açık yap' },
+  { value: false, title: t('Gizli hesap'), short: t('Gizli'), text: t('Profilini ve koleksiyonunu yalnızca arkadaşların görebilir.'), Icon: Lock,
+    confirm: t('Hesabın gizli olsun mu?'), detail: t('Arkadaşın olmayan kişiler profilini ve koleksiyonunu artık göremez.'), action: t('Evet, gizli yap') },
+  { value: true, title: t('Açık hesap'), short: t('Açık'), text: t('Herkes profilini ve koleksiyonunu görebilir.'), Icon: Globe,
+    confirm: t('Hesabın açık olsun mu?'), detail: t('Arkadaşın olmayan kişiler de profilini ve koleksiyonunu görebilir.'), action: t('Evet, açık yap') },
 ]
 
 // Hesap gizliliği: tek satır; sağdaki "Gizli ⌄" düğmesi yanında küçük bir menü açar. Değiştirmeden önce onay istenir.
@@ -51,15 +52,15 @@ export default function PrivacyForm({ profile, disabled, onBusyChange, onSaved }
     } catch (err) { setError(err.message) }
     finally { locked.current = false; setBusy(false); onBusyChange(false) }
   }
-  return <section className="profile-password" aria-label="Hesap gizliliği">
+  return <section className="profile-password" aria-label={t('Hesap gizliliği')}>
     <div className="privacy-row">
-      <span id="profile-privacy-label">Hesap gizliliği</span>
+      <span id="profile-privacy-label">{t('Hesap gizliliği')}</span>
       <div className="menu-select privacy-menu" ref={menuRoot}>
         <button type="button" ref={menuButton} className="menu-select-button" aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={menuId} aria-describedby="profile-privacy-label" disabled={disabled}
           onClick={() => setMenuOpen(value => !value)}>
           <current.Icon aria-hidden="true" className="privacy-menu-icon" /><strong>{current.short}</strong><ChevronDown aria-hidden="true" />
         </button>
-        {menuOpen && <div className="menu-select-panel privacy-menu-panel" role="menu" id={menuId} aria-label="Hesap gizliliği">
+        {menuOpen && <div className="menu-select-panel privacy-menu-panel" role="menu" id={menuId} aria-label={t('Hesap gizliliği')}>
           {OPTIONS.map(option => {
             const selected = option.value === current.value
             return <button type="button" role="menuitemradio" key={option.title} aria-checked={selected}
@@ -79,8 +80,8 @@ export default function PrivacyForm({ profile, disabled, onBusyChange, onSaved }
       <p>{pending.detail}</p>
       {error && <p role="alert" className="auth-error">{error}</p>}
       <div className="modal-actions">
-        <button ref={cancelButton} type="button" className="btn-cancel" disabled={busy} onClick={() => setPending(null)}>Vazgeç</button>
-        <button type="button" className="btn-save" disabled={busy} onClick={() => change(pending.value)}>{busy ? 'Kaydediliyor…' : pending.action}</button>
+        <button ref={cancelButton} type="button" className="btn-cancel" disabled={busy} onClick={() => setPending(null)}>{t('Vazgeç')}</button>
+        <button type="button" className="btn-save" disabled={busy} onClick={() => change(pending.value)}>{busy ? t('Kaydediliyor…') : pending.action}</button>
       </div>
     </dialog>}
   </section>

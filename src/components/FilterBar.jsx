@@ -4,17 +4,18 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ChevronDown, Plus } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { SearchField } from './ui'
+import { t } from '../i18n/index.js'
 
 const SORTS = [
-  ['newest', 'En yeni'],
-  ['oldest', 'En eski'],
+  ['newest', t('En yeni')],
+  ['oldest', t('En eski')],
   ['az', 'A → Z'],
   ['za', 'Z → A'],
-  ['rating_high', 'Yüksek puan'],
-  ['rating_low', 'Düşük puan'],
+  ['rating_high', t('Yüksek puan')],
+  ['rating_low', t('Düşük puan')],
 ]
 
-const SEARCH_LABELS = { kitap: 'Kitaplarında ara', film: 'Filmlerinde ara', dizi: 'Dizilerinde ara', muzik: 'Müziklerinde ara' }
+const SEARCH_LABELS = { kitap: t('Kitaplarında ara'), film: t('Filmlerinde ara'), dizi: t('Dizilerinde ara'), muzik: t('Müziklerinde ara') }
 
 /** "Durum: Tümü ⌄" biçiminde açılır seçim; seçenekler menüde, yanında sayı. */
 export function MenuSelect({ label, value, options, onChange, className = '' }) {
@@ -53,14 +54,14 @@ export function MenuSelect({ label, value, options, onChange, className = '' }) 
 
 export default function FilterBar({ tabs, search, onSearchChange, statusFilter, onStatusFilterChange, sort, onSortChange, category, counts, onNew }) {
   const music = category === 'muzik'
-  const statuses = [['tumu', 'Tümü'], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: counts?.[value] }))
-  return <div className="library-toolbar" role="group" aria-label="Koleksiyon arama ve filtreleri">
+  const statuses = [['tumu', t('Tümü')], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: counts?.[value] }))
+  return <div className="library-toolbar" role="group" aria-label={t('Koleksiyon arama ve filtreleri')}>
     {tabs}
     <SearchField className="library-search" value={search} onChange={onSearchChange} label={SEARCH_LABELS[category]} placeholder={SEARCH_LABELS[category]} />
     <div className={'library-controls' + (music ? ' is-single' : '')}>
-      {!music && <MenuSelect label="Durum" value={statusFilter} options={statuses} onChange={onStatusFilterChange} />}
-      <MenuSelect label="Sırala" value={sort} options={SORTS.map(([value, label]) => ({ value, label }))} onChange={onSortChange} />
+      {!music && <MenuSelect label={t('Durum')} value={statusFilter} options={statuses} onChange={onStatusFilterChange} />}
+      <MenuSelect label={t('Sırala')} value={sort} options={SORTS.map(([value, label]) => ({ value, label }))} onChange={onSortChange} />
     </div>
-    {onNew && <button type="button" className="btn-add library-add" onClick={onNew}><Plus aria-hidden="true" />Yeni ekle</button>}
+    {onNew && <button type="button" className="btn-add library-add" onClick={onNew}><Plus aria-hidden="true" />{t('Yeni ekle')}</button>}
   </div>
 }

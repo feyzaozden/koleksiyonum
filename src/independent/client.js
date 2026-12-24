@@ -1,13 +1,14 @@
+import { t, tMessage } from '../i18n/index.js'
 export async function request(path, signal, options = {}) {
   const response = await fetch(path, { ...options, credentials: 'same-origin', signal })
   if (response.status === 401) {
-    const error = new Error('Oturumun sona erdi. Lütfen tekrar giriş yap.')
+    const error = new Error(t('Oturumun sona erdi. Lütfen tekrar giriş yap.'))
     error.status = 401
     throw error
   }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
-    const error = new Error(body.error || 'İşlem tamamlanamadı. Tekrar deneyebilirsin.')
+    const error = new Error(tMessage(body.error) || t('İşlem tamamlanamadı. Tekrar deneyebilirsin.'))
     error.status = response.status
     throw error
   }

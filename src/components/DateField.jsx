@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Calendar } from 'lucide-react'
 import { displayDate, dateInputError, parseDate } from '../utils/itemDates'
 import DateCalendar from './DateCalendar'
+import { t } from '../i18n/index.js'
 
 export default function DateField({ value, onChange, label, min, max, calendarMin = min }) {
   const id = useId()
@@ -48,7 +49,7 @@ export default function DateField({ value, onChange, label, min, max, calendarMi
     }
   }, [calendarOpen])
   const parts = value ? value.split('/') : ['', '', '']
-  const error = dateInputError(value, { min, max }) || (blurred && value && !/^\d{2}\/\d{2}\/\d{4}$/.test(value) ? 'Gün, ay ve yılı tamamla.' : '')
+  const error = dateInputError(value, { min, max }) || (blurred && value && !/^\d{2}\/\d{2}\/\d{4}$/.test(value) ? t('Gün, ay ve yılı tamamla.') : '')
   let iso = ''
   try { iso = parseDate(value) || '' } catch { /* Preserve incomplete input. */ }
   function updatePart(index, raw) {
@@ -67,10 +68,10 @@ export default function DateField({ value, onChange, label, min, max, calendarMi
     <div className="date-field date-segments" role="group" aria-label={label}
       onClick={(event) => { if (event.target === event.currentTarget) inputs.current[0]?.focus() }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setBlurred(true) }}>
-      {['Gün', 'Ay', 'Yıl'].map((part, index) => <span className="date-segment" key={part}>
+      {[t('Gün'), t('Ay'), t('Yıl')].map((part, index) => <span className="date-segment" key={part}>
         {index > 0 && <span className="date-separator" aria-hidden="true">/</span>}
         <input ref={(element) => { inputs.current[index] = element }} type="text" aria-label={`${label}: ${part}`} inputMode="numeric" autoComplete="off"
-          placeholder={index === 2 ? 'yyyy' : index === 1 ? 'aa' : 'gg'} maxLength={index === 2 ? 4 : 2}
+          placeholder={index === 2 ? 'yyyy' : index === 1 ? t('aa') : t('gg')} maxLength={index === 2 ? 4 : 2}
           value={parts[index] || ''} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
           onFocus={(event) => { event.target.select(); setCalendarOpen(false) }}
           onChange={(event) => updatePart(index, event.target.value)}
@@ -78,7 +79,7 @@ export default function DateField({ value, onChange, label, min, max, calendarMi
             if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !/\d/.test(event.key)) event.preventDefault()
           }} />
       </span>)}
-      <button ref={calendarButton} className="date-calendar date-calendar-toggle" type="button" aria-label={`${label} için takvim aç`} aria-expanded={calendarOpen} aria-controls={`${id}-calendar`} onClick={() => setCalendarOpen(!calendarOpen)}>
+      <button ref={calendarButton} className="date-calendar date-calendar-toggle" type="button" aria-label={t('{label} için takvim aç', { label })} aria-expanded={calendarOpen} aria-controls={`${id}-calendar`} onClick={() => setCalendarOpen(!calendarOpen)}>
         <Calendar aria-hidden="true" />
       </button>
     </div>

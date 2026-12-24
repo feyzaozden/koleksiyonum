@@ -9,6 +9,7 @@ import ItemProgress from './ItemProgress'
 import ItemMenu from '../independent/ItemMenu'
 import ItemEngagement from '../independent/ItemEngagement'
 import { MusicCover } from '../independent/MusicSearch'
+import { t } from '../i18n/index.js'
 
 export default function CollectionCard({ item, engagement, menu, onProgress, onPlay, playing = false }) {
   const music = item.category === 'muzik'
@@ -17,8 +18,8 @@ export default function CollectionCard({ item, engagement, menu, onProgress, onP
   const hasFacts = TABS[item.category]?.statusLabels?.[item.status] || item.rating != null || summary
   return <article className={'item-card' + (music ? ' is-music' : '')} data-type={TABS[item.category]?.type} data-item-id={item.id}>
     <div className="item-card-media">
-      {music && (item.youtube_id || item.music_release_id) ? <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id} /> : <ItemCover item={item} className={music ? 'item-card-cover is-square' : 'item-card-cover'} alt={item.title + ' kapağı'} />}
-      {onPlay && <button type="button" className="item-play" aria-label={(playing ? 'Çalıyor: ' : 'Dinle: ') + item.title} onClick={onPlay}>
+      {music && (item.youtube_id || item.music_release_id) ? <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id} /> : <ItemCover item={item} className={music ? 'item-card-cover is-square' : 'item-card-cover'} alt={t('{title} kapağı', { title: item.title })} />}
+      {onPlay && <button type="button" className="item-play" aria-label={(playing ? t('Çalıyor: ') : t('Dinle: ')) + item.title} onClick={onPlay}>
         {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
       </button>}
     </div>

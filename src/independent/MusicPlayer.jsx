@@ -3,6 +3,7 @@ import { SkipBack, SkipForward, X } from 'lucide-react'
 import { request } from './client'
 import MusicSearch from './MusicSearch'
 import YouTubeFrame from './YouTubeFrame'
+import { t } from '../i18n/index.js'
 // Alta yerleşen koyu oynatıcı çubuğu. Video YouTube kuralı gereği görünür kalır (en az 200 px).
 // inline: başka bir pencerenin içinde (ör. favori ayrıntısı) çubuk yerine kutu olarak gösterilir.
 export default function MusicPlayer({item:initialItem,onClose,onSaved,queue=[],inline=false}){
@@ -31,18 +32,18 @@ export default function MusicPlayer({item:initialItem,onClose,onSaved,queue=[],i
    <div className="music-player-video">{song&&validVideo&&!choosing&&<YouTubeFrame videoId={song.youtube_id} title={song.title} autoPlay={index>0} onEnded={()=>{if(index<queue.length-1)setIndex(value=>value+1)}}/>}</div>
    <div className="music-player-info">
     <strong id="music-title">{song?.title||item.title}</strong>
-    <span>{song?[song.creator,song.album].filter(Boolean).join(' · '):!error&&'Yükleniyor…'}</span>
-    {song&&<button type="button" className="music-player-link" disabled={busy} onClick={()=>setChoosing(value=>!value)}>{choosing&&validVideo?'Oynatıcıya dön':validVideo?'Başka video seç':'Video seç'}</button>}
+    <span>{song?[song.creator,song.album].filter(Boolean).join(' · '):!error&&t('Yükleniyor…')}</span>
+    {song&&<button type="button" className="music-player-link" disabled={busy} onClick={()=>setChoosing(value=>!value)}>{choosing&&validVideo?t('Oynatıcıya dön'):validVideo?t('Başka video seç'):t('Video seç')}</button>}
    </div>
    {queue.length>0&&<div className="music-player-nav">
-    <button type="button" aria-label="Önceki şarkı" disabled={!index||busy} onClick={()=>setIndex(value=>value-1)}><SkipBack aria-hidden="true"/></button>
+    <button type="button" aria-label={t('Önceki şarkı')} disabled={!index||busy} onClick={()=>setIndex(value=>value-1)}><SkipBack aria-hidden="true"/></button>
     <span>{index+1} / {queue.length}</span>
-    <button type="button" aria-label="Sonraki şarkı" disabled={index>=queue.length-1||busy} onClick={()=>setIndex(value=>value+1)}><SkipForward aria-hidden="true"/></button>
+    <button type="button" aria-label={t('Sonraki şarkı')} disabled={index>=queue.length-1||busy} onClick={()=>setIndex(value=>value+1)}><SkipForward aria-hidden="true"/></button>
    </div>}
-   <button type="button" className="music-player-close" aria-label="Oynatıcıyı kapat" disabled={busy} onClick={onClose}><X aria-hidden="true"/></button>
+   <button type="button" className="music-player-close" aria-label={t('Oynatıcıyı kapat')} disabled={busy} onClick={onClose}><X aria-hidden="true"/></button>
   </div>
-  {error&&<p role="alert" className="music-player-message">{error} <button type="button" disabled={busy} onClick={()=>setAttempt(value=>value+1)}>Yenile</button></p>}
-  {song&&choosing&&<div className="music-player-chooser"><MusicSearch videoOnly initialQuery={(song.creator||'')+' '+song.title} disabled={busy} onSelect={choose}/><small>Oynatma YouTube üzerinden yapılır. Video açılamıyorsa başka bir sürüm seçebilirsin.</small></div>}
+  {error&&<p role="alert" className="music-player-message">{error} <button type="button" disabled={busy} onClick={()=>setAttempt(value=>value+1)}>{t('Yenile')}</button></p>}
+  {song&&choosing&&<div className="music-player-chooser"><MusicSearch videoOnly initialQuery={(song.creator||'')+' '+song.title} disabled={busy} onSelect={choose}/><small>{t('Oynatma YouTube üzerinden yapılır. Video açılamıyorsa başka bir sürüm seçebilirsin.')}</small></div>}
  </>
  return inline?<section className="music-player is-inline" aria-labelledby="music-title">{body}</section>:<dialog ref={dialog} className="music-player" aria-labelledby="music-title">{body}</dialog>
 }

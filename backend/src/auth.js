@@ -6,6 +6,8 @@ import { createLocalMail } from './local-mail.js'
 const digest = value => createHash('sha256').update(value).digest('hex')
 const fail = (status, message) => Object.assign(new Error(message), { status })
 const emailOf = value => typeof value === 'string' ? value.trim().toLowerCase() : ''
+// E-postalar sitede seçilen dilde gider; belirtilmezse Türkçe.
+const mailLang = body => body.lang === 'en' ? 'en' : 'tr'
 const emailValid = value => value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 async function bodyOf(req) {
   if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') throw fail(415, 'JSON gerekli.')
@@ -125,7 +127,7 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
         if (!mail) throw fail(503,'E-posta gönderimi henüz yapılandırılmadı.')
         if (!emailValid(email)) throw fail(400,'Geçerli bir e-posta adresi gir.')
         await limit('mail:' + email,5)
-        await mail.send(email,path === '/auth/forgot-password' ? 'reset' : 'verify')
+        await mail.send(email,path === '/auth/forgot-password' ? 'reset' : 'verify',mailLang(body))
         return reply(200,{ ok:true, message:'Hesabın bu işlem için uygunsa bağlantı gönderildi.' })
       }
       if (!emailValid(email) || typeof body.password !== 'string' || body.password.length < 1 || body.password.length > 128) throw fail(400,'Geçerli e-posta ve en fazla 128 karakterlik şifre gir.')
@@ -154,7 +156,7 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
         if (!await verifyPassword(body.password,hash)) throw fail(401,'E-posta veya şifre yanlış.')
       }
       if (path === '/auth/register' && requireEmailVerification) {
-        await mail.send(email,'verify')
+        await mail.send(email,'verify',mailLang(body))
         return reply(201,{ ok:true, verification_required:true })
       }
       const next = randomBytes(32).toString('hex')

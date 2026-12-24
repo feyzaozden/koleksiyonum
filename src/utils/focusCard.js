@@ -3,7 +3,7 @@ export function focusCard(selector, openComments) {
   let tries = 0
   const timer = setInterval(() => {
     const card = document.querySelector(selector)
-    const toggle = card?.querySelector('button[aria-label^="Yorumlar ("]')
+    const toggle = card?.querySelector('button[data-comments-toggle]')
     if (card && (!openComments || toggle || tries > 20)) {
       document.querySelectorAll('.item-card.is-focused').forEach(element => element.classList.remove('is-focused'))
       card.classList.add('is-focused'); card.scrollIntoView({ block: 'center' })

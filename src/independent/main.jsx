@@ -12,7 +12,7 @@ import CollectionCard from '../components/CollectionCard'
 import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
 import { Avatar } from '../components/ui'
-import { ArrowLeft, ChevronDown, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Languages, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
 import { focusCard } from '../utils/focusCard'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem, linkCatalogItem, setBookCover } from './client'
 import { ProgressDialog } from '../components/ItemProgress'
@@ -30,6 +30,7 @@ import MusicLibrary from './MusicLibrary'
 import Favorites from './Favorites'
 import PolicyPage from './PolicyDialog'
 import useSiteVisit from './useSiteVisit'
+import { lang, setLang, t } from '../i18n/index.js'
 
 function CollectionApp() {
   const [user, setUser] = useState(null)
@@ -42,7 +43,7 @@ function CollectionApp() {
   const [ownFocus, setOwnFocus] = useState(() => collectionFocus())
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
-  const [profileTitle, setProfileTitle] = useState('Profil')
+  const [profileTitle, setProfileTitle] = useState(t('Profil'))
   // Uygulama içinde sayfa değiştiyse profildeki geri butonu bir önceki ekrana döner.
   const moved = useRef(false)
   useEffect(() => {
@@ -64,7 +65,7 @@ function CollectionApp() {
       if (!response.ok) throw new Error()
       location.replace('/auth')
     } catch {
-      setLogoutError('Çıkış yapılamadı. Tekrar dene.')
+      setLogoutError(t('Çıkış yapılamadı. Tekrar dene.'))
     }
   }
   const [category, setCategory] = useState('kitap')
@@ -106,7 +107,7 @@ function CollectionApp() {
     const currentCover = /^\/(\d+)\.jpg$/.exec(saved.poster_path || '')?.[1]
     if (payload.category === 'kitap' && cover !== undefined && String(cover ?? '') !== (currentCover || '')) {
       try { saved = await setBookCover(saved, cover) }
-      catch (err) { keep(saved); throw new Error('Kitap kaydedildi ama kapak eklenemedi: ' + err.message) }
+      catch (err) { keep(saved); throw new Error(t('Kitap kaydedildi ama kapak eklenemedi: ') + err.message) }
     }
     keep(saved)
     if (!existing) { setSearch(''); setStatusFilter('tumu'); setSort('newest') }
@@ -157,8 +158,8 @@ function CollectionApp() {
   const visible = filterAndSortItems(items, { category, search, statusFilter, sort })
   const engagement = useEngagement(visible)
   const [, friendId = null, friendItem = null, friendExtra = null] = page.startsWith('discover/') ? page.split('/') : []
-  const title = friendId ? profileTitle : page === 'home' ? (user ? 'Hoş geldin, ' + user.display_name + '!' : 'Koleksiyonum')
-    : PAGE_TITLES[page.split('/')[0]] || 'Koleksiyonum'
+  const title = friendId ? profileTitle : page === 'home' ? (user ? t('Hoş geldin, ') + user.display_name + '!' : t('Koleksiyonum'))
+    : PAGE_TITLES[page.split('/')[0]] || t('Koleksiyonum')
   // Sayfa içi araması olan sayfalarda üst çubuktaki genel arama gizlenir.
   const pageHasSearch = ['collection', 'ranking', 'discover'].includes(page.split('/')[0])
   const unread = notifications.count > 0
@@ -166,16 +167,16 @@ function CollectionApp() {
     [status, items.filter(item => item.category === category && (status === 'tumu' || item.status === status)).length]))
   return <div className="workspace independent-collection">
     {/* Karartma hep yerinde durur; açılıp kapanırken yumuşakça belirip kaybolur (kapalıyken görünmez ve tıklanamaz). */}
-    <button type="button" className={'workspace-overlay' + (menuOpen ? ' is-open' : '')} aria-label="Menüyü kapat" onClick={() => setMenuOpen(false)} />
+    <button type="button" className={'workspace-overlay' + (menuOpen ? ' is-open' : '')} aria-label={t('Menüyü kapat')} onClick={() => setMenuOpen(false)} />
     <aside id="workspace-sidebar" className={'workspace-sidebar' + (menuOpen ? ' is-open' : '')}>
       <a className="workspace-brand" href="#ana-sayfa" onClick={() => setMenuOpen(false)}>koleksiyonum<span aria-hidden="true">.</span></a>
-      <nav aria-label="Ana menü">
-        <a href="#ana-sayfa" aria-current={page === 'home' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="home" />Ana sayfa</a>
-        <a href="#koleksiyonum" aria-current={page === 'collection' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="books" />Koleksiyonum</a>
+      <nav aria-label={t('Ana menü')}>
+        <a href="#ana-sayfa" aria-current={page === 'home' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="home" />{t('Ana sayfa')}</a>
+        <a href="#koleksiyonum" aria-current={page === 'collection' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="books" />{t('Koleksiyonum')}</a>
         {user && <>
-          <a href="#kesfet" aria-current={page.startsWith('discover') ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="compass" />Keşfet</a>
-          <a href="#siralama" aria-current={page === 'ranking' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="trophy" />Sıralama</a>
-          <a href="#profilim" aria-current={page === 'profile' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="profile" />Profilim</a>
+          <a href="#kesfet" aria-current={page.startsWith('discover') ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="compass" />{t('Keşfet')}</a>
+          <a href="#siralama" aria-current={page === 'ranking' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="trophy" />{t('Sıralama')}</a>
+          <a href="#profilim" aria-current={page === 'profile' ? 'page' : undefined} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="profile" />{t('Profilim')}</a>
         </>}
       </nav>
       {user && <div className="workspace-account">
@@ -183,13 +184,13 @@ function CollectionApp() {
           <Avatar className="profile-avatar" name={user.display_name || user.username} src={user.has_photo ? '/api/collection/profile/photo?v=' + user.revision : null} />
           <span><strong>{user.display_name}</strong><small>@{user.username}</small></span>
         </a>
-        <button type="button" className="workspace-logout" onClick={logout} aria-label="Çıkış yap" title="Çıkış yap"><LogOut aria-hidden="true" /></button>
+        <button type="button" className="workspace-logout" onClick={logout} aria-label={t('Çıkış yap')} title={t('Çıkış yap')}><LogOut aria-hidden="true" /></button>
         {logoutError && <p role="alert">{logoutError}</p>}
       </div>}
     </aside>
     <header className="workspace-top">
-      <button type="button" className="workspace-menu" aria-controls="workspace-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><Menu aria-hidden="true" />Menü</button>
-      {friendId && <a className="top-button top-icon-button workspace-back" href="#kesfet" aria-label="Geri dön" onClick={event => { if (moved.current) { event.preventDefault(); history.back() } }}><ArrowLeft aria-hidden="true" /></a>}
+      <button type="button" className="workspace-menu" aria-controls="workspace-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><Menu aria-hidden="true" />{t('Menü')}</button>
+      {friendId && <a className="top-button top-icon-button workspace-back" href="#kesfet" aria-label={t('Geri dön')} onClick={event => { if (moved.current) { event.preventDefault(); history.back() } }}><ArrowLeft aria-hidden="true" /></a>}
       <h1 className="workspace-title">{title}</h1>
       {user && <div className="workspace-top-actions">
         {!pageHasSearch && <form role="search" className="search-field workspace-search" onSubmit={event => {
@@ -202,28 +203,28 @@ function CollectionApp() {
           location.hash = 'koleksiyonum'
         }}>
           <Search aria-hidden="true" className="search-field-icon" />
-          <input type="search" aria-label="Koleksiyonunda ara" placeholder="Koleksiyonunda ara…" value={topSearch} onChange={event => setTopSearch(event.target.value)} />
-          {topSearch && <button type="button" className="search-field-clear" aria-label="Aramayı temizle" onClick={event => {
+          <input type="search" aria-label={t('Koleksiyonunda ara')} placeholder={t('Koleksiyonunda ara…')} value={topSearch} onChange={event => setTopSearch(event.target.value)} />
+          {topSearch && <button type="button" className="search-field-clear" aria-label={t('Aramayı temizle')} onClick={event => {
             setTopSearch('')
             setSearch('')
             event.currentTarget.form?.querySelector('input')?.focus()
           }}><X aria-hidden="true" /></button>}
         </form>}
-        <button type="button" className="top-button top-icon-button" aria-label="Arkadaşlar" aria-expanded={friendsOpen} aria-controls={friendsOpen ? 'workspace-friends' : undefined} onClick={() => { setNotificationsOpen(false); setFriendsOpen(value => !value) }}><WorkspaceIcon name="friends" /></button>
+        <button type="button" className="top-button top-icon-button" aria-label={t('Arkadaşlar')} aria-expanded={friendsOpen} aria-controls={friendsOpen ? 'workspace-friends' : undefined} onClick={() => { setNotificationsOpen(false); setFriendsOpen(value => !value) }}><WorkspaceIcon name="friends" /></button>
         <div className="notifications-anchor">
-          <button type="button" className="top-button top-icon-button" aria-label={unread ? `Bildirimler, ${notifications.count} okunmamış` : 'Bildirimler'} aria-expanded={notificationsOpen} aria-controls={notificationsOpen ? 'notifications-panel' : undefined} onClick={() => { setFriendsOpen(false); setNotificationsOpen(value => !value) }}><WorkspaceIcon name="bell" />{unread && <span className="unread-dot" />}</button>
+          <button type="button" className="top-button top-icon-button" aria-label={unread ? t('Bildirimler, {count} okunmamış', { count: notifications.count }) : t('Bildirimler')} aria-expanded={notificationsOpen} aria-controls={notificationsOpen ? 'notifications-panel' : undefined} onClick={() => { setFriendsOpen(false); setNotificationsOpen(value => !value) }}><WorkspaceIcon name="bell" />{unread && <span className="unread-dot" />}</button>
           {notificationsOpen && <NotificationsDialog counts={notifications.counts} onRead={notifications.refresh} onFriend={person => { setNotificationsOpen(false); openFriend(person) }} onClose={() => setNotificationsOpen(false)} />}
         </div>
       </div>}
     </header>
     <main className="workspace-content">
     {page !== 'home' && page !== 'collection' && page !== 'ranking' && !user && <div className="workspace-subpage">
-      {loading ? <p role="status">Yükleniyor…</p> : error?.status === 401 ? <a href="/auth#giris">Giriş yap</a> : <button type="button" onClick={reload}>Tekrar dene</button>}
+      {loading ? <p role="status">{t('Yükleniyor…')}</p> : error?.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" onClick={reload}>{t('Tekrar dene')}</button>}
     </div>}
-    {page === 'ranking' && (user ? <ImdbOverview items={items} user={user} /> : <section className="workspace-home">{loading ? <p>Yükleniyor…</p> : <a href="/auth#giris">Giriş yap</a>}</section>)}
-    {page === 'home' && <section className="workspace-home" aria-label="Ana Sayfa">
-      {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <p role="alert">
-        {error.status === 401 ? <a href="/auth#giris">Giriş yap</a> : <button type="button" onClick={reload}>Tekrar dene</button>}
+    {page === 'ranking' && (user ? <ImdbOverview items={items} user={user} /> : <section className="workspace-home">{loading ? <p>{t('Yükleniyor…')}</p> : <a href="/auth#giris">{t('Giriş yap')}</a>}</section>)}
+    {page === 'home' && <section className="workspace-home" aria-label={t('Ana Sayfa')}>
+      {loading ? <p role="status">{t('Koleksiyon yükleniyor…')}</p> : error ? <p role="alert">
+        {error.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" onClick={reload}>{t('Tekrar dene')}</button>}
       </p> : <RecentCarousel items={items} onOpen={item => {
         setCategory(item.category)
         setStatusFilter('tumu')
@@ -236,14 +237,14 @@ function CollectionApp() {
         {user && <FriendsTile onOpenPanel={() => setFriendsOpen(true)} onFriend={openFriend} />}
       </div>}
     </section>}
-    <section className="workspace-library" hidden={page !== 'collection'} aria-label="Koleksiyonum" data-type={tab.type}>
+    <section className="workspace-library" hidden={page !== 'collection'} aria-label={t('Koleksiyonum')} data-type={tab.type}>
     <FilterBar category={category} counts={statusCounts} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort}
       onNew={!loading && !error ? () => setEditor({ category, item: null }) : undefined}
-      tabs={<div className="type-tabs" role="group" aria-label="İçerik türü">{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} data-type={value.type} className="type-tab" aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>
+      tabs={<div className="type-tabs" role="group" aria-label={t('İçerik türü')}>{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} data-type={value.type} className="type-tab" aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>
         <span>{TAB_NAMES[key]}</span><span className="type-tab-count">{items.filter(item => item.category === key).length}</span>
       </button>)}</div>} />
     <div className="main">
-    {loading ? <p role="status">Koleksiyon yükleniyor…</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">Giriş yap</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>Tekrar dene</button>}</div>
+    {loading ? <p role="status">{t('Koleksiyon yükleniyor…')}</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>{t('Tekrar dene')}</button>}</div>
     : category === 'muzik' ? <MusicLibrary ownItems={items} songs={visible} search={search} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
     : <>
       <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} engagement={engagement}
@@ -251,10 +252,10 @@ function CollectionApp() {
         onProgress={(id, patch) => progress(id, patch, item)} />)}</div>
       {!visible.length && <div className="empty">
         {search || statusFilter !== 'tumu' ? <SearchX aria-hidden="true" className="empty-icon" /> : <tab.Icon aria-hidden="true" className="empty-icon" />}
-        <h3>{search || statusFilter !== 'tumu' ? 'Eşleşen içerik bulunamadı' : 'Koleksiyon boş'}</h3>
+        <h3>{search || statusFilter !== 'tumu' ? t('Eşleşen içerik bulunamadı') : t('Koleksiyon boş')}</h3>
         {search || statusFilter !== 'tumu'
-          ? <button type="button" className="btn-cancel empty-clear-filters" onClick={() => { setSearch(''); setStatusFilter('tumu') }}>Filtreleri temizle</button>
-          : <p>İlk içeriğini eklemek için “Yeni ekle” butonunu kullan.</p>}
+          ? <button type="button" className="btn-cancel empty-clear-filters" onClick={() => { setSearch(''); setStatusFilter('tumu') }}>{t('Filtreleri temizle')}</button>
+          : <p>{t('İlk içeriğini eklemek için “Yeni ekle” butonunu kullan.')}</p>}
       </div>}
     </>}
     </div>
@@ -267,14 +268,14 @@ function CollectionApp() {
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
     {page === 'privacy' && <PolicyPage />}
-    {page === 'home' && <footer className="app-footer workspace-footer"><p className="workspace-footer-brand"><strong>koleksiyonum<span aria-hidden="true">.</span></strong> © 2026</p><nav className="workspace-footer-links" aria-label="Alt bilgi"><details className="app-footer-credits"><summary>Kaynaklar<ChevronDown size={14} aria-hidden="true" /></summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>Film ve dizi bilgileri TMDB’den sağlanır.</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Müzik bilgileri: <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>. Kapaklar: <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>. Video araması ve oynatma: YouTube.</p></div></details><a className="workspace-footer-policy" href="#gizlilik-politikasi">Gizlilik politikası</a></nav></footer>}
+    {page === 'home' && <footer className="app-footer workspace-footer"><p className="workspace-footer-brand"><strong>koleksiyonum<span aria-hidden="true">.</span></strong> © 2026</p><nav className="workspace-footer-links" aria-label={t('Alt bilgi')}><details className="app-footer-credits"><summary>{t('Kaynaklar')}<ChevronDown size={14} aria-hidden="true" /></summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>{t('Film ve dizi bilgileri TMDB’den sağlanır.')}</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>{t('Müzik bilgileri:')}{' '}<a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>{t('. Kapaklar:')}{' '}<a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>{t('. Video araması ve oynatma: YouTube.')}</p></div></details><a className="workspace-footer-policy" href="#gizlilik-politikasi">{t('Gizlilik politikası')}</a><button type="button" className="workspace-footer-policy workspace-footer-lang" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}><Languages size={14} aria-hidden="true" />{lang === 'en' ? 'Türkçe' : 'English'}</button></nav></footer>}
   </main>
   {friendsOpen && user && <FriendsPanel onClose={() => setFriendsOpen(false)} onFriend={(person, item) => { setFriendsOpen(false); openFriend(person, item) }} />}
   </div>
 }
 
-const TAB_NAMES = { kitap: 'Kitaplar', film: 'Filmler', dizi: 'Diziler', muzik: 'Müzik' }
-const PAGE_TITLES = { collection: 'Koleksiyonum', discover: 'Keşfet', ranking: 'Sıralama', profile: 'Profilim', notifications: 'Bildirimlerim', privacy: 'Gizlilik politikası' }
+const TAB_NAMES = { kitap: t('Kitaplar'), film: t('Filmler'), dizi: t('Diziler'), muzik: t('Müzik') }
+const PAGE_TITLES = { collection: t('Koleksiyonum'), discover: t('Keşfet'), ranking: t('Sıralama'), profile: t('Profilim'), notifications: t('Bildirimlerim'), privacy: t('Gizlilik politikası') }
 
 function collectionFocus() {
   const match = /^#koleksiyonum\/(\d{1,19})(\/yorumlar)?$/.exec(location.hash)

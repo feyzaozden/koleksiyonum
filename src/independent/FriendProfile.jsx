@@ -12,11 +12,12 @@ import Favorites from './Favorites'
 import MusicLibrary from './MusicLibrary'
 import useEngagement from './useEngagement'
 import { focusCard } from '../utils/focusCard'
+import { lang, t } from '../i18n/index.js'
 
 const api = (operation, data, signal) => request('/api/collection/social/' + operation + '?' + new URLSearchParams(data), signal)
-const NAMES = { kitap: 'Kitaplar', film: 'Filmler', dizi: 'Diziler', muzik: 'Müzik' }
-const UNITS = { kitap: 'kitap', film: 'film', dizi: 'dizi', muzik: 'şarkı' }
-const SEARCH = { kitap: 'Kitaplarda ara', film: 'Filmlerde ara', dizi: 'Dizilerde ara', muzik: 'Şarkılarda ara' }
+const NAMES = { kitap: t('Kitaplar'), film: t('Filmler'), dizi: t('Diziler'), muzik: t('Müzik') }
+const UNITS = lang === 'en' ? { kitap: 'books', film: 'films', dizi: 'series', muzik: 'songs' } : { kitap: 'kitap', film: 'film', dizi: 'dizi', muzik: 'şarkı' }
+const SEARCH = { kitap: t('Kitaplarda ara'), film: t('Filmlerde ara'), dizi: t('Dizilerde ara'), muzik: t('Şarkılarda ara') }
 const PAGE = 12
 
 async function loadRelationship(userId, signal) {
@@ -65,7 +66,7 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
     setLimit(Math.max(PAGE, Math.ceil((sameType.indexOf(focusTarget) + 1) / PAGE) * PAGE))
     return focusCard('.friend-collection [data-item-id="' + focusTarget.id + '"]', openComments)
   }, [focusTarget, items, openComments])
-  useEffect(() => { onTitle?.(relationship === 'accepted' ? 'Arkadaş profili' : 'Profil') }, [relationship, onTitle])
+  useEffect(() => { onTitle?.(relationship === 'accepted' ? t('Arkadaş profili') : t('Profil')) }, [relationship, onTitle])
   useEffect(() => {
     if (!menu) return
     const outside = event => { if (!menuRoot.current?.contains(event.target)) setMenu(false) }
@@ -99,15 +100,15 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
   }
   function pick(next) { setCategory(next); setStatus('tumu'); setLimit(PAGE) }
 
-  if (loading && !profile) return <section className="workspace-subpage friend-profile"><p role="status">Profil yükleniyor…</p></section>
-  if (error && !profile) return <section className="workspace-subpage friend-profile"><p role="alert">{error} <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>Tekrar dene</button></p></section>
+  if (loading && !profile) return <section className="workspace-subpage friend-profile"><p role="status">{t('Profil yükleniyor…')}</p></section>
+  if (error && !profile) return <section className="workspace-subpage friend-profile"><p role="alert">{error} <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>{t('Tekrar dene')}</button></p></section>
   if (!profile) return null
 
   const name = profile.display_name || profile.username
   const counts = Object.fromEntries(Object.keys(NAMES).map(key => [key, items.filter(item => item.category === key).length]))
-  const statuses = music ? [] : [['tumu', 'Tümü'], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: value === 'tumu' ? ofCategory.length : ofCategory.filter(item => item.status === value).length }))
-  const removeText = { accepted: ['Arkadaşlıktan çıkar', name + ' arkadaşlıktan çıkarılsın mı?', profile.is_public ? 'Koleksiyonunu görmeye devam edebilirsin, ama artık arkadaş listende görünmez.' : 'Hesabı gizli olduğu için koleksiyonunu artık göremezsin. İstersen daha sonra yeniden arkadaşlık isteği gönderebilirsin.'],
-    incoming: ['İsteği reddet', name + ' adlı kişinin isteği reddedilsin mi?', 'İstek silinir. Bu kişi sana daha sonra yeniden istek gönderebilir.'] }[relationship]
+  const statuses = music ? [] : [['tumu', t('Tümü')], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: value === 'tumu' ? ofCategory.length : ofCategory.filter(item => item.status === value).length }))
+  const removeText = { accepted: [t('Arkadaşlıktan çıkar'), t('{name} arkadaşlıktan çıkarılsın mı?', { name }), profile.is_public ? t('Koleksiyonunu görmeye devam edebilirsin, ama artık arkadaş listende görünmez.') : t('Hesabı gizli olduğu için koleksiyonunu artık göremezsin. İstersen daha sonra yeniden arkadaşlık isteği gönderebilirsin.')],
+    incoming: [t('İsteği reddet'), t('{name} adlı kişinin isteği reddedilsin mi?', { name }), t('İstek silinir. Bu kişi sana daha sonra yeniden istek gönderebilir.')] }[relationship]
 
   return <section className="workspace-subpage friend-profile" aria-label={name}>
     <div className="friend-hero">
@@ -118,16 +119,16 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
           <p className="friend-username">@{profile.username}</p>
           {profile.bio && <p className="friend-bio">{profile.bio}</p>}
           {(relationship === 'accepted' || !profile.is_public) && <div className="friend-badges">
-            {relationship === 'accepted' && <span className="friend-badge is-friend"><Check aria-hidden="true" />Arkadaşsınız</span>}
-            {!profile.is_public && <span className="friend-badge is-outline"><Lock aria-hidden="true" />Gizli hesap</span>}
+            {relationship === 'accepted' && <span className="friend-badge is-friend"><Check aria-hidden="true" />{t('Arkadaşsınız')}</span>}
+            {!profile.is_public && <span className="friend-badge is-outline"><Lock aria-hidden="true" />{t('Gizli hesap')}</span>}
           </div>}
         </div>
         <div className="friend-actions" ref={menuRoot}>
-          {relationship === 'none' && <button type="button" className="btn-add" disabled={busy} onClick={() => act('request')}><UserPlus aria-hidden="true" />Arkadaş ekle</button>}
-          {relationship === 'outgoing' && <button type="button" className="btn-cancel" disabled={busy} onClick={() => act('remove')}><Clock aria-hidden="true" />İsteği geri çek</button>}
-          {relationship === 'incoming' && <button type="button" className="btn-add" disabled={busy} onClick={() => act('accept')}><Check aria-hidden="true" />İsteği kabul et</button>}
+          {relationship === 'none' && <button type="button" className="btn-add" disabled={busy} onClick={() => act('request')}><UserPlus aria-hidden="true" />{t('Arkadaş ekle')}</button>}
+          {relationship === 'outgoing' && <button type="button" className="btn-cancel" disabled={busy} onClick={() => act('remove')}><Clock aria-hidden="true" />{t('İsteği geri çek')}</button>}
+          {relationship === 'incoming' && <button type="button" className="btn-add" disabled={busy} onClick={() => act('accept')}><Check aria-hidden="true" />{t('İsteği kabul et')}</button>}
           {removeText && <>
-            <button type="button" className="icon-button friend-more" disabled={busy} aria-label={name + ' için arkadaşlık seçenekleri'} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreHorizontal aria-hidden="true" /></button>
+            <button type="button" className="icon-button friend-more" disabled={busy} aria-label={t('{name} için arkadaşlık seçenekleri', { name })} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreHorizontal aria-hidden="true" /></button>
             {menu && <div className="friend-menu" role="menu">
               <button type="button" role="menuitem" className="discover-remove" onClick={() => { setMenu(false); setActionError(''); setConfirm(removeText) }}><UserMinus aria-hidden="true" />{removeText[0]}</button>
             </div>}
@@ -135,7 +136,7 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
         </div>
       </div>
       {actionError && !confirm && <p role="alert" className="auth-error">{actionError}</p>}
-      {profile.can_view && <div className="friend-stats" role="group" aria-label="Koleksiyon özeti">
+      {profile.can_view && <div className="friend-stats" role="group" aria-label={t('Koleksiyon özeti')}>
         {Object.keys(NAMES).map(key => <button type="button" key={key} className="friend-stat" aria-pressed={category === key} onClick={() => pick(key)}>
           <strong>{counts[key]}</strong><span>{UNITS[key]}</span>
         </button>)}
@@ -144,20 +145,20 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
 
     {!profile.can_view ? <div className="friend-locked">
       <span className="friend-locked-icon" aria-hidden="true"><Lock /></span>
-      <h3>Bu hesap gizli</h3>
-      <p>{relationship === 'outgoing' ? 'Arkadaşlık isteğin gönderildi. ' + name + ' isteğini kabul edince koleksiyonunu görebilirsin.' : 'Koleksiyonunu, favorilerini ve şarkılarını görmek için arkadaş olmalısın.'}</p>
+      <h3>{t('Bu hesap gizli')}</h3>
+      <p>{relationship === 'outgoing' ? t('Arkadaşlık isteğin gönderildi. {name} isteğini kabul edince koleksiyonunu görebilirsin.', { name }) : t('Koleksiyonunu, favorilerini ve şarkılarını görmek için arkadaş olmalısın.')}</p>
     </div> : <>
       <Favorites key={'favorites-' + profile.id} userId={profile.id} compact />
       <section className="friend-collection" aria-label={NAMES[category]}>
         <div className="friend-collection-head">
           <h2>{NAMES[category]}</h2>
           <SearchField className="friend-search" label={SEARCH[category]} placeholder={SEARCH[category] + '…'} value={search} onChange={value => { setSearch(value); setLimit(PAGE) }} inputProps={{ maxLength: 60 }} />
-          {!music && <MenuSelect label="Durum" value={status} options={statuses} onChange={value => { setStatus(value); setLimit(PAGE) }} />}
+          {!music && <MenuSelect label={t('Durum')} value={status} options={statuses} onChange={value => { setStatus(value); setLimit(PAGE) }} />}
         </div>
         {music ? <MusicLibrary key={'music-' + profile.id} userId={profile.id} search={search} /> : <>
           <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} engagement={engagement} />)}</div>
-          {!filtered.length && <p className="friend-empty">{query ? 'Aramana uygun içerik yok.' : ofCategory.length ? 'Bu durumda içerik yok.' : 'Henüz ' + UNITS[category] + ' eklememiş.'}</p>}
-          {filtered.length > limit && <div className="friend-more-row"><button type="button" className="btn-cancel" onClick={() => setLimit(value => value + PAGE)}>Daha fazla göster</button></div>}
+          {!filtered.length && <p className="friend-empty">{query ? t('Aramana uygun içerik yok.') : ofCategory.length ? t('Bu durumda içerik yok.') : t('Henüz {unit} eklememiş.', { unit: UNITS[category] })}</p>}
+          {filtered.length > limit && <div className="friend-more-row"><button type="button" className="btn-cancel" onClick={() => setLimit(value => value + PAGE)}>{t('Daha fazla göster')}</button></div>}
         </>}
       </section>
     </>}
@@ -168,7 +169,7 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
       <p id="friend-confirm-text">{confirm[2]}</p>
       {actionError && <p role="alert" className="auth-error">{actionError}</p>}
       <div className="modal-actions">
-        <button ref={cancelButton} type="button" className="btn-cancel" disabled={busy} onClick={() => setConfirm(null)}>Vazgeç</button>
+        <button ref={cancelButton} type="button" className="btn-cancel" disabled={busy} onClick={() => setConfirm(null)}>{t('Vazgeç')}</button>
         <button type="button" className="btn-danger" disabled={busy} onClick={() => act('remove')}>{confirm[0]}</button>
       </div>
     </dialog>}

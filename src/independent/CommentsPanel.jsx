@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Reply, SendHorizontal, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react'
 import { Avatar, DateText } from '../components/ui'
 import { mergeDiscussion, readDiscussion, writeDiscussion } from './discussionClient'
+import { lang, t } from '../i18n/index.js'
 
 function authorLabel(entry) {
-  return entry.anonymous ? 'Anonim' : (entry.display_name || entry.username || 'Kullanıcı')
+  return entry.anonymous ? t('Anonim') : (entry.display_name || entry.username || t('Kullanıcı'))
 }
 
 // Uzun yorum 4 satırda kesilir; gerçekten taşıyorsa "Devamını göster" çıkar.
@@ -13,7 +14,7 @@ function CommentBody({text}){
   useLayoutEffect(()=>{const element=ref.current;if(element&&!expanded)setLong(element.scrollHeight>element.clientHeight+1)},[text,expanded])
   return <>
     <p ref={ref} className={'discussion-body'+(expanded?'':' is-clamped')}>{text}</p>
-    {(long||expanded)&&<button type="button" className="discussion-more-text" aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>{expanded?'Daha az göster':'Devamını göster'}</button>}
+    {(long||expanded)&&<button type="button" className="discussion-more-text" aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>{expanded?t('Daha az göster'):t('Devamını göster')}</button>}
   </>
 }
 
@@ -64,9 +65,9 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
   useLayoutEffect(()=>{const element=input.current;if(!element)return;element.style.height='auto';element.style.height=element.scrollHeight+'px'},[body])
   const titleId='comment-delete-title-'+itemId,textId='comment-delete-text-'+itemId,headingId='comments-title-'+itemId,inputId='comment-input-'+itemId
   const list=<>
-    {useFocus&&<button type="button" className="btn-cancel discussion-aux-btn" disabled={busy} onClick={()=>setUseFocus(false)}>Tüm yorumları göster</button>}
-    {error&&<p role="alert" className="auth-error">{error} <button type="button" className="btn-cancel discussion-aux-btn" disabled={busy} onClick={()=>setAttempt(value=>value+1)}>Yenile</button></p>}
-    {!entries.length&&!busy&&!error&&<p className="discussion-empty">Henüz yorum yok. İlk yorumu sen yaz.</p>}
+    {useFocus&&<button type="button" className="btn-cancel discussion-aux-btn" disabled={busy} onClick={()=>setUseFocus(false)}>{t('Tüm yorumları göster')}</button>}
+    {error&&<p role="alert" className="auth-error">{error} <button type="button" className="btn-cancel discussion-aux-btn" disabled={busy} onClick={()=>setAttempt(value=>value+1)}>{t('Yenile')}</button></p>}
+    {!entries.length&&!busy&&!error&&<p className="discussion-empty">{t('Henüz yorum yok. İlk yorumu sen yaz.')}</p>}
     {entries.length>0&&<div className="discussion-list">{entries.map(entry=>{
       const author=authorLabel(entry)
       return <div key={entry.id} className={'discussion-entry'+(entry.parent_id?' discussion-reply':'')+(entry.id===focus?.comment_id?' discussion-focused':'')}>
@@ -78,10 +79,10 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
           </div>
           <CommentBody text={entry.body}/>
           <div className="discussion-actions">
-            <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===1} aria-label={'Yorumu beğen, '+entry.likes} onClick={()=>vote(entry,1)}><ThumbsUp aria-hidden="true"/>{entry.likes}</button>
-            <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===-1} aria-label={'Yorumu beğenme, '+entry.dislikes} onClick={()=>vote(entry,-1)}><ThumbsDown aria-hidden="true"/>{entry.dislikes}</button>
-            {!entry.parent_id&&<button type="button" disabled={busy} onClick={()=>{setReply(entry);input.current?.focus({preventScroll:true})}}><Reply aria-hidden="true"/>Yanıtla</button>}
-            {entry.can_delete&&<button type="button" className="discussion-delete" disabled={busy} onClick={()=>{setDeleteError('');setDeleting(entry)}}><Trash2 aria-hidden="true"/>Sil</button>}
+            <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===1} aria-label={t('Yorumu beğen, ')+entry.likes} onClick={()=>vote(entry,1)}><ThumbsUp aria-hidden="true"/>{entry.likes}</button>
+            <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===-1} aria-label={t('Yorumu beğenme, ')+entry.dislikes} onClick={()=>vote(entry,-1)}><ThumbsDown aria-hidden="true"/>{entry.dislikes}</button>
+            {!entry.parent_id&&<button type="button" disabled={busy} onClick={()=>{setReply(entry);input.current?.focus({preventScroll:true})}}><Reply aria-hidden="true"/>{t('Yanıtla')}</button>}
+            {entry.can_delete&&<button type="button" className="discussion-delete" disabled={busy} onClick={()=>{setDeleteError('');setDeleting(entry)}}><Trash2 aria-hidden="true"/>{t('Sil')}</button>}
           </div>
         </div>
       </div>
@@ -90,24 +91,24 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
       const data=await readDiscussion('list',{item_id:String(itemId),...cursor})
       if(!alive.current)return
       setEntries(previous=>mergeDiscussion(previous,data.entries));setCursor({after_thread:data.after_thread,after_id:data.after_id});setMore(data.has_more)
-    })}>Daha fazla yorum</button>}
-    {busy&&!deleting&&<p role="status" className="discussion-status">Yükleniyor…</p>}
+    })}>{t('Daha fazla yorum')}</button>}
+    {busy&&!deleting&&<p role="status" className="discussion-status">{t('Yükleniyor…')}</p>}
   </>
   const form=<form className="discussion-form" onSubmit={submit}>
     {reply&&<div className="discussion-reply-box">
       <Reply aria-hidden="true" className="discussion-reply-icon"/>
       <div className="discussion-reply-text">
-        <strong>{authorLabel(reply)} yorumuna yanıt</strong>
+        <strong>{lang === 'en' ? <>Replying to {authorLabel(reply)}</> : <>{authorLabel(reply)} yorumuna yanıt</>}</strong>
         <span>{reply.body}</span>
       </div>
-      <button type="button" className="icon-button discussion-reply-cancel" disabled={busy} aria-label="Yanıtlamaktan vazgeç" onClick={()=>setReply(null)}><X aria-hidden="true"/></button>
+      <button type="button" className="icon-button discussion-reply-cancel" disabled={busy} aria-label={t('Yanıtlamaktan vazgeç')} onClick={()=>setReply(null)}><X aria-hidden="true"/></button>
     </div>}
-    <label htmlFor={inputId} className="sr-only">{reply?'Yanıtın':'Yorumun'}</label>
+    <label htmlFor={inputId} className="sr-only">{reply?t('Yanıtın'):t('Yorumun')}</label>
     <div className="discussion-compose">
-      <textarea id={inputId} ref={input} rows={1} required value={body} onChange={event=>setBody(event.target.value)} placeholder={reply?'Yanıtını yaz…':'Yorum yaz…'} disabled={busy}/>
-      <button type="submit" className="discussion-send" disabled={busy||!body.trim()} aria-label={reply?'Yanıt gönder':'Gönder'}><SendHorizontal aria-hidden="true"/></button>
+      <textarea id={inputId} ref={input} rows={1} required value={body} onChange={event=>setBody(event.target.value)} placeholder={reply?t('Yanıtını yaz…'):t('Yorum yaz…')} disabled={busy}/>
+      <button type="submit" className="discussion-send" disabled={busy||!body.trim()} aria-label={reply?t('Yanıt gönder'):t('Gönder')}><SendHorizontal aria-hidden="true"/></button>
     </div>
-    <label className="discussion-anonymous"><input type="checkbox" checked={anonymous} onChange={event=>setAnonymous(event.target.checked)} disabled={busy}/><span>Anonim paylaş</span></label>
+    <label className="discussion-anonymous"><input type="checkbox" checked={anonymous} onChange={event=>setAnonymous(event.target.checked)} disabled={busy}/><span>{t('Anonim paylaş')}</span></label>
   </form>
   const confirm=<>
     {deleting&&<dialog ref={dialog} className="delete-dialog" aria-labelledby={titleId} aria-describedby={textId}
@@ -115,15 +116,15 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
       onClick={event=>{if(event.target===event.currentTarget&&!busy){setDeleting(null);setDeleteError('')}}}
       onCancel={event=>{event.preventDefault();if(!busy){setDeleting(null);setDeleteError('')}}}>
       <span className="delete-dialog-symbol" aria-hidden="true"><Trash2/></span>
-      <h2 id={titleId}>Bu yorumu silmek istiyor musun?</h2>
-      <p id={textId}>Yorum kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
+      <h2 id={titleId}>{t('Bu yorumu silmek istiyor musun?')}</h2>
+      <p id={textId}>{t('Yorum kalıcı olarak silinecek. Bu işlem geri alınamaz.')}</p>
       {deleteError&&<p role="alert" className="auth-error">{deleteError}</p>}
       <div className="modal-actions">
-        <button ref={cancelButton} type="button" className="btn-cancel" disabled={busy} onClick={()=>{setDeleting(null);setDeleteError('')}}>Vazgeç</button>
+        <button ref={cancelButton} type="button" className="btn-cancel" disabled={busy} onClick={()=>{setDeleting(null);setDeleteError('')}}>{t('Vazgeç')}</button>
         <button type="button" className="btn-danger" disabled={busy} onClick={()=>run(async()=>{
           await writeDiscussion('delete',{comment_id:deleting.id});if(!alive.current)return
           setEntries(previous=>previous.filter(value=>value.id!==deleting.id));if(reply?.id===deleting.id)setReply(null);setDeleting(null);setDeleteError('');onChanged()
-        },setDeleteError)}>{busy?'Siliniyor…':'Yorumu sil'}</button>
+        },setDeleteError)}>{busy?t('Siliniyor…'):t('Yorumu sil')}</button>
       </div>
     </dialog>}
   </>
@@ -133,16 +134,16 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
     onClick={event=>{if(event.target===event.currentTarget&&!deleting)onClose()}}>
     <section className="independent-comments is-dialog">
       <div className="discussion-heading">
-        <div className="discussion-heading-text"><h2 id={headingId}>Yorumlar{count!=null&&<span> {count}</span>}</h2>{meta&&<p title={meta}>{meta}</p>}</div>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Yorumlar penceresini kapat"><X aria-hidden="true"/></button>
+        <div className="discussion-heading-text"><h2 id={headingId}>{t('Yorumlar')}{count!=null&&<span> {count}</span>}</h2>{meta&&<p title={meta}>{meta}</p>}</div>
+        <button type="button" className="icon-button" onClick={onClose} aria-label={t('Yorumlar penceresini kapat')}><X aria-hidden="true"/></button>
       </div>
       <div className="discussion-scroll">{list}</div>
       {form}
     </section>
     {confirm}
   </dialog>
-  return <section className="independent-comments" aria-label="Yorumlar">
-    <div className="discussion-heading"><h4>Yorumlar</h4><button type="button" className="icon-button" disabled={busy} onClick={onClose} aria-label="Yorumları kapat"><X aria-hidden="true"/></button></div>
+  return <section className="independent-comments" aria-label={t('Yorumlar')}>
+    <div className="discussion-heading"><h4>{t('Yorumlar')}</h4><button type="button" className="icon-button" disabled={busy} onClick={onClose} aria-label={t('Yorumları kapat')}><X aria-hidden="true"/></button></div>
     {list}
     {form}
     {confirm}

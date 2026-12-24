@@ -3,10 +3,12 @@ import { normalizeUsername, validateUsername } from '../utils/username'
 import { request } from './client'
 import PasswordForm from './PasswordForm'
 import PrivacyForm from './PrivacyForm'
+import LanguageForm from './LanguageForm'
 import MyComments from './MyComments'
 import AdminContent from './AdminContent'
 import { Avatar } from '../components/ui'
 import { ImageUp, Trash2, X } from 'lucide-react'
+import { t } from '../i18n/index.js'
 
 /** Tek satırla başlar, yazdıkça (ve satır kaydıkça) uzar. */
 function GrowingTextarea({ value, ...props }) {
@@ -32,11 +34,11 @@ function PhotoDialog({ hasPhoto, onFile, onRemove, onClose }) {
   }, [])
   return <dialog ref={dialog} className="delete-dialog photo-dialog" aria-labelledby="photo-dialog-title" onCancel={event => { event.preventDefault(); onClose() }}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}>
-    <div className="photo-dialog-head"><h2 id="photo-dialog-title">Profil fotoğrafı</h2><button type="button" className="icon-button" aria-label="Kapat" onClick={onClose}><X aria-hidden="true" /></button></div>
+    <div className="photo-dialog-head"><h2 id="photo-dialog-title">{t('Profil fotoğrafı')}</h2><button type="button" className="icon-button" aria-label={t('Kapat')} onClick={onClose}><X aria-hidden="true" /></button></div>
     <div className="photo-dialog-options">
       <input ref={input} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) onFile(file) }} />
-      <button type="button" onClick={() => input.current?.click()}><ImageUp aria-hidden="true" /><span><strong>Fotoğraf yükle</strong><small>JPG, PNG veya WebP, en fazla 5 MB</small></span></button>
-      <button type="button" className="is-danger" disabled={!hasPhoto} onClick={onRemove}><Trash2 aria-hidden="true" /><span><strong>Fotoğrafı kaldır</strong><small>{hasPhoto ? 'Baş harfin gösterilir' : 'Şu an fotoğraf yok'}</small></span></button>
+      <button type="button" onClick={() => input.current?.click()}><ImageUp aria-hidden="true" /><span><strong>{t('Fotoğraf yükle')}</strong><small>{t('JPG, PNG veya WebP, en fazla 5 MB')}</small></span></button>
+      <button type="button" className="is-danger" disabled={!hasPhoto} onClick={onRemove}><Trash2 aria-hidden="true" /><span><strong>{t('Fotoğrafı kaldır')}</strong><small>{hasPhoto ? t('Baş harfin gösterilir') : t('Şu an fotoğraf yok')}</small></span></button>
     </div>
   </dialog>
 }
@@ -50,7 +52,7 @@ export default function ProfileDialog({ onSaved }) {
   const usernameError = usernameTouched && profile ? validateUsername(profile.username) : null
   async function photoChange(file) {
     if (locked.current) return
-    if (file && file.size > 5 * 1024 * 1024) { setError(new Error('Fotoğraf en fazla 5 MB olabilir.')); return }
+    if (file && file.size > 5 * 1024 * 1024) { setError(new Error(t('Fotoğraf en fazla 5 MB olabilir.'))); return }
     locked.current = true; setBusy(true); setError(null)
     try {
       const data = await request('/api/collection/profile/photo', undefined, {
@@ -86,24 +88,25 @@ export default function ProfileDialog({ onSaved }) {
     finally { locked.current = false; setBusy(false) }
   }
   const set = (key, value) => setProfile(previous => ({ ...previous, [key]: value }))
-  return <section className="workspace-subpage workspace-profile" aria-label="Profilim">
-    {!profile && !error && <p role="status">Profil yükleniyor…</p>}
+  return <section className="workspace-subpage workspace-profile" aria-label={t('Profilim')}>
+    {!profile && !error && <p role="status">{t('Profil yükleniyor…')}</p>}
     {profile && <form className="add-form profile-form" onSubmit={submit}><fieldset disabled={busy}>
       <div className="independent-avatar-controls">
         <Avatar className="independent-avatar" name={profile.display_name || profile.username} src={profile.has_photo ? `/api/collection/profile/photo?v=${profile.revision}` : null} />
         <div className="workspace-photo-options">
-          <button type="button" className="btn-cancel" aria-haspopup="dialog" onClick={() => setPhotoMenuOpen(true)}>Profil fotoğrafını değiştir</button>
+          <button type="button" className="btn-cancel" aria-haspopup="dialog" onClick={() => setPhotoMenuOpen(true)}>{t('Profil fotoğrafını değiştir')}</button>
           {photoMenuOpen && <PhotoDialog hasPhoto={profile.has_photo} onClose={() => setPhotoMenuOpen(false)}
             onFile={file => { setPhotoMenuOpen(false); photoChange(file) }} onRemove={() => { setPhotoMenuOpen(false); photoChange(null) }} />}
         </div>
       </div>
-      <label>Kullanıcı adı<input autoCapitalize="none" autoCorrect="off" spellCheck={false} value={profile.username} onBlur={() => setUsernameTouched(true)} onChange={event => set('username', normalizeUsername(event.target.value))} aria-invalid={Boolean(usernameError)} aria-describedby={usernameError ? 'profile-username-error' : undefined} /></label>
+      <label>{t('Kullanıcı adı')}<input autoCapitalize="none" autoCorrect="off" spellCheck={false} value={profile.username} onBlur={() => setUsernameTouched(true)} onChange={event => set('username', normalizeUsername(event.target.value))} aria-invalid={Boolean(usernameError)} aria-describedby={usernameError ? 'profile-username-error' : undefined} /></label>
       {usernameError && <p id="profile-username-error" className="auth-error" role="alert">{usernameError}</p>}
-      <label>Ad soyad<input required maxLength={80} autoComplete="name" value={profile.display_name} onChange={event => set('display_name', event.target.value)} /></label>
-      <label>Biyografi<GrowingTextarea className="workspace-profile-bio" maxLength={160} value={profile.bio} onChange={event => set('bio', event.target.value)} /></label>
-    </fieldset><div className="modal-actions"><button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>Vazgeç</button><button type="submit" className="btn-save" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Kaydet'}</button></div></form>}
-    {error && <div className="auth-error" role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">Giriş yap</a> : <button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>{profile ? 'Değişikliklerden vazgeç ve güncel profili yükle' : 'Tekrar dene'}</button>}</div>}
+      <label>{t('Ad soyad')}<input required maxLength={80} autoComplete="name" value={profile.display_name} onChange={event => set('display_name', event.target.value)} /></label>
+      <label>{t('Biyografi')}<GrowingTextarea className="workspace-profile-bio" maxLength={160} value={profile.bio} onChange={event => set('bio', event.target.value)} /></label>
+    </fieldset><div className="modal-actions"><button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>{t('Vazgeç')}</button><button type="submit" className="btn-save" disabled={busy}>{busy ? t('Kaydediliyor…') : t('Kaydet')}</button></div></form>}
+    {error && <div className="auth-error" role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value + 1)}>{profile ? t('Değişikliklerden vazgeç ve güncel profili yükle') : t('Tekrar dene')}</button>}</div>}
     {profile && <PrivacyForm profile={profile} disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} onSaved={saved => { setProfile(previous => ({ ...previous, is_public:saved.is_public, revision:saved.revision })); onSaved(saved) }} />}
+    {profile && <LanguageForm disabled={busy} />}
     {profile && <PasswordForm disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <MyComments disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <AdminContent disabled={busy} onBusyChange={value=>{locked.current=value;setBusy(value)}}/>}

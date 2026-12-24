@@ -5,6 +5,7 @@ import { TABS } from '../constants/tabs'
 import { formatDate, formatFullDate, formatRating } from '../utils/format'
 import { coverTone } from '../utils/cover'
 import { posterUrl } from '../utils/poster'
+import { t } from '../i18n/index.js'
 
 /** Tek boyutlu çip: --pill-h, --radius-pill; seçili = --accent zemin. */
 export function Chip({ selected = false, count, icon: Icon, className = '', children, ...props }) {
@@ -31,7 +32,7 @@ export function SearchField({ value, onChange, label, placeholder, className = '
   return <div className={'search-field' + (className ? ' ' + className : '')} role="search">
     <Search aria-hidden="true" className="search-field-icon" />
     <input type="search" aria-label={label} placeholder={placeholder} value={value} onChange={event => onChange(event.target.value)} {...inputProps} />
-    {value && <button type="button" className="search-field-clear" aria-label="Aramayı temizle" onClick={event => {
+    {value && <button type="button" className="search-field-clear" aria-label={t('Aramayı temizle')} onClick={event => {
       onClear ? onClear() : onChange('')
       event.currentTarget.parentElement.querySelector('input')?.focus()
     }}><X aria-hidden="true" /></button>}

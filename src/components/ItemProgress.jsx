@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { progressError, progressPatch } from '../utils/progress'
 import { datesFromForm, displayDate, localToday } from '../utils/itemDates'
 import DateField from './DateField'
+import { t } from '../i18n/index.js'
 
 export function ProgressDialog({ item, finish, onClose, onSave }) {
   const dialog = useRef(null)
@@ -19,7 +20,7 @@ export function ProgressDialog({ item, finish, onClose, onSave }) {
     return () => { element.close(); if (previous?.isConnected) previous.focus() }
   }, [])
   function number(key, label, optional = false) {
-    return <label className="progress-field">{label}{optional ? ' (isteğe bağlı)' : ''}
+    return <label className="progress-field">{label}{optional ? t(' (isteğe bağlı)') : ''}
       <input type="text" inputMode="numeric" maxLength={7} value={draft[key] ?? ''} disabled={busy}
         onChange={(event) => { if (/^\d*$/.test(event.target.value)) setDraft({ ...draft, [key]: event.target.value === '' ? null : Number(event.target.value) }) }} />
     </label>
@@ -31,24 +32,24 @@ export function ProgressDialog({ item, finish, onClose, onSave }) {
     try {
       let patch = progressPatch(item, draft)
       if (finish) {
-        if (!endDate) throw new Error('Bitiş tarihini gir.')
+        if (!endDate) throw new Error(t('Bitiş tarihini gir.'))
         const dates = datesFromForm({ start_date: displayDate(item.start_date), end_date: endDate })
         patch = { ...patch, status: 'bitti', end_date: dates.end_date, progress: !isSeries && draft.total ? { ...draft, position: draft.total } : draft }
       }
       await onSave(item.id, patch)
       onClose()
-    } catch (err) { setError(err.message || 'İlerleme kaydedilemedi.') }
+    } catch (err) { setError(err.message || t('İlerleme kaydedilemedi.')) }
     finally { locked.current = false; setBusy(false) }
   }
   return <dialog className="delete-dialog progress-dialog" ref={dialog} aria-labelledby="progress-title" onCancel={(event) => { event.preventDefault(); if (!locked.current) onClose() }}>
     <form onSubmit={save}>
-      <h2 id="progress-title">{finish ? 'Bitti olarak işaretle' : 'İlerlemeyi güncelle'}</h2>
+      <h2 id="progress-title">{finish ? t('Bitti olarak işaretle') : t('İlerlemeyi güncelle')}</h2>
       <p>{item.title}</p>
       <fieldset disabled={busy}>
         {isSeries ? (!finish && <>
-          <div className="progress-fields">{number('season', 'Bulunduğun sezon')}{number('position', 'Bulunduğun bölüm')}</div>
-          {number('seasons', 'Toplam sezon', true)}
-          <label className="progress-field">Bu sezonun toplam bölüm sayısı (isteğe bağlı)
+          <div className="progress-fields">{number('season', t('Bulunduğun sezon'))}{number('position', t('Bulunduğun bölüm'))}</div>
+          {number('seasons', t('Toplam sezon'), true)}
+          <label className="progress-field">{t('Bu sezonun toplam bölüm sayısı (isteğe bağlı)')}
             <input type="text" inputMode="numeric" maxLength={7} disabled={!draft.season} value={draft.episodes?.[draft.season] ?? ''}
               onChange={(event) => {
                 if (!/^\d*$/.test(event.target.value)) return
@@ -59,21 +60,21 @@ export function ProgressDialog({ item, finish, onClose, onSave }) {
               }} />
           </label>
           <button className="btn-cancel" type="button" disabled={!draft.season || (draft.seasons != null && draft.season >= draft.seasons)}
-            onClick={() => setDraft({ ...draft, season: draft.season + 1, position: 1 })}>Sonraki sezona geç</button>
+            onClick={() => setDraft({ ...draft, season: draft.season + 1, position: 1 })}>{t('Sonraki sezona geç')}</button>
         </>) : <div className="progress-fields">
-          {number('position', item.category === 'kitap' ? 'Kaldığın sayfa' : 'Kaldığın dakika')}
-          {number('total', item.category === 'kitap' ? 'Toplam sayfa' : 'Toplam dakika', true)}
+          {number('position', item.category === 'kitap' ? t('Kaldığın sayfa') : t('Kaldığın dakika'))}
+          {number('total', item.category === 'kitap' ? t('Toplam sayfa') : t('Toplam dakika'), true)}
         </div>}
         {finish && <div className="progress-field">
-          <span>Bitiş tarihi</span>
-          <DateField label="Bitiş tarihi" value={endDate} onChange={setEndDate} min={item.start_date} calendarMin="" max={localToday()} />
-          {item.start_date && <small>Kayıtlı başlangıç tarihi: {displayDate(item.start_date)}</small>}
+          <span>{t('Bitiş tarihi')}</span>
+          <DateField label={t('Bitiş tarihi')} value={endDate} onChange={setEndDate} min={item.start_date} calendarMin="" max={localToday()} />
+          {item.start_date && <small>{t('Kayıtlı başlangıç tarihi:')}{' '}{displayDate(item.start_date)}</small>}
         </div>}
       </fieldset>
       {(validation || error) && <p className="auth-error" role="alert">{validation || error}</p>}
       <div className="modal-actions">
-        <button className="btn-cancel" type="button" disabled={busy} onClick={onClose}>Vazgeç</button>
-        <button className="btn-save" disabled={busy || Boolean(validation)}>{busy ? 'Kaydediliyor…' : finish ? 'Evet, bitirdim' : 'Kaydet'}</button>
+        <button className="btn-cancel" type="button" disabled={busy} onClick={onClose}>{t('Vazgeç')}</button>
+        <button className="btn-save" disabled={busy || Boolean(validation)}>{busy ? t('Kaydediliyor…') : finish ? t('Evet, bitirdim') : t('Kaydet')}</button>
       </div>
     </form>
   </dialog>
@@ -100,7 +101,7 @@ export default function ItemProgress({ item, isOwner, onSave, bar = true }) {
       const patch = revert ? undo : progressPatch(item, { ...p, position: p.position + 1 })
       await onSave(item.id, patch)
       setUndo(revert ? null : { progress: p, status: item.status })
-    } catch (err) { setError(err.message || 'İlerleme kaydedilemedi.') }
+    } catch (err) { setError(err.message || t('İlerleme kaydedilemedi.')) }
     finally { locked.current = false; setBusy(false) }
   }
   // Özet metni kartta gösterilir (progressSummary); burada yalnızca eylem ve ilerleme çubuğu var.
@@ -109,9 +110,9 @@ export default function ItemProgress({ item, isOwner, onSave, bar = true }) {
     {isOwner && item.status !== 'bitti' && <button type="button" className="progress-primary" disabled={busy} onClick={() => {
       if (series && p.position != null && !lastEpisode) advance()
       else { setUndo(null); setMode('edit') }
-    }}>{p.position == null ? 'İlerleme ekle' : series && !lastEpisode ? 'Bölümü bitirdim' : 'İlerlemeyi güncelle'}</button>}
-    {bar && item.status !== 'bitti' && !series && p.position != null && p.total > 0 && <progress value={p.position} max={p.total} aria-label={`${item.title} ilerlemesi`} />}
-    {undo && <span className="progress-undo" role="status">Bölüm güncellendi. <button type="button" disabled={busy} onClick={() => advance(true)}>Geri al</button></span>}
+    }}>{p.position == null ? t('İlerleme ekle') : series && !lastEpisode ? t('Bölümü bitirdim') : t('İlerlemeyi güncelle')}</button>}
+    {bar && item.status !== 'bitti' && !series && p.position != null && p.total > 0 && <progress value={p.position} max={p.total} aria-label={t('{title} ilerlemesi', { title: item.title })} />}
+    {undo && <span className="progress-undo" role="status">{t('Bölüm güncellendi.')}{' '}<button type="button" disabled={busy} onClick={() => advance(true)}>{t('Geri al')}</button></span>}
     {error && <p className="auth-error" role="alert">{error}</p>}
     {mode && <ProgressDialog item={item} finish={mode === 'finish'} onClose={() => setMode(null)} onSave={onSave} />}
   </div>

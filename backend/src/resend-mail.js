@@ -15,17 +15,23 @@ export function createResendMail(pool, { origin, apiKey, from, recipients, allow
   const allows = email => typeof email === 'string' && emailPattern.test(email) && (allowAllRecipients || allowed.has(email.toLowerCase()))
   return {
     allows,
-    async send(email, purpose) {
+    async send(email, purpose, lang = 'tr') {
       if (!allows(email)) return
       if (!['verify','reset'].includes(purpose)) throw new Error('Invalid mail purpose')
       const token = randomBytes(32).toString('hex')
       const hash = createHash('sha256').update(token).digest('hex')
       const result = await pool.query('SELECT accounts.create_action_token($1,$2,$3) AS created',[email,purpose,hash])
       if (!result.rows[0]?.created) return
-      const link = `${origin}${authPath}#${purpose}=${token}`
+      // İngilizce e-postadaki bağlantı, sayfayı başka bir cihazda açılsa da İngilizce açar.
+      const english = lang === 'en'
+      const link = `${origin}${authPath}#${purpose}=${token}${english ? '&lang=en' : ''}`
       const verify = purpose === 'verify'
-      const subject = verify ? 'Koleksiyonum — e-posta adresini doğrula' : 'Koleksiyonum — şifreni sıfırla'
-      const text = `${subject}\n\nBu bağlantı ${verify ? 'e-posta adresini doğrulamak' : 'şifreni sıfırlamak'} için istendi.\n\n${link}\n\nBağlantı ${verify ? '24 saat' : '30 dakika'} geçerlidir ve yalnızca bir kez kullanılabilir.\nBu işlemi sen başlatmadıysan bu mesajı yok sayabilirsin.`
+      const subject = english
+        ? (verify ? 'Koleksiyonum — verify your e-mail address' : 'Koleksiyonum — reset your password')
+        : (verify ? 'Koleksiyonum — e-posta adresini doğrula' : 'Koleksiyonum — şifreni sıfırla')
+      const text = english
+        ? `${subject}\n\nThis link was requested to ${verify ? 'verify your e-mail address' : 'reset your password'}.\n\n${link}\n\nThe link is valid for ${verify ? '24 hours' : '30 minutes'} and can be used only once.\nIf you did not request this, you can ignore this message.`
+        : `${subject}\n\nBu bağlantı ${verify ? 'e-posta adresini doğrulamak' : 'şifreni sıfırlamak'} için istendi.\n\n${link}\n\nBağlantı ${verify ? '24 saat' : '30 dakika'} geçerlidir ve yalnızca bir kez kullanılabilir.\nBu işlemi sen başlatmadıysan bu mesajı yok sayabilirsin.`
       const body = JSON.stringify({ from:`Koleksiyonum <${from}>`, to:[email], subject, text })
       const idempotencyKey = `auth/${randomUUID()}`
       for (let attempt=0; attempt<3; attempt++) {

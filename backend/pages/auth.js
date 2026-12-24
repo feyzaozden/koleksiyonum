@@ -1,11 +1,205 @@
 // Karşılama + giriş sayfası. Adresin sonundaki bölüm hangi ekranın görüneceğini seçer:
 // (boş) karşılama, #giris giriş, #kayit kayıt, #sifre bağlantı isteme. E-postadaki bağlantılar #verify= / #reset= ile gelir.
+// Dil: site Türkçe açılır. İngilizce seçildiyse (uygulamayla aynı tarayıcı kaydı) sayfadaki metinler
+// aşağıdaki sözlükten değiştirilir. E-postadaki "&lang=en" bağlantısı da İngilizceyi seçer.
+const LANG_KEY = 'koleksiyonum-lang'
+const LANG = (() => {
+  try {
+    if (/(^|[#&])lang=en(&|$)/.test(location.hash)) localStorage.setItem(LANG_KEY, 'en')
+    return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'tr'
+  } catch { return 'tr' }
+})()
+const EN = {
+  'Koleksiyonum': 'Koleksiyonum',
+  'Kitaplarını, filmlerini, dizilerini ve müziklerini tek yerde topla.': 'Keep your books, films, series and music in one place.',
+  'Hesap': 'Account',
+  'Giriş yap': 'Sign in',
+  'Hesap oluştur': 'Create account',
+  'İçerik türleri': 'Content types',
+  'Kitap': 'Book', 'Film': 'Film', 'Dizi': 'Series', 'Müzik': 'Music',
+  'Okuduğun, izlediğin, dinlediğin her şey tek rafta.': 'Everything you read, watch and listen to, on one shelf.',
+  'Okuduğun': 'What you read', 'İzlediğin': 'What you watch', 'Dinlediğin': 'What you hear',
+  'her şey tek rafta.': 'all on one shelf.',
+  'Kitaplarını, filmlerini, dizilerini ve müziklerini kaydet. Nerede kaldığını, ne düşündüğünü ve kaç puan verdiğini unutma.': 'Save your books, films, series and music. Never forget where you left off, what you thought or how you rated it.',
+  'Kaldığın yeri unutma': 'Never lose your place',
+  'Şu an ne okuyorsun, ne izliyorsun?': 'What are you reading and watching right now?',
+  'Sayfanı, bölümünü, dakikanı kaydet. Okunacak, okunuyor, okundu: durum kendiliğinden güncellensin.': 'Save your page, episode or minute. To read, reading, read: the status updates itself.',
+  'İlerlemeni kaydet': 'Save your progress',
+  '112 / 180 sayfa, 2. sezon 6. bölüm': '112 / 180 pages, season 2 episode 6',
+  'Bitirince puanla': 'Rate it when you finish',
+  '10 üzerinden puan ver, notunu yaz': 'Rate out of 10 and write a note',
+  'Ayını gör': 'See your month',
+  'Bu ay neleri bitirdiğine bak': 'See what you finished this month',
+  'Kitap · Okunuyor': 'Book · Reading',
+  '112 / 180 sayfa': '112 / 180 pages',
+  'Film · İzlendi': 'Film · Watched',
+  'Dizi · İzleniyor': 'Series · Watching',
+  '2. sezon · 6. bölüm': 'Season 2 · Episode 6',
+  'Müzik · Dinleniyor': 'Music · Listening',
+  'Yol şarkıları listesinde': 'In the Road songs playlist',
+  'Arkadaşların ne okuyor, ne izliyor?': 'What are your friends reading and watching?',
+  'Arkadaşlarının koleksiyonuna göz at; yeni bir kitap, film ya da şarkı keşfet.': 'Browse your friends’ collections and discover a new book, film or song.',
+  'Beğen': 'Like',
+  'Sevdiğin eklemeleri kalple işaretle': 'Mark the additions you love',
+  'Yorum yap': 'Comment',
+  'Bir film hakkında birlikte konuş': 'Talk about a film together',
+  'İstersen gizli kal': 'Stay private if you like',
+  'Hesabını yalnızca arkadaşların görsün': 'Only your friends see your account',
+  'Arkadaşlarından': 'From your friends',
+  'Az önce': 'Just now',
+  'izledi': 'watched',
+  '5 dk önce': '5 min ago',
+  'listesine ekledi': 'added to a playlist',
+  '12 dk önce': '12 min ago',
+  'okumaya başladı': 'started reading',
+  '1 saat önce': '1 hour ago',
+  '2 saat önce': '2 hours ago',
+  '2. sezona geçti': 'moved on to season 2',
+  'Dün': 'Yesterday',
+  'bitirdi': 'finished',
+  'Koleksiyonunla neler yapabilirsin?': 'What can you do with your collection?',
+  'Nerede kaldığını gör': 'See where you left off',
+  'Okunacak, okunuyor, okundu. Sayfa, dakika ya da bölüm olarak ilerlemeni kaydet.': 'To read, reading, read. Save your progress as a page, minute or episode.',
+  'Notunu ve puanını yaz': 'Write notes and ratings',
+  'Her içeriğe kendi notunu ekle, 10 üzerinden puan ver. Aylık etkinliğinde ne bitirdiğini gör.': 'Add your own note to anything and rate it out of 10. See what you finished in your monthly activity.',
+  'Müziğini dinle': 'Play your music',
+  'Şarkılarını ekle, çalma listeleri oluştur ve sitede dinle.': 'Add songs, create playlists and listen on the site.',
+  'Ece beğendi': 'Ece liked it',
+  'Arkadaşlarınla paylaş': 'Share with friends',
+  'Arkadaşlarının neler eklediğini gör, beğen ve yorum yap. İstersen hesabını gizli tut.': 'See what your friends add, like it and comment. Keep your account private if you like.',
+  'Rafını bugün kurmaya başla.': 'Start building your shelf today.',
+  'Hesabını aç, ilk kitabını, filmini ya da şarkını ekle.': 'Open your account and add your first book, film or song.',
+  'Geri dön': 'Go back',
+  'Tekrar hoş geldin': 'Welcome back',
+  'Giriş veya kayıt': 'Sign in or sign up',
+  'Kayıt ol': 'Sign up',
+  'Doğrulama e-postası ulaşmadı mı?': 'Didn’t get the verification e-mail?',
+  'Doğrulama e-postasını tekrar gönder': 'Resend the verification e-mail',
+  'E-posta': 'E-mail',
+  'ornek@eposta.com': 'name@example.com',
+  'Şifre': 'Password',
+  'Şifreyi göster': 'Show password',
+  'Şifreyi gizle': 'Hide password',
+  'Şifremi unuttum': 'Forgot password',
+  'Ad soyad': 'Full name',
+  'Kullanıcı adı': 'Username',
+  'ornek.kullanici': 'example.user',
+  'Şifre tekrar': 'Repeat password',
+  'Yeni şifre': 'New password',
+  'Yeni şifre tekrar': 'Repeat new password',
+  'Şifreler eşleşmiyor.': 'The passwords do not match.',
+  'Bağlantı gönder': 'Send link',
+  'Doğrulama e-postası gelmedi mi?': 'Didn’t get the verification e-mail?',
+  'Tekrar gönder': 'Send again',
+  'Başka bir hesapla giriş yap': 'Sign in with another account',
+  'Onayla': 'Confirm',
+  'Hesabın yok mu?': 'No account yet?',
+  'Zaten hesabın var mı?': 'Already have an account?',
+  'Şifreni sıfırla': 'Reset your password',
+  'Hesabının e-posta adresini yaz. Şifreni yenilemen için bir bağlantı gönderelim.': 'Enter your account’s e-mail address and we will send you a link to reset your password.',
+  'Girişe dön': 'Back to sign in',
+  'E-postamı doğrula': 'Verify my e-mail',
+  'Şifremi güncelle': 'Update password',
+  'E-postanı doğrula': 'Verify your e-mail',
+  'Yeni şifre belirle': 'Set a new password',
+  'Hesabının güvenliği için kullanacağın şifreyi doğrulayarak kaydını tamamla.': 'To keep your account safe, confirm the password you will use to finish signing up.',
+  'Hesabın için yeni bir şifre belirle.': 'Set a new password for your account.',
+  '{email} adresine gönderdiğimiz bağlantıyı aç. Doğruladıktan sonra koleksiyonuna geçebilirsin.': 'Open the link we sent to {email}. Once verified, you can go to your collection.',
+  'Oturum kontrol edilemedi.': 'Could not check your session.',
+  'Giriş tamamlanamadı. Tekrar dene.': 'Sign-in could not be completed. Try again.',
+  'İşlem tamamlanamadı.': 'Something went wrong.',
+  '3–30 karakter. Harfle başlar; a–z, 0–9, alt çizgi (_) ve nokta (.) kullanılabilir. Boşluk içeremez.': '3–30 characters. Starts with a letter; a–z, 0–9, underscore (_) and dot (.) are allowed. No spaces.',
+  'Bu kullanıcı adı alınmış.': 'This username is taken.',
+  'Bu kullanıcı adı kullanılabilir.': 'This username is available.',
+  'Bu kullanıcı adı alınmış. Başka bir ad dene.': 'This username is taken. Try another one.',
+  'Kontrol ediliyor…': 'Checking…',
+  'En az 8 karakter': 'At least 8 characters',
+  'En az bir büyük harf (A–Z)': 'At least one uppercase letter (A–Z)',
+  'En az bir küçük harf (a–z)': 'At least one lowercase letter (a–z)',
+  'En az bir rakam (0–9)': 'At least one digit (0–9)',
+  'En az bir sembol (!@#$…)': 'At least one symbol (!@#$…)',
+  'Şifre en az 8 karakter olmalı; büyük harf, küçük harf, rakam ve sembol içermeli.': 'The password must be at least 8 characters and include an uppercase letter, a lowercase letter, a digit and a symbol.',
+  ' — sağlandı': ' — done',
+  ' — henüz sağlanmadı': ' — not yet',
+  'Bu kullanıcı adı alınmış. Başka bir kullanıcı adı seç.': 'This username is taken. Choose another one.',
+  'Şifreler aynı olmalı.': 'The passwords must match.',
+  'Doğrulama bağlantısını e-posta kutunda kontrol et. Gerekiyorsa spam klasörüne de bak.': 'Check your inbox for the verification link. Look in your spam folder too if needed.',
+  'Giriş yapılıyor…': 'Signing in…',
+  'Kayıt olunuyor…': 'Signing up…',
+  'Doğrulama bağlantısı tekrar gönderildi. Gelen kutunu ve spam klasörünü kontrol et.': 'The verification link was sent again. Check your inbox and spam folder.',
+  'Gönderiliyor…': 'Sending…',
+  'E-postadaki bağlantıyı yeniden aç.': 'Open the link in the e-mail again.',
+  'E-posta adresin doğrulandı. Şifrenle giriş yapabilirsin.': 'Your e-mail address is verified. You can sign in with your password.',
+  'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.': 'Your password was updated. You can sign in with your new password.',
+  'Doğrulanıyor…': 'Verifying…',
+  'Kaydediliyor…': 'Saving…',
+  'Çıkış yapılamadı. Tekrar dene.': 'Could not sign out. Try again.',
+  'Çıkış yapılıyor…': 'Signing out…',
+  'Bağlantı geçersiz.': 'The link is invalid.',
+  'Sunucuya ulaşılamadı.': 'Could not reach the server.',
+  // Sunucu mesajları
+  'Geçersiz istek.': 'Invalid request.',
+  'İstek çok büyük.': 'The request is too large.',
+  'İstek kaynağına izin verilmiyor.': 'This request origin is not allowed.',
+  'Şifre 8–128 karakter olmalı; büyük harf, küçük harf, rakam ve sembol içermeli.': 'The password must be 8–128 characters and include an uppercase letter, a lowercase letter, a digit and a symbol.',
+  'Şifre 8–128 karakter, büyük harf, küçük harf ve rakam içermeli.': 'The password must be 8–128 characters and include an uppercase letter, a lowercase letter and a digit.',
+  'Çok fazla deneme yaptın. 15 dakika sonra tekrar dene.': 'Too many attempts. Try again in 15 minutes.',
+  'Bağlantı geçersiz veya süresi dolmuş.': 'The link is invalid or has expired.',
+  'Bağlantı geçersiz, kullanılmış veya süresi dolmuş.': 'The link is invalid, already used or expired.',
+  'E-posta gönderimi henüz yapılandırılmadı.': 'E-mail sending is not set up yet.',
+  'Geçerli bir e-posta adresi gir.': 'Enter a valid e-mail address.',
+  'Hesabın bu işlem için uygunsa bağlantı gönderildi.': 'If your account is eligible, a link has been sent.',
+  'Geçerli e-posta ve en fazla 128 karakterlik şifre gir.': 'Enter a valid e-mail and a password of up to 128 characters.',
+  'Bu test ortamında kayıt yalnızca izin verilen e-posta adreslerine açıktır.': 'Sign-up on this test site is open only to allowed e-mail addresses.',
+  'Kullanıcı adı 3–30 karakter olmalı; küçük harfle başlamalı, yalnızca harf, rakam, _ ve . içermeli.': 'The username must be 3–30 characters, start with a lowercase letter and contain only letters, digits, _ and .',
+  'Ad soyad 1–100 karakter olmalı.': 'The full name must be 1–100 characters.',
+  'Bu bilgilerle kayıt oluşturulamadı. Bilgilerini kontrol et veya giriş yap.': 'An account could not be created with these details. Check them or sign in.',
+  'E-posta veya şifre yanlış.': 'Wrong e-mail or password.',
+  'E-posta adresin henüz doğrulanmamış olabilir. Gelen kutundaki doğrulama bağlantısını aç veya tekrar gönder.': 'Your e-mail address may not be verified yet. Open the verification link in your inbox or send it again.',
+  'E-posta veya şifre yanlış ya da hesap girişe uygun değil.': 'Wrong e-mail or password, or the account cannot sign in.',
+  'İşlem tamamlanamadı. Biraz sonra tekrar dene.': 'Something went wrong. Try again in a moment.',
+  'E-posta gönderimi tamamlanamadı. Biraz sonra yeniden bağlantı iste.': 'The e-mail could not be sent. Request a new link in a moment.',
+  'Sunucu meşgul. Biraz sonra tekrar dene.': 'The server is busy. Try again in a moment.',
+}
+function T(text, vars) {
+  let out = LANG === 'en' && Object.hasOwn(EN, text) ? EN[text] : text
+  if (vars) out = out.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match))
+  return out
+}
+// Sayfanın yazılı metinleri ve öznitelikleri bir kez çevrilir; boşluklar korunur.
+function translatePage() {
+  document.documentElement.lang = LANG
+  document.querySelectorAll('[data-lang-switch]').forEach(button => {
+    const next = LANG === 'en' ? 'tr' : 'en'
+    button.textContent = next === 'en' ? 'English' : 'Türkçe'
+    button.lang = next
+    button.addEventListener('click', () => { try { localStorage.setItem(LANG_KEY, next) } catch { /* saklanamazsa değişmez */ } location.reload() })
+  })
+  if (LANG !== 'en') return
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const nodes = []
+  while (walker.nextNode()) nodes.push(walker.currentNode)
+  for (const node of nodes) {
+    const key = node.nodeValue.replace(/\s+/g, ' ').trim()
+    if (key && Object.hasOwn(EN, key)) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), EN[key])
+  }
+  for (const el of document.querySelectorAll('[aria-label],[placeholder],[title]')) {
+    for (const name of ['aria-label', 'placeholder', 'title']) {
+      const value = el.getAttribute(name)
+      if (value && Object.hasOwn(EN, value)) el.setAttribute(name, EN[value])
+    }
+  }
+  const description = document.querySelector('meta[name=description]')
+  if (description) description.content = T(description.content)
+}
+translatePage()
+
 const message = document.getElementById('message')
 const VIEWS = { giris: 'login', kayit: 'register', sifre: 'request' }
 const TEXT = {
-  login: ['Tekrar hoş geldin', '', 'Hesabın yok mu?', 'Kayıt ol', '#kayit'],
-  register: ['Hesap oluştur', '', 'Zaten hesabın var mı?', 'Giriş yap', '#giris'],
-  request: ['Şifreni sıfırla', 'Hesabının e-posta adresini yaz. Şifreni yenilemen için bir bağlantı gönderelim.', '', 'Girişe dön', '#giris'],
+  login: [T('Tekrar hoş geldin'), '', T('Hesabın yok mu?'), T('Kayıt ol'), '#kayit'],
+  register: [T('Hesap oluştur'), '', T('Zaten hesabın var mı?'), T('Giriş yap'), '#giris'],
+  request: [T('Şifreni sıfırla'), T('Hesabının e-posta adresini yaz. Şifreni yenilemen için bir bağlantı gönderelim.'), '', T('Girişe dön'), '#giris'],
 }
 let token = '', kind = '', pendingEmail = '', unverifiedEmail = '', lastActive = ''
 let view = viewFromHash()
@@ -22,7 +216,8 @@ function viewFromHash() {
   return VIEWS[hash] || (hash && !/^(verify|reset)=/.test(hash) ? 'login' : 'landing')
 }
 function say(text, error = false) {
-  message.textContent = text
+  // Sunucudan gelen Türkçe mesajlar da burada seçili dile çevrilir.
+  message.textContent = T(text)
   message.classList.toggle('is-error', error)
 }
 function setLoginVerify(email) {
@@ -34,7 +229,7 @@ function resetPasswordToggles(root = document) {
     const input = button.previousElementSibling
     input.type = 'password'
     button.innerHTML = EYE
-    button.setAttribute('aria-label', 'Şifreyi göster')
+    button.setAttribute('aria-label', T('Şifreyi göster'))
   })
 }
 function render() {
@@ -53,20 +248,20 @@ function render() {
   })
   const isVerify = kind === 'verify'
   if (active === 'action') {
-    document.querySelector('[data-action-password-label]').textContent = isVerify ? 'Şifre' : 'Yeni şifre'
-    document.querySelector('[data-action-confirm-label]').textContent = isVerify ? 'Şifre tekrar' : 'Yeni şifre tekrar'
-    document.getElementById('action-submit').textContent = isVerify ? 'E-postamı doğrula' : 'Şifremi güncelle'
+    document.querySelector('[data-action-password-label]').textContent = isVerify ? T('Şifre') : T('Yeni şifre')
+    document.querySelector('[data-action-confirm-label]').textContent = isVerify ? T('Şifre tekrar') : T('Yeni şifre tekrar')
+    document.getElementById('action-submit').textContent = isVerify ? T('E-postamı doğrula') : T('Şifremi güncelle')
   }
   const [title, intro, switchText, switchLink, switchHref] = active === 'action'
     ? [
-        isVerify ? 'E-postanı doğrula' : 'Yeni şifre belirle',
-        isVerify ? 'Hesabının güvenliği için kullanacağın şifreyi doğrulayarak kaydını tamamla.' : 'Hesabın için yeni bir şifre belirle.',
+        isVerify ? T('E-postanı doğrula') : T('Yeni şifre belirle'),
+        isVerify ? T('Hesabının güvenliği için kullanacağın şifreyi doğrulayarak kaydını tamamla.') : T('Hesabın için yeni bir şifre belirle.'),
         '',
-        'Girişe dön',
+        T('Girişe dön'),
         '#giris',
       ]
     : active === 'pending'
-      ? ['E-postanı doğrula', pendingEmail + ' adresine gönderdiğimiz bağlantıyı aç. Doğruladıktan sonra koleksiyonuna geçebilirsin.', '', '', '']
+      ? [T('E-postanı doğrula'), T('{email} adresine gönderdiğimiz bağlantıyı aç. Doğruladıktan sonra koleksiyonuna geçebilirsin.', { email: pendingEmail }), '', '', '']
       : TEXT[active] || TEXT.login
   document.getElementById('auth-title').textContent = title
   const introLine = document.getElementById('auth-intro')
@@ -81,7 +276,7 @@ function render() {
     switchLine.append(link)
   }
   switchLine.hidden = !switchLink
-  document.title = active === 'landing' ? 'Koleksiyonum' : title + ' · Koleksiyonum'
+  document.title = active === 'landing' ? T('Koleksiyonum') : title + ' · Koleksiyonum'
 }
 // Uygulama yalnızca e-postası doğrulanmış hesabın verisini açar. Doğrulanmamış bir oturumla
 // uygulamaya geçilirse uygulama "Giriş yap" der, bu sayfa da geri yollar; döngü olmasın diye burada durulur.
@@ -92,15 +287,18 @@ async function refresh(afterLogin = false) {
     if (user.email_verified) { if (!token) location[afterLogin ? 'assign' : 'replace']('/collection-app/'); return }
     pendingEmail = user.email
     render()
-  } else if (response.status !== 401) say('Oturum kontrol edilemedi.', true)
-  else if (afterLogin) say('Giriş tamamlanamadı. Tekrar dene.', true)
+  } else if (response.status !== 401) say(T('Oturum kontrol edilemedi.'), true)
+  else if (afterLogin) say(T('Giriş tamamlanamadı. Tekrar dene.'), true)
 }
+// E-posta gönderen isteklere seçili dil eklenir; e-posta o dilde gider.
+const MAIL_PATHS = ['register', 'request-verification', 'forgot-password']
 async function post(path, data) {
-  const response = await fetch('/auth/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+  const body = MAIL_PATHS.includes(path) && LANG === 'en' ? { ...data, lang: 'en' } : data
+  const response = await fetch('/auth/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   let result = {}
   try { result = await response.json() } catch { /* Non-JSON error response falls back to generic message. */ }
   if (!response.ok) {
-    const err = new Error(result?.error || 'İşlem tamamlanamadı.')
+    const err = new Error(result?.error || T('İşlem tamamlanamadı.'))
     err.code = result?.code || ''
     throw err
   }
@@ -132,7 +330,7 @@ function show(next) {
 // Kullanıcı adı kuralları eski sistemle aynı: 3–30 karakter, harfle başlar; a–z, 0–9, _ ve . içerir.
 // Büyük harf küçültülür; "Feyza" ile "feyza" aynı addır ve bir kez alınabilir.
 const USERNAME = /^[a-z][a-z0-9_.]{2,29}$/
-const USERNAME_RULE = '3–30 karakter. Harfle başlar; a–z, 0–9, alt çizgi (_) ve nokta (.) kullanılabilir. Boşluk içeremez.'
+const USERNAME_RULE = T('3–30 karakter. Harfle başlar; a–z, 0–9, alt çizgi (_) ve nokta (.) kullanılabilir. Boşluk içeremez.')
 const usernameInput = document.querySelector('#register input[name=username]')
 const usernameNote = document.getElementById('username-note')
 let usernameState = '', usernameTimer = 0, usernameAsked = ''
@@ -142,7 +340,7 @@ function note(state, text) {
   usernameNote.className = 'field-note' + (state === 'taken' || state === 'invalid' ? ' is-error' : state === 'ok' ? ' is-ok' : '')
   usernameNote.innerHTML = state === 'ok' ? CHECK : ''
   usernameNote.append(text)
-  usernameInput.setCustomValidity(state === 'taken' ? 'Bu kullanıcı adı alınmış.' : state === 'invalid' ? USERNAME_RULE : '')
+  usernameInput.setCustomValidity(state === 'taken' ? T('Bu kullanıcı adı alınmış.') : state === 'invalid' ? USERNAME_RULE : '')
 }
 async function checkUsername(value) {
   usernameAsked = value
@@ -151,7 +349,7 @@ async function checkUsername(value) {
     if (!response.ok) throw new Error()
     const { available } = await response.json()
     if (usernameAsked !== value) return
-    note(available ? 'ok' : 'taken', available ? 'Bu kullanıcı adı kullanılabilir.' : 'Bu kullanıcı adı alınmış. Başka bir ad dene.')
+    note(available ? 'ok' : 'taken', available ? T('Bu kullanıcı adı kullanılabilir.') : T('Bu kullanıcı adı alınmış. Başka bir ad dene.'))
   } catch { if (usernameAsked === value) note('', '') }
 }
 usernameInput.addEventListener('input', () => {
@@ -161,20 +359,20 @@ usernameInput.addEventListener('input', () => {
   clearTimeout(usernameTimer); usernameAsked = ''
   if (!value) return note('', '')
   if (!USERNAME.test(value)) return note('invalid', USERNAME_RULE)
-  note('checking', 'Kontrol ediliyor…')
+  note('checking', T('Kontrol ediliyor…'))
   usernameTimer = setTimeout(() => checkUsername(value), 400)
 })
 const PASSWORD_RULES = [
-  { label: 'En az 8 karakter', test: value => Array.from(value).length >= 8 },
-  { label: 'En az bir büyük harf (A–Z)', test: value => /[A-Z]/.test(value) },
-  { label: 'En az bir küçük harf (a–z)', test: value => /[a-z]/.test(value) },
-  { label: 'En az bir rakam (0–9)', test: value => /[0-9]/.test(value) },
-  { label: 'En az bir sembol (!@#$…)', test: value => /[^\p{L}\p{N}\s]/u.test(value) },
+  { label: T('En az 8 karakter'), test: value => Array.from(value).length >= 8 },
+  { label: T('En az bir büyük harf (A–Z)'), test: value => /[A-Z]/.test(value) },
+  { label: T('En az bir küçük harf (a–z)'), test: value => /[a-z]/.test(value) },
+  { label: T('En az bir rakam (0–9)'), test: value => /[0-9]/.test(value) },
+  { label: T('En az bir sembol (!@#$…)'), test: value => /[^\p{L}\p{N}\s]/u.test(value) },
 ]
 function strongPassword(value) {
   return PASSWORD_RULES.every(rule => rule.test(value))
 }
-const PASSWORD_RULE = 'Şifre en az 8 karakter olmalı; büyük harf, küçük harf, rakam ve sembol içermeli.'
+const PASSWORD_RULE = T('Şifre en az 8 karakter olmalı; büyük harf, küçük harf, rakam ve sembol içermeli.')
 const passwordControls = new Map()
 const confirmControls = new Map()
 document.querySelectorAll('[data-password-rules]').forEach(list => {
@@ -189,7 +387,7 @@ document.querySelectorAll('[data-password-rules]').forEach(list => {
       item.innerHTML = met ? CHECK : CIRCLE
       const sr = document.createElement('span')
       sr.className = 'sr-only'
-      sr.textContent = met ? ' — sağlandı' : ' — henüz sağlanmadı'
+      sr.textContent = met ? T(' — sağlandı') : T(' — henüz sağlanmadı')
       item.append(rule.label, sr)
       return item
     }))
@@ -241,14 +439,14 @@ for (const id of ['register', 'login']) document.getElementById(id).addEventList
   if (id === 'register') {
     data.username = data.username.replace(/[A-Z]/g, c => c.toLowerCase())
     if (!USERNAME.test(data.username)) { say(USERNAME_RULE, true); usernameInput.focus(); return }
-    if (usernameState === 'taken') { say('Bu kullanıcı adı alınmış. Başka bir kullanıcı adı seç.', true); usernameInput.focus(); return }
+    if (usernameState === 'taken') { say(T('Bu kullanıcı adı alınmış. Başka bir kullanıcı adı seç.'), true); usernameInput.focus(); return }
     if (!strongPassword(data.password)) { passwordControls.get(form)?.(true); say(PASSWORD_RULE, true); form.password.focus(); return }
-    if (data.password !== data.password_confirmation) { confirmControls.get(form)?.(true); say('Şifreler aynı olmalı.', true); form.password_confirmation.focus(); return }
+    if (data.password !== data.password_confirmation) { confirmControls.get(form)?.(true); say(T('Şifreler aynı olmalı.'), true); form.password_confirmation.focus(); return }
   }
   run(async () => {
     try { await post(id, data) } catch (error) {
       // Aynı anda başka biri aynı adı aldıysa sunucu söyler; uyarı alanın altında da görünsün.
-      if (id === 'register' && /kullanıcı adı alınmış/.test(error.message)) note('taken', 'Bu kullanıcı adı alınmış. Başka bir ad dene.')
+      if (id === 'register' && /kullanıcı adı alınmış/.test(error.message)) note('taken', T('Bu kullanıcı adı alınmış. Başka bir ad dene.'))
       if (id === 'login' && error.code === 'unverified_or_disabled') setLoginVerify(data.email)
       throw error
     }
@@ -261,8 +459,8 @@ for (const id of ['register', 'login']) document.getElementById(id).addEventList
     show('login')
     document.querySelector('#login input[name=email]').value = registeredEmail
     setLoginVerify(registeredEmail)
-    say('Doğrulama bağlantısını e-posta kutunda kontrol et. Gerekiyorsa spam klasörüne de bak.')
-  }, { button: submitter, busyText: id === 'login' ? 'Giriş yapılıyor…' : 'Kayıt olunuyor…' })
+    say(T('Doğrulama bağlantısını e-posta kutunda kontrol et. Gerekiyorsa spam klasörüne de bak.'))
+  }, { button: submitter, busyText: id === 'login' ? T('Giriş yapılıyor…') : T('Kayıt olunuyor…') })
 })
 loginResend.addEventListener('click', () => {
   const emailInput = document.querySelector('#login input[name=email]')
@@ -271,8 +469,8 @@ loginResend.addEventListener('click', () => {
   const email = emailInput.value.trim()
   run(async () => {
     await post('request-verification', { email })
-    say('Doğrulama bağlantısı tekrar gönderildi. Gelen kutunu ve spam klasörünü kontrol et.')
-  }, { button: loginResend, busyText: 'Gönderiliyor…', keepVerify: true })
+    say(T('Doğrulama bağlantısı tekrar gönderildi. Gelen kutunu ve spam klasörünü kontrol et.'))
+  }, { button: loginResend, busyText: T('Gönderiliyor…'), keepVerify: true })
 })
 document.getElementById('request-link').addEventListener('submit', event => {
   event.preventDefault()
@@ -281,7 +479,7 @@ document.getElementById('request-link').addEventListener('submit', event => {
   const action = submitter.value
   if (!form.email.checkValidity()) { form.email.reportValidity(); return }
   const data = Object.fromEntries(new FormData(form))
-  run(async () => { const result = await post(action, data); say(result.message) }, { button: submitter, busyText: 'Gönderiliyor…' })
+  run(async () => { const result = await post(action, data); say(result.message) }, { button: submitter, busyText: T('Gönderiliyor…') })
 })
 document.getElementById('action-form').addEventListener('submit', event => {
   event.preventDefault()
@@ -289,23 +487,23 @@ document.getElementById('action-form').addEventListener('submit', event => {
   const isVerify = kind === 'verify'
   const submitter = document.getElementById('action-submit')
   if (!strongPassword(data.password)) { passwordControls.get(form)?.(true); say(PASSWORD_RULE, true); form.password.focus(); return }
-  if (data.password !== data.password_confirmation) { confirmControls.get(form)?.(true); say('Şifreler aynı olmalı.', true); form.password_confirmation.focus(); return }
+  if (data.password !== data.password_confirmation) { confirmControls.get(form)?.(true); say(T('Şifreler aynı olmalı.'), true); form.password_confirmation.focus(); return }
   run(async () => {
-    if (!token) throw new Error('E-postadaki bağlantıyı yeniden aç.')
+    if (!token) throw new Error(T('E-postadaki bağlantıyı yeniden aç.'))
     await post(isVerify ? 'verify-email' : 'reset-password', { ...data, token })
     token = ''; form.reset(); show('login')
-    say(isVerify ? 'E-posta adresin doğrulandı. Şifrenle giriş yapabilirsin.' : 'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.')
-  }, { button: submitter, busyText: isVerify ? 'Doğrulanıyor…' : 'Kaydediliyor…' })
+    say(isVerify ? T('E-posta adresin doğrulandı. Şifrenle giriş yapabilirsin.') : T('Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.'))
+  }, { button: submitter, busyText: isVerify ? T('Doğrulanıyor…') : T('Kaydediliyor…') })
 })
 document.getElementById('resend').addEventListener('click', event => {
-  run(async () => { const result = await post('request-verification', { email: pendingEmail }); say(result.message) }, { button: event.currentTarget, busyText: 'Gönderiliyor…' })
+  run(async () => { const result = await post('request-verification', { email: pendingEmail }); say(result.message) }, { button: event.currentTarget, busyText: T('Gönderiliyor…') })
 })
 document.getElementById('logout').addEventListener('click', event => {
   run(async () => {
     const response = await fetch('/auth/logout', { method: 'POST' })
-    if (!response.ok) throw new Error('Çıkış yapılamadı. Tekrar dene.')
+    if (!response.ok) throw new Error(T('Çıkış yapılamadı. Tekrar dene.'))
     pendingEmail = ''; show('login')
-  }, { button: event.currentTarget, busyText: 'Çıkış yapılıyor…' })
+  }, { button: event.currentTarget, busyText: T('Çıkış yapılıyor…') })
 })
 document.querySelectorAll('[data-toggle-password]').forEach(button => {
   const input = button.previousElementSibling
@@ -314,7 +512,7 @@ document.querySelectorAll('[data-toggle-password]').forEach(button => {
     const visible = input.type === 'password'
     input.type = visible ? 'text' : 'password'
     button.innerHTML = visible ? EYE_OFF : EYE
-    button.setAttribute('aria-label', visible ? 'Şifreyi gizle' : 'Şifreyi göster')
+    button.setAttribute('aria-label', visible ? T('Şifreyi gizle') : T('Şifreyi göster'))
   })
 })
 function readLink() {
@@ -323,7 +521,7 @@ function readLink() {
   const value = params.get(kind)
   if (!kind) return false
   history.replaceState(null, '', location.pathname)
-  if (!/^[a-f0-9]{64}$/.test(value || '')) { view = 'login'; render(); say('Bağlantı geçersiz.', true); return true }
+  if (!/^[a-f0-9]{64}$/.test(value || '')) { view = 'login'; render(); say(T('Bağlantı geçersiz.'), true); return true }
   token = value
   document.getElementById('action-form').reset()
   say('')
@@ -339,4 +537,4 @@ window.addEventListener('hashchange', () => {
   else document.querySelector('#' + view + '-panel input')?.focus()
 })
 if (!readLink()) render()
-refresh().catch(() => say('Sunucuya ulaşılamadı.', true))
+refresh().catch(() => say(T('Sunucuya ulaşılamadı.'), true))
