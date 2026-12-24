@@ -165,7 +165,8 @@ function CollectionApp() {
   const statusCounts = Object.fromEntries(['tumu', 'bekliyor', 'devam', 'bitti'].map(status =>
     [status, items.filter(item => item.category === category && (status === 'tumu' || item.status === status)).length]))
   return <div className="workspace independent-collection">
-    {menuOpen && <button type="button" className="workspace-overlay" aria-label="Menüyü kapat" onClick={() => setMenuOpen(false)} />}
+    {/* Karartma hep yerinde durur; açılıp kapanırken yumuşakça belirip kaybolur (kapalıyken görünmez ve tıklanamaz). */}
+    <button type="button" className={'workspace-overlay' + (menuOpen ? ' is-open' : '')} aria-label="Menüyü kapat" onClick={() => setMenuOpen(false)} />
     <aside id="workspace-sidebar" className={'workspace-sidebar' + (menuOpen ? ' is-open' : '')}>
       <a className="workspace-brand" href="#ana-sayfa" onClick={() => setMenuOpen(false)}>koleksiyonum<span aria-hidden="true">.</span></a>
       <nav aria-label="Ana menü">

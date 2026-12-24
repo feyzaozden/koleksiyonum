@@ -46,9 +46,12 @@
 
 @media (max-width: 760px) {
   .library-toolbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tabs" "search" "controls" "add"; }
-  .library-toolbar > .type-tabs { width: 100%; }
-  .type-tab { flex: 1 1 auto; justify-content: center; padding: 0 var(--space-3); }
+  /* Dört sekme tek satırda, eşit genişlikte */
+  .library-toolbar > .type-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .library-toolbar .type-tab { justify-content: center; gap: var(--space-1); min-width: 0; padding: 0 var(--space-1); }
   .library-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .library-controls.is-single { grid-template-columns: minmax(0, 1fr); }
   .library-controls.is-single > .menu-select { grid-column: auto; }
 }
+/* Çok dar ekranda sekme adları sığsın diye sayılar gizlenir */
+@media (max-width: 360px) { .library-toolbar .type-tab-count { display: none; } }
