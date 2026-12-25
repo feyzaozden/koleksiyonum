@@ -106,6 +106,10 @@ export default {
   // Araç çubuğu
   'En yeni': 'Newest',
   'En eski': 'Oldest',
+  'Son eklenen': 'Last added',
+  'İlk eklenen': 'First added',
+  'En yeni tarih': 'Newest date',
+  'En eski tarih': 'Oldest date',
   'Yüksek puan': 'Highest rated',
   'Düşük puan': 'Lowest rated',
   'Kitaplarında ara': 'Search your books',

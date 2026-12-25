@@ -78,7 +78,7 @@ function CollectionApp() {
   const [friendsOpen, setFriendsOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(() => location.hash === '#bildirimlerim')
   const [statusFilter, setStatusFilter] = useState('tumu')
-  const [sort, setSort] = useState('newest')
+  const [sort, setSort] = useState('added_newest')
   const [editor, setEditor] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [finishing, setFinishing] = useState(null)
@@ -264,7 +264,7 @@ function CollectionApp() {
     {loading ? <p role="status">{t('Koleksiyon yükleniyor…')}</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>{t('Tekrar dene')}</button>}</div>
     : category === 'muzik' ? <MusicLibrary ownItems={items} songs={visible} search={search} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
     : <>
-      <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} engagement={engagement}
+      <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} sort={sort} engagement={engagement}
         menu={{ onFavorite: favorite, favoriteBusy, onFinish: () => setFinishing(item), onEdit: () => setEditor({ category: item.category, item }), onDelete: () => setDeleting(item) }}
         onProgress={(id, patch) => progress(id, patch, item)} />)}</div>
       {!visible.length && <div className="empty">

@@ -23,18 +23,39 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
   // Kitap kapağı: Open Library kapak numarası; null = kapak yok.
   const [cover, setCover] = useState(() => { const match = /^\/(\d+)\.jpg$/.exec(item?.category === 'kitap' ? item.poster_path || '' : ''); return match ? Number(match[1]) : null })
 
-  const [form, setForm] = useState(() => ({
-    title: item?.title || '', creator: item?.creator || '', year: item?.year || '',
-    status: item?.status || 'bekliyor', note: item?.note || '', rating: item?.rating || null,
-    start_date: displayDate(item?.start_date), end_date: displayDate(item?.end_date),
-  }))
+  const [form, setForm] = useState(() => {
+    const initialStatus = category === 'muzik' ? 'bekliyor'
+      : item?.end_date ? 'bitti'
+      : item?.start_date && (!item?.status || item.status === 'bekliyor') ? 'devam'
+      : item?.status || 'bekliyor'
+    return {
+      title: item?.title || '', creator: item?.creator || '', year: item?.year || '',
+      status: initialStatus, note: item?.note || '', rating: item?.rating || null,
+      start_date: displayDate(item?.start_date), end_date: displayDate(item?.end_date),
+    }
+  })
   useEffect(() => {
     const element = dialog.current, opener = document.activeElement, overflow = document.body.style.overflow
     element.showModal(); document.body.style.overflow = 'hidden'
     element.querySelector('input')?.focus({ preventScroll: true })
     return () => { element.close(); document.body.style.overflow = overflow; if (opener?.isConnected) opener.focus({ preventScroll: true }) }
   }, [])
-  const set = (key, value) => setForm(previous => ({ ...previous, [key]: value }))
+  const set = (key, value) => setForm(previous => {
+    if (key === 'status') {
+      if (value === 'bekliyor') return { ...previous, status: value, start_date: '', end_date: '' }
+      if (value === 'devam') return { ...previous, status: value, end_date: '' }
+      return { ...previous, status: value }
+    }
+    if (key === 'start_date') {
+      const nextStatus = previous.end_date ? 'bitti' : value && previous.status === 'bekliyor' ? 'devam' : previous.status
+      return { ...previous, start_date: value, status: nextStatus }
+    }
+    if (key === 'end_date') {
+      const nextStatus = value ? 'bitti' : previous.end_date && previous.status === 'bitti' && previous.start_date ? 'devam' : previous.status
+      return { ...previous, end_date: value, status: nextStatus }
+    }
+    return { ...previous, [key]: value }
+  })
   let minimumEnd
   // Film ve dizi yalnızca katalogdan eklenir: başlık, yönetmen ve yıl seçilen kayıttan gelir.
   const catalogOnly = !item && ['film', 'dizi'].includes(category)
@@ -55,8 +76,12 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
       const yearError = itemYearError(form.year)
       if (yearError) throw new Error(yearError)
       const dates = datesFromForm(form)
+      const resolvedStatus = category === 'muzik' ? 'bekliyor'
+        : dates.end_date ? 'bitti'
+        : dates.start_date && form.status === 'bekliyor' ? 'devam'
+        : form.status
       const payload = { category, title: form.title.trim(), creator: form.creator.trim() || null,
-        year: form.year.trim() || null, status: category === 'muzik' ? 'bekliyor' : form.status,
+        year: form.year.trim() || null, status: resolvedStatus,
         note: form.note.trim() || null, rating: form.rating, ...dates }
       if (catalogOnly && !selected) throw new Error(category === 'dizi' ? t('Listeden bir dizi seç.') : t('Listeden bir film seç.'))
       if (!payload.title) throw new Error(t('Başlık gir.'))

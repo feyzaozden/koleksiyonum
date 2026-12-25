@@ -6,9 +6,20 @@ import { TABS } from '../constants/tabs'
 import { SearchField } from './ui'
 import { t } from '../i18n/index.js'
 
-const SORTS = [
-  ['newest', t('En yeni')],
-  ['oldest', t('En eski')],
+const ITEM_SORTS = [
+  ['added_newest', t('Son eklenen')],
+  ['added_oldest', t('İlk eklenen')],
+  ['newest', t('En yeni tarih')],
+  ['oldest', t('En eski tarih')],
+  ['az', 'A → Z'],
+  ['za', 'Z → A'],
+  ['rating_high', t('Yüksek puan')],
+  ['rating_low', t('Düşük puan')],
+]
+
+const MUSIC_SORTS = [
+  ['added_newest', t('Son eklenen')],
+  ['added_oldest', t('İlk eklenen')],
   ['az', 'A → Z'],
   ['za', 'Z → A'],
   ['rating_high', t('Yüksek puan')],
@@ -54,13 +65,15 @@ export function MenuSelect({ label, value, options, onChange, className = '' }) 
 
 export default function FilterBar({ tabs, search, onSearchChange, statusFilter, onStatusFilterChange, sort, onSortChange, category, counts, onNew }) {
   const music = category === 'muzik'
+  const sorts = music ? MUSIC_SORTS : ITEM_SORTS
+  const activeSort = music && sort === 'newest' ? 'added_newest' : music && sort === 'oldest' ? 'added_oldest' : sort
   const statuses = [['tumu', t('Tümü')], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: counts?.[value] }))
   return <div className="library-toolbar" role="group" aria-label={t('Koleksiyon arama ve filtreleri')}>
     {tabs}
     <SearchField className="library-search" value={search} onChange={onSearchChange} label={SEARCH_LABELS[category]} placeholder={SEARCH_LABELS[category]} />
     <div className={'library-controls' + (music ? ' is-single' : '')}>
       {!music && <MenuSelect label={t('Durum')} value={statusFilter} options={statuses} onChange={onStatusFilterChange} />}
-      <MenuSelect label={t('Sırala')} value={sort} options={SORTS.map(([value, label]) => ({ value, label }))} onChange={onSortChange} />
+      <MenuSelect label={t('Sırala')} value={activeSort} options={sorts.map(([value, label]) => ({ value, label }))} onChange={onSortChange} />
     </div>
     {onNew && <button type="button" className="btn-add library-add" onClick={onNew}><Plus aria-hidden="true" />{t('Yeni ekle')}</button>}
   </div>
