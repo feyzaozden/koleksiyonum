@@ -63,6 +63,8 @@
   transition: background calc(var(--dur) * 2) var(--ease);
 }
 .letter-story.is-light { --story-text: var(--text); --story-muted: var(--text-muted); --story-glass: var(--surface-2); --story-track: var(--line-strong); }
+.letter-story:not(.is-light) :focus-visible { outline-color: var(--text-on-dark); }
+.story-list :focus-visible { outline-color: var(--accent); }
 .story-bars { position: absolute; inset: var(--space-3) var(--space-4) auto; z-index: 3; display: flex; gap: var(--space-1); }
 .story-bars > span { flex: 1; height: 3px; overflow: hidden; border-radius: var(--radius-pill); background: var(--story-track); }
 .story-bars > span > span { display: block; height: 100%; background: var(--story-text); transform: scaleX(0); transform-origin: left; }

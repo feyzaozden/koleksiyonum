@@ -34,6 +34,7 @@
 .music-player-message { margin-top: var(--space-2); font-size: var(--text-sm); }
 .music-player-message button { border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; }
 .music-player-chooser { display: grid; gap: var(--space-2); max-height: 45vh; overflow: auto; margin-top: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface); color: var(--text); }
+.music-player-chooser :focus-visible { outline-color: var(--accent); }
 .music-player-chooser small { color: var(--text-muted); font-size: var(--text-xs); }
 .independent-music-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 

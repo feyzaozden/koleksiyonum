@@ -13,7 +13,8 @@
 .type-tab { display: inline-flex; align-items: center; gap: 6px; height: var(--pill-h); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); font-size: var(--text-sm); font-weight: 600; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
 .type-tab:hover:not([aria-pressed="true"]) { background: var(--surface-2); color: var(--text); }
 .type-tab[aria-pressed="true"] { background: var(--accent); color: var(--text-on-accent); }
-.type-tab-count { font-weight: 500; font-variant-numeric: tabular-nums; opacity: .75; }
+.type-tab-count { font-weight: 500; font-variant-numeric: tabular-nums; }
+.type-tab[aria-pressed="true"] .type-tab-count { opacity: .8; }
 
 /* "Durum: Tümü ⌄" açılır seçim */
 .menu-select { position: relative; min-width: 0; }
