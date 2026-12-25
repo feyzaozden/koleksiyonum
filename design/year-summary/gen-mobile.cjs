@@ -29,10 +29,10 @@ const room = `<div style="position: absolute; inset: 0; transform-origin: ${desk
 const P = parts.pages
 const leafFaces = [[`${parts.coverFront}<button onClick="{{mOpen}}" aria-label="Ajandayı aç" class="mcoverbtn"></button>`, P[0]]]
 for (let k = 1; k <= 6; k++) leafFaces.push([P[2 * k - 1], P[2 * k]])
-const leaves = leafFaces.map(([front, back], k) => `<div class="mleaf" style="z-index: {{mL${k}Z}}; transform: {{mL${k}T}}; transition: {{mLTr${k}}}"><div class="mface" style="pointer-events: {{mL${k}F}}">${front}<span class="mveil" style="opacity: {{mL${k}FV}}"></span></div><div class="mface back" style="pointer-events: {{mL${k}B}}">${back}<span class="mveil" style="opacity: {{mL${k}BV}}"></span></div></div>`).reverse().join('\n')
+const leaves = leafFaces.map(([front, back], k) => `<div class="mleaf" style="z-index: {{mL${k}Z}}; transform: {{mL${k}T}}; transition: {{mLTr${k}}}"><div class="mface {{mA${k}F}}" style="pointer-events: {{mL${k}F}}">${front}<span class="mveil" style="opacity: {{mL${k}FV}}"></span></div><div class="mface back {{mA${k}B}}" style="pointer-events: {{mL${k}B}}">${back}<span class="mveil" style="opacity: {{mL${k}BV}}"></span></div></div>`).reverse().join('\n')
 const pages = `<span class="mbookshadow" style="opacity: {{mShOp}}"></span>
 <div class="mbook" style="transform: {{mBookT}}; transition: {{mBookTr}}">
-<div style="position: absolute; left: ${W}px; top: 0; width: ${W}px; height: ${H}px; pointer-events: {{mBaseP}}">${P[13]}<span class="mveil" style="opacity: {{mBaseV}}"></span></div>
+<div class="mbase {{mA7}}" style="position: absolute; left: ${W}px; top: 0; width: ${W}px; height: ${H}px; pointer-events: {{mBaseP}}">${P[13]}<span class="mveil" style="opacity: {{mBaseV}}"></span></div>
 ${leaves}
 <span class="mgutter" style="opacity: {{mGutOp}}"></span>
 </div>`
@@ -55,9 +55,10 @@ ${room}
 <span style="${hand}; font-size: 24px; font-weight: 700; color: #FFE3A0">2026 özetin</span>
 <button onClick="{{toggleMute}}" aria-label="{{muteLabel}}" aria-pressed="{{mutedStr}}" class="mic" style="visibility: {{muteVis}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${volOn}<sc-if value="{{muted}}" hint-placeholder-val="{{ false }}"><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></sc-if><sc-if value="{{soundOn}}" hint-placeholder-val="{{ true }}"><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></sc-if></svg></button>
 </div>
-<div id="mStage" style="position: absolute; inset: 0; top: 56px; bottom: 120px">
+<div id="mStage" style="position: absolute; inset: 0; top: 56px; bottom: 120px; touch-action: pan-y">
 ${pages}
 </div>
+<div class="mcurls"><button onClick="{{mNext}}" class="curl curl-next" aria-label="Sonraki sayfa" style="visibility: {{mNextVis}}"></button><button onClick="{{mPrev}}" class="curl curl-prev" aria-label="Önceki sayfa" style="visibility: {{mPrevVis}}"></button></div>
 <div class="mhint" style="top: ${PGT + H + 14}px">{{mHint}}</div>
 <div class="mnav">
 <button onClick="{{mPrev}}" aria-label="Önceki sayfa" class="mnb" style="visibility: {{mPrevVis}}">${left}</button>
@@ -84,7 +85,11 @@ const css = `
 .mleaf{position:absolute;left:${W}px;top:0;width:${W}px;height:${H}px;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,0,.3,1),z-index 0s linear .5s}
 .mface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .mface.back{transform:rotateY(180deg)}
-.mveil{position:absolute;inset:0;z-index:40;pointer-events:none;border-radius:3px 12px 12px 3px;background:linear-gradient(90deg,rgb(60 35 15 / .3),rgb(60 35 15 / .08) 30%,transparent 60%),#FBF6EC}
+/* Ekranda ve yanında olmayan sayfaların animasyonları durur: telefon boşuna boyamaz. */
+.mface:not(.on) *,.mbase:not(.on) *{animation-play-state:paused!important}
+/* Masaüstündeki gibi köşeden sayfa çevirme */
+.mcurls{position:absolute;left:${PGL}px;top:${PGT}px;width:${W}px;height:0;z-index:15}
+.mveil{position:absolute;inset:0;z-index:40;pointer-events:none;will-change:opacity;border-radius:3px 12px 12px 3px;background:linear-gradient(90deg,rgb(60 35 15 / .3),rgb(60 35 15 / .08) 30%,transparent 60%),#FBF6EC}
 .back .mveil{border-radius:12px 3px 3px 12px;background:linear-gradient(270deg,rgb(60 35 15 / .3),rgb(60 35 15 / .08) 30%,transparent 60%),#FBF6EC}
 .mslow{margin-top:20px;display:flex;align-items:center;gap:12px}
 .mslow p{margin:0}
@@ -174,6 +179,7 @@ class Component extends Base {
     this._swEl = st;
     let sx = null, sy = 0;
     st.addEventListener('pointerdown', e => { if (e.target.closest('canvas, input, textarea, button, a')) { sx = null; return; } sx = e.clientX; sy = e.clientY; });
+    st.addEventListener('pointercancel', () => { sx = null; });
     st.addEventListener('pointerup', e => {
       if (sx === null) return;
       const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
@@ -215,6 +221,7 @@ class Component extends Base {
       mHome: () => this.setState({ mScr: 'room' }),
       mPrev: () => this.mGo(-1), mNext: () => this.mGo(1),
       mPrevVis: pg > 0 ? 'visible' : 'hidden', mNextVis: pg < 14 ? 'visible' : 'hidden',
+      mA7: pg >= 13 ? 'on' : '',
       mBookT: 'translate(' + (onLeft ? ${PGL} : ${PGL - W}) + 'px, 0px)',
       mBookTr: s.mFl ? 'none' : 'transform ' + (s.mSlow ? '2.2s' : '.55s') + ' cubic-bezier(.45,0,.3,1)',
       mShOp: 1,
@@ -225,11 +232,13 @@ class Component extends Base {
       mBaseV: s.mFl && s.mFl.k === 6 ? 1 : 0,
       mSpL: pg > 0 && onLeft ? '#E8C877' : 'transparent', mSpR: pg > 0 && !onLeft ? '#E8C877' : 'transparent',
       mNumText: pg === 0 ? 'Kapak' : 'Sayfa ' + pg + ' / 14', mProg: Math.round(pg / 14 * 100) + '%',
-      mHint: pg === 0 ? 'Açmak için ajandaya dokun' : HINTS[pg - 1] || (onLeft ? 'Yan sayfaya geçmek için kaydır ya da oka dokun' : 'Sayfayı çevirmek için kaydır ya da oka dokun'),
+      mHint: pg === 0 ? 'Açmak için ajandaya dokun' : HINTS[pg - 1] || (onLeft ? 'Yan sayfa için kaydır ya da köşeye dokun' : 'Çevirmek için kaydır ya da köşeye dokun'),
       restart: () => this.setState({ mScr: 'room', mPage: 0, mZoom: false, mFl: null, openMonth: -1, sumMsg: '' })
     };
     const F = s.mFl, Dp = s.mSlow ? '1.7s' : '.43s';
     for (let k = 0; k <= 6; k++) {
+      out['mA' + k + 'F'] = Math.abs(2 * k - pg) <= 1 ? 'on' : '';
+      out['mA' + k + 'B'] = Math.abs(2 * k + 1 - pg) <= 1 ? 'on' : '';
       const fl = k < f, turning = F && F.k === k;
       out['mL' + k + 'T'] = turning && F.ph === 1 ? 'rotateY(-90deg)' : fl ? 'rotateY(-180deg)' : 'none';
       out['mL' + k + 'Z'] = turning ? 50 : fl ? 30 + k : 20 - k;
