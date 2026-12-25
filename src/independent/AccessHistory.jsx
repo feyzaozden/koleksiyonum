@@ -1,5 +1,7 @@
 import { useEffect,useRef,useState } from 'react'
+import { Globe, RefreshCw, Search, ShieldCheck } from 'lucide-react'
 import { request } from './client'
+import { DateText, Select } from '../components/ui'
 const labels={account_controls_changed:'Hesap ayarlar\u0131 de\u011fi\u015ftirildi',auth_login:'Giriş / yeni oturum',site_opened:'Site açıldı',page_reloaded:'Sayfa yenilendi',item_added:'İçerik eklendi',item_updated:'İçerik güncellendi',item_deleted:'İçerik silindi',comment_added:'Yorum yapıldı',reply_added:'Yanıt verildi',comment_deleted:'Yorum silindi',item_reaction:'İçerik tepkisi',comment_reaction:'Yorum tepkisi',friend_requested:'Arkadaşlık isteği gönderildi',friend_accepted:'Arkadaş olundu',friend_removed:'Arkadaşlık / istek kaldırıldı'}
 function describe(d={}){
  const parts=[]
@@ -29,17 +31,28 @@ export default function AccessHistory(){
   locked.current=true;setBusy(true);setError('')
   try{const data=await read({...filters,before_id:entries.at(-1).id});setEntries(previous=>[...new Map([...previous,...data.entries].map(e=>[e.id,e])).values()]);setMore(data.entries.length===50)}catch(err){setError(err.message)}finally{locked.current=false;setBusy(false)}
  }
- return <section aria-label="Aktivite kayıtları">
-  <p>Son 90 gün · Saatler Türkiye saatidir. Tarayıcı bildirimleri kesin giriş kanıtı değildir; eksik olabilir. Sekmeyi kapatma veya açık sekmeye geri dönme bu listede yeni giriş sayılmaz.</p>
+ return <section className="admin-activity" aria-label="Aktivite kayıtları">
+  <p className="admin-hint">Son 90 gün · Tam tarih ve saat, tarihin üzerine gelince görünür. Tarayıcı bildirimleri kesin giriş kanıtı değildir; eksik olabilir. Sekmeyi kapatma veya açık sekmeye geri dönme bu listede yeni giriş sayılmaz.</p>
   <form className="independent-activity-filters" onSubmit={e=>{e.preventDefault();setFilters({username:username.trim(),action})}}>
    <label>Kullanıcı adı<input maxLength={30} value={username} disabled={busy} placeholder="Boş bırak: tüm kullanıcılar" onChange={e=>setUsername(e.target.value)}/></label>
-   <label>Olay<select aria-label="Olay" value={action} disabled={busy} onChange={e=>setAction(e.target.value)}><option value="">Tümü</option>{Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-   <button type="submit" disabled={busy}>Ara</button><button type="button" disabled={busy} onClick={()=>setAttempt(v=>v+1)}>Yenile</button>
+   <label>Olay<Select aria-label="Olay" value={action} disabled={busy} onChange={e=>setAction(e.target.value)}><option value="">Tümü</option>{Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</Select></label>
+   <div className="admin-filter-actions">
+    <button type="submit" className="btn-cancel" disabled={busy}><Search aria-hidden="true"/>Ara</button>
+    <button type="button" className="btn-cancel admin-icon-btn" disabled={busy} aria-label="Kayıtları yenile" title="Kayıtları yenile" onClick={()=>setAttempt(v=>v+1)}><RefreshCw aria-hidden="true"/></button>
+   </div>
   </form>
-  {error&&<p role="alert">{error}</p>}{busy&&<p role="status">Yükleniyor…</p>}
-  {!busy&&!error&&!found&&<p>Kullanıcı bulunamadı.</p>}
-  {!busy&&!error&&found&&!entries.length&&<p>Bu filtrelere uygun kayıt yok. Geçmiş olaylar geriye dönük oluşturulmaz.</p>}
-  <ul className="independent-access-history">{entries.map(entry=><li key={entry.id}><strong>@{entry.username}</strong><span>{labels[entry.action]}</span><small>{describe(entry.details)}</small><small>{entry.origin==='server'?'Sunucu doğrulaması':'Tarayıcı bildirimi'}</small><time dateTime={entry.occurred_at}>{new Date(entry.occurred_at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})}</time></li>)}</ul>
-  {more&&<button type="button" disabled={busy} onClick={next}>Daha eski kayıtlar</button>}
+  {error&&<p role="alert" className="auth-error">{error}</p>}{busy&&<p role="status" className="admin-hint">Yükleniyor…</p>}
+  {!busy&&!error&&!found&&<p className="admin-hint">Kullanıcı bulunamadı.</p>}
+  {!busy&&!error&&found&&!entries.length&&<p className="admin-hint">Bu filtrelere uygun kayıt yok. Geçmiş olaylar geriye dönük oluşturulmaz.</p>}
+  {entries.length>0&&<ul className="independent-access-history">{entries.map(entry=>{
+   const detail=describe(entry.details),server=entry.origin==='server'
+   return <li key={entry.id}>
+    <div className="access-entry-head"><strong>@{entry.username}</strong><DateText value={entry.occurred_at}/></div>
+    <span className="access-entry-action">{labels[entry.action]||entry.action}</span>
+    {detail&&<small>{detail}</small>}
+    <span className={'access-entry-origin'+(server?' is-server':'')}>{server?<ShieldCheck aria-hidden="true"/>:<Globe aria-hidden="true"/>}{server?'Sunucu doğrulaması':'Tarayıcı bildirimi'}</span>
+   </li>
+  })}</ul>}
+  {more&&<button type="button" className="btn-cancel admin-more" disabled={busy} onClick={next}>Daha eski kayıtlar</button>}
  </section>
 }
