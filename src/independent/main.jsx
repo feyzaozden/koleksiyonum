@@ -34,6 +34,7 @@ import useSiteVisit from './useSiteVisit'
 import ThemeMenu from './ThemeMenu'
 import { LetterCard, LetterDialog } from './Letter'
 import { readLetter, writeLetter } from './letterClient'
+import YearSummaryHost from '../yearSummary/YearSummaryHost'
 import { lang, setLang, t } from '../i18n/index.js'
 
 function CollectionApp() {
@@ -280,6 +281,7 @@ function CollectionApp() {
     {editor && <ItemFormDialog category={editor.category} item={editor.item} onClose={() => setEditor(null)} onSave={save} onReload={reload} />}
     {deleting && <DeleteConfirm item={deleting} onCancel={() => setDeleting(null)} onConfirm={remove} />}
 {page === 'profile' && user && <ProfileDialog onSaved={profile => setUser(previous => ({ ...previous, ...profile }))} />}
+{user && <YearSummaryHost user={user} />}
 {letterView && <LetterDialog key={letterView.id} letter={letterView} name={user?.display_name || user?.username || ''}
   onOpened={opened => setLatestLetter(previous => previous && previous.id === opened.id ? opened : previous)}
   onGo={() => { setLetterView(null); location.hash = 'koleksiyonum' }} onClose={() => setLetterView(null)} />}

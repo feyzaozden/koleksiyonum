@@ -7,3 +7,6 @@ backups/
 *.dump
 backend/pages/collection-ui/
 .local-dev/
+
+# Telifli müzik dosyaları açık depoya girmez (Pixabay lisansı tek başına dağıtıma izin vermiyor).
+music/

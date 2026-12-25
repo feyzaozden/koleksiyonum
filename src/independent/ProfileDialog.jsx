@@ -5,6 +5,7 @@ import PasswordForm from './PasswordForm'
 import PrivacyForm from './PrivacyForm'
 import LanguageForm from './LanguageForm'
 import LetterForm from './LetterForm'
+import YearSummaryCard from '../yearSummary/YearSummaryCard'
 import ThemeMenu from './ThemeMenu'
 import MyComments from './MyComments'
 import AdminContent from './AdminContent'
@@ -111,6 +112,7 @@ export default function ProfileDialog({ onSaved }) {
     {profile && <ThemeMenu disabled={busy} />}
     {profile && <LanguageForm disabled={busy} />}
     {profile && <LetterForm disabled={busy} name={profile.display_name || profile.username} />}
+    {profile && <YearSummaryCard disabled={busy} />}
     {profile && <PasswordForm disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <MyComments disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <AdminContent disabled={busy} onBusyChange={value=>{locked.current=value;setBusy(value)}}/>}

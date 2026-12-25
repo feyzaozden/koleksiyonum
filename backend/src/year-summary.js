@@ -82,6 +82,52 @@ export function createYearSummary(pool, { origin }) {
   }
 }
 
+// /api/collection/year-summary/music: GET/HEAD giriş yapmış herkes dinler; PUT/DELETE yalnızca yönetici (MP3, en fazla 8 MB).
+const MUSIC_MAX = 8 * 1024 * 1024
+const isMp3 = b => b.length > 3 && ((b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0))
+export function createYearSummaryMusic(pool, { origin }) {
+  const cookieName = new URL(origin).protocol === 'https:' ? '__Host-koleksiyonum_session' : 'koleksiyonum_dev_session'
+  const fail = (status, message) => Object.assign(new Error(message), { status })
+  return async (req, res) => {
+    try {
+      if (!['GET', 'HEAD', 'PUT', 'DELETE'].includes(req.method)) { res.setHeader('Allow', 'GET, HEAD, PUT, DELETE'); throw fail(405, 'Bu yöntem desteklenmiyor.') }
+      const write = req.method === 'PUT' || req.method === 'DELETE'
+      if (write && (req.headers.origin !== origin || req.headers['sec-fetch-site'] === 'cross-site')) throw fail(403, 'İstek kaynağına izin verilmiyor.')
+      const cookies = (req.headers.cookie || '').split(';').map(s => s.trim()).filter(s => s.startsWith(cookieName + '='))
+      const token = cookies.length === 1 ? cookies[0].slice(cookieName.length + 1) : ''
+      if (!/^[a-f0-9]{64}$/.test(token)) throw fail(401, 'Lütfen giriş yap.')
+      const hash = sha(token)
+      if (!write) {
+        const row = (await pool.query('SELECT audio, updated_at FROM collection.year_summary_music_get($1)', [hash])).rows[0]
+        if (!row) throw fail(404, 'Yılın özeti müziği yüklenmemiş.')
+        const audio = Buffer.from(row.audio), etag = `"${new Date(row.updated_at).getTime()}"`
+        res.setHeader('Cache-Control', 'private, no-cache'); res.setHeader('ETag', etag)
+        if (req.headers['if-none-match'] === etag) { res.statusCode = 304; res.end(); return }
+        res.setHeader('Content-Type', 'audio/mpeg'); res.setHeader('Content-Length', audio.length)
+        res.end(req.method === 'HEAD' ? undefined : audio); return
+      }
+      let audio = null
+      if (req.method === 'PUT') {
+        // Yükleme okunmadan önce kimlik ve yetki denetlenir.
+        const status = (await pool.query("SELECT collection.year_summary($1,'status','{}') AS result", [hash])).rows[0].result
+        if (!status.admin) throw fail(403, 'Bu işlem için yetkin yok.')
+        if (Number(req.headers['content-length']) > MUSIC_MAX) throw fail(413, 'Müzik dosyası en fazla 8 MB olabilir.')
+        if (req.headers['content-type'] !== 'audio/mpeg') throw fail(415, 'MP3 dosyası seç.')
+        const chunks = []; let size = 0
+        for await (const chunk of req) { size += chunk.length; if (size > MUSIC_MAX) throw fail(413, 'Müzik dosyası en fazla 8 MB olabilir.'); chunks.push(chunk) }
+        audio = Buffer.concat(chunks)
+        if (!isMp3(audio)) throw fail(415, 'Bu dosya MP3 değil. MP3 dosyası seç.')
+      }
+      const result = (await pool.query('SELECT collection.year_summary_music_set($1,$2) AS result', [hash, audio])).rows[0].result
+      res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(result))
+    } catch (error) {
+      res.statusCode = error.status || ({ P0401: 401, P0403: 403 })[error.code] || 503
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ error: res.statusCode === 503 && !error.status ? 'Müzik kaydedilemedi. Tekrar dene.' : error.message }))
+    }
+  }
+}
+
 // Dakikada bir: zamanı gelen özetleri hazırlar (1 Ocak 00:00, İstanbul) ve e-postalarını gönderir.
 export function startYearSummarySchedule(pool, { every = 60000, mail = null, origin = '', log = console } = {}) {
   let running = false

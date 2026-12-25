@@ -3,13 +3,15 @@ import { markNotificationRead, notificationText, readNotifications } from './not
 import ItemEngagement from './ItemEngagement'
 import useEngagement from './useEngagement'
 import Announcements from './Announcements'
-import { ArrowLeft, Mail, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Mail, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus, X } from 'lucide-react'
+import { openYearSummary } from '../yearSummary/yearSummaryClient.js'
 import { TABS } from '../constants/tabs'
 import { Chip, DateText, ItemCover, Rating } from '../components/ui'
 import { t } from '../i18n/index.js'
 
 function kindIcon(entry){
  if(entry.kind==='letter')return Mail
+ if(entry.kind==='year_summary')return BookOpen
  if(entry.kind==='comment'||entry.kind==='reply')return MessageCircle
  if(entry.kind==='friend'||entry.kind==='friend_request')return UserPlus
  return entry.reaction===1?ThumbsUp:ThumbsDown
@@ -50,6 +52,7 @@ export default function NotificationsDialog({onRead,onFriend,onLetter,counts,onC
   const data=await readNotifications('target',{id:entry.id})
   await mark(entry)
   if(data.kind==='letter'){onLetter(data.letter_id);return}
+  if(data.kind==='year_summary'){closeRef.current();openYearSummary();return}
   if(data.kind==='friend'||data.kind==='friend_request'){onFriend(data.kind==='friend'?{id:data.profile_id}:null);return}
   setTarget(data)
  })

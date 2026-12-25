@@ -5,6 +5,7 @@ export const readNotifications=(op,data={},signal)=>request('/api/collection/not
 export const markNotificationRead=id=>request('/api/collection/notifications/read',undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
 export function notificationText(entry){
  if(entry.kind==='letter')return letterTitle(entry.period)+'.'
+ if(entry.kind==='year_summary')return t('{year} özetin hazır: yılın ajandası seni bekliyor.', { year: entry.summary_year })
  const who=entry.username?'@'+entry.username:t('Bir kişi')
  const title=entry.title||t('İçeriğin')
  if(entry.kind==='friend_request')return t('{who} sana arkadaşlık isteği gönderdi.', { who })

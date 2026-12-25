@@ -103,6 +103,23 @@ test('year summary: 1 January delivery, counts, league, empty accounts, bell, e-
     assert.equal(preview.summary.preview, true); assert.equal(preview.summary.data.year, 2026)
     assert.equal((await call('open', 0, { method: 'POST', headers: { origin: 'https://evil.example' } })).status, 403)
     assert.equal((await call('nope', 0)).status, 404)
+
+    // Özet müziği: açık depoda durmaz, yönetici siteden yükler; giriş yapmış herkes dinler.
+    const mp3 = Buffer.concat([Buffer.from('ID3'), Buffer.alloc(2048, 7)])
+    const put = (n, body, headers = {}) => call('music', n, { method: 'PUT', body, headers: { origin: 'https://test.example', 'content-type': 'audio/mpeg', ...headers } })
+    assert.equal((await fetch(base + 'music')).status, 401)
+    assert.equal((await call('music', 1)).status, 404)
+    assert.equal((await put(1, mp3)).status, 403)
+    assert.equal((await put(0, mp3, { origin: 'https://evil.example' })).status, 403)
+    assert.equal((await put(0, Buffer.from('<html>not music</html>'))).status, 415)
+    assert.equal((await put(0, mp3, { 'content-type': 'text/plain' })).status, 415)
+    assert.equal((await put(0, Buffer.alloc(8 * 1024 * 1024 + 1, 0xff))).status, 413)
+    assert.deepEqual(await (await put(0, mp3)).json(), { music: true })
+    const heard = await call('music', 1)
+    assert.equal(heard.status, 200); assert.equal(heard.headers.get('content-type'), 'audio/mpeg')
+    assert.deepEqual(Buffer.from(await heard.arrayBuffer()), mp3)
+    assert.equal((await call('music', 1, { headers: { 'if-none-match': heard.headers.get('etag') } })).status, 304)
+    assert.equal((await call('music', 1, { method: 'HEAD' })).status, 200)
     if (status.available) {
       const opened = await (await call('open', 0, { method: 'POST', headers: { origin: 'https://test.example' } })).json()
       assert.equal(opened.summary.opened, true)

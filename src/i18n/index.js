@@ -2,6 +2,7 @@
 // Metinler kodda Türkçe yazılır; t() İngilizce seçiliyse sözlükteki karşılığını döndürür.
 import en from './en.js'
 import serverEn from './server-en.js'
+import yearEn from './year-summary-en.js'
 
 export const LANG_KEY = 'koleksiyonum-lang'
 function readStored() {
@@ -11,7 +12,7 @@ export const lang = readStored() === 'en' ? 'en' : 'tr'
 export const locale = lang === 'en' ? 'en-GB' : 'tr-TR'
 if (typeof document !== 'undefined') document.documentElement.lang = lang
 
-const dictionary = lang === 'en' ? { ...serverEn, ...en } : {}
+const dictionary = lang === 'en' ? { ...serverEn, ...en, ...yearEn } : {}
 
 /** Dili değiştirir; tüm metinler yeni dilde görünsün diye sayfa yeniden yüklenir. */
 export function setLang(next) {
