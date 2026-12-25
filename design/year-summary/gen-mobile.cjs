@@ -58,7 +58,7 @@ ${room}
 <div id="mStage" style="position: absolute; inset: 0; top: 56px; bottom: 120px; touch-action: pan-y">
 ${pages}
 </div>
-<div class="mcurls"><button onClick="{{mNext}}" class="curl curl-next" aria-label="Sonraki sayfa" style="visibility: {{mNextVis}}"></button><button onClick="{{mPrev}}" class="curl curl-prev" aria-label="Önceki sayfa" style="visibility: {{mPrevVis}}"></button></div>
+<div class="mcurls"><button onClick="{{mNext}}" class="curl curl-next" aria-label="Sayfayı çevir" style="visibility: {{mCurlN}}"></button><button onClick="{{mPrev}}" class="curl curl-prev" aria-label="Önceki sayfaya çevir" style="visibility: {{mCurlP}}"></button></div>
 <div class="mhint" style="top: ${PGT + H + 14}px">{{mHint}}</div>
 <div class="mnav">
 <button onClick="{{mPrev}}" aria-label="Önceki sayfa" class="mnb" style="visibility: {{mPrevVis}}">${left}</button>
@@ -221,6 +221,8 @@ class Component extends Base {
       mHome: () => this.setState({ mScr: 'room' }),
       mPrev: () => this.mGo(-1), mNext: () => this.mGo(1),
       mPrevVis: pg > 0 ? 'visible' : 'hidden', mNextVis: pg < 14 ? 'visible' : 'hidden',
+      // köşe yalnızca gerçek yaprak çevirmede: sağ sayfanın sağında ileri, sol sayfanın solunda geri; kapakta köşe yok
+      mCurlN: pg > 0 && !onLeft && pg < 14 ? 'visible' : 'hidden', mCurlP: onLeft ? 'visible' : 'hidden',
       mA7: pg >= 13 ? 'on' : '',
       mBookT: 'translate(' + (onLeft ? ${PGL} : ${PGL - W}) + 'px, 0px)',
       mBookTr: s.mFl ? 'none' : 'transform ' + (s.mSlow ? '2.2s' : '.55s') + ' cubic-bezier(.45,0,.3,1)',
@@ -232,7 +234,7 @@ class Component extends Base {
       mBaseV: s.mFl && s.mFl.k === 6 ? 1 : 0,
       mSpL: pg > 0 && onLeft ? '#E8C877' : 'transparent', mSpR: pg > 0 && !onLeft ? '#E8C877' : 'transparent',
       mNumText: pg === 0 ? 'Kapak' : 'Sayfa ' + pg + ' / 14', mProg: Math.round(pg / 14 * 100) + '%',
-      mHint: pg === 0 ? 'Açmak için ajandaya dokun' : HINTS[pg - 1] || (onLeft ? 'Yan sayfa için kaydır ya da köşeye dokun' : 'Çevirmek için kaydır ya da köşeye dokun'),
+      mHint: pg === 0 ? 'Açmak için ajandaya dokun' : HINTS[pg - 1] || (onLeft ? 'Yan sayfaya geçmek için sola kaydır' : 'Çevirmek için kaydır ya da köşeye dokun'),
       restart: () => this.setState({ mScr: 'room', mPage: 0, mZoom: false, mFl: null, openMonth: -1, sumMsg: '' })
     };
     const F = s.mFl, Dp = s.mSlow ? '1.7s' : '.43s';
