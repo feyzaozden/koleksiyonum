@@ -5,15 +5,18 @@ import PrivacyContent from '../components/PrivacyContent'
 import { DateText } from '../components/ui'
 import AccessHistory from './AccessHistory'
 import AccountControls from './AccountControls'
+import { LetterAdmin } from './LetterForm'
+import { YearSummaryAdmin } from '../yearSummary/YearSummaryCard'
 
 const sections = [
  ['announcements', 'Duyurular'],
+ ['summaries', 'Özetler'],
  ['privacy', 'Gizlilik politikasını düzenle'],
  ['activity', 'Aktivite kayıtları'],
  ['accounts', 'Hesap yönetimi'],
 ]
 
-export default function AdminContent({disabled,onBusyChange}){
+export default function AdminContent({disabled,onBusyChange,name}){
  const [allowed,setAllowed]=useState(false),[open,setOpen]=useState(false),[section,setSection]=useState(null)
  useEffect(()=>{const controller=new AbortController();readContent('permission',{},controller.signal).then(data=>{if(!controller.signal.aborted)setAllowed(data.admin)}).catch(()=>{});return()=>controller.abort()},[])
  if(!allowed)return null
@@ -25,12 +28,20 @@ export default function AdminContent({disabled,onBusyChange}){
      <span>{title}</span><ChevronDown aria-hidden="true" className="password-toggle-icon"/>
     </button>
     <div id={`admin-${key}`} className="workspace-admin-content" hidden={section!==key}>
-     {section===key && (key==='accounts' ? <AccountControls onBusyChange={onBusyChange}/> : key==='activity' ? <AccessHistory/> : <Manager privacy={key==='privacy'} onBusyChange={onBusyChange}/>)}
+     {section===key && (key==='summaries' ? <Summaries disabled={disabled} name={name} onBusyChange={onBusyChange}/> : key==='accounts' ? <AccountControls onBusyChange={onBusyChange}/> : key==='activity' ? <AccessHistory/> : <Manager privacy={key==='privacy'} onBusyChange={onBusyChange}/>)}
     </div>
    </div>)}
   </div>
  </section>
 }
+// Özetler: aylık mektup ve yılın özeti için yöneticinin önizleme araçları.
+function Summaries({disabled,name,onBusyChange}){
+ return <div className="admin-summaries">
+  <section className="admin-summary-group" aria-labelledby="admin-summary-month"><h3 id="admin-summary-month">Aylık özet</h3><LetterAdmin disabled={disabled} name={name} onBusyChange={onBusyChange}/></section>
+  <section className="admin-summary-group" aria-labelledby="admin-summary-year"><h3 id="admin-summary-year">Yıllık özet</h3><YearSummaryAdmin disabled={disabled}/></section>
+ </div>
+}
+
 function Manager({privacy,onBusyChange}){
  const [entries,setEntries]=useState([]),[draft,setDraft]=useState(null),[preview,setPreview]=useState(false),[deleting,setDeleting]=useState(null),[deleteError,setDeleteError]=useState('')
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[more,setMore]=useState(false),[attempt,setAttempt]=useState(0)

@@ -259,4 +259,10 @@
 .letter-admin-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .letter-admin-actions .btn-cancel { flex: 1 1 220px; }
 .letter-admin .letter-admin-notice { color: var(--text); }
+/* Admin › Özetler: aylık ve yıllık özetin önizleme araçları alt başlıklarla */
+.admin-summaries { display: grid; gap: var(--space-5); }
+.admin-summary-group { display: grid; gap: var(--space-2); }
+.admin-summary-group + .admin-summary-group { border-top: 1px solid var(--line); padding-top: var(--space-4); }
+.admin-summary-group > h3 { font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
+.admin-summary-group .letter-admin { padding-bottom: 0; }
 .year-summary-when { color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; text-align: right; }

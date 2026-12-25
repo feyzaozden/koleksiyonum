@@ -24,4 +24,7 @@ export default {
   'Müzik kaydedilemedi. Tekrar dene.': 'The music could not be saved. Try again.',
   'Yılın özeti müziği yüklenmemiş.': 'The year summary music has not been uploaded.',
   'Bu işlem için yetkin yok.': 'You don\'t have permission for this.',
+  'Bu ayın şimdiye kadarki mektubu. Hiçbir şey kaydedilmez, kimseye gitmez.': 'This month\'s letter so far. Nothing is saved or sent to anyone.',
+  '{year} özeti herkese açıldı; Profilim’deki “{year} özetim” satırından açılır.': 'The {year} summary is open to everyone; open it from “My {year} summary” in My profile.',
+  'Yılın özeti şimdiye kadarki verinle. Hiçbir şey kaydedilmez, kimseye gitmez. 1 Ocak {next} 00:00’da herkese açılır.': 'The year summary with your data so far. Nothing is saved or sent to anyone. It opens to everyone on 1 January {next} at 00:00.',
 }
