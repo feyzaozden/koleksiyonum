@@ -17,14 +17,13 @@ function useYearStatus() {
 
 export default function YearSummaryCard({ disabled }) {
   const status = useYearStatus()
-  if (!status || (!status.available && !status.admin)) return null
+  // 1 Ocak'tan önce satır görünmez; yönetici aynı bilgiyi Admin › Özetler'de görür.
+  if (!status || !status.available) return null
   const label = t('{year} özetim', { year: status.year })
   return <section className="profile-password" aria-label={label}>
     <div className="privacy-row">
       <span>{label}</span>
-      {status.available
-        ? <button type="button" className="btn-cancel" disabled={disabled} onClick={() => openYearSummary()}><BookOpen aria-hidden="true" />{t('Özetimi aç')}</button>
-        : <small className="year-summary-when">{t('1 Ocak {next} 00:00’da açılır', { next: status.year + 1 })}</small>}
+      <button type="button" className="btn-cancel" disabled={disabled} onClick={() => openYearSummary()}><BookOpen aria-hidden="true" />{t('Özetimi aç')}</button>
     </div>
   </section>
 }
