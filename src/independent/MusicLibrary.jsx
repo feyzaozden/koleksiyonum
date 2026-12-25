@@ -2,7 +2,8 @@ import { useEffect,useRef,useState } from 'react'
 import { ArrowLeft, Check, ChevronDown, ImageUp, ListMusic, Pencil, Play, Plus, Trash2, X } from 'lucide-react'
 import CollectionCard from '../components/CollectionCard'
 import DeleteConfirm from '../components/DeleteConfirm'
-import { SearchField } from '../components/ui'
+import { LoadMore, SearchField } from '../components/ui'
+import { filterAndSortItems } from '../utils/filterSort'
 import { request } from './client'
 import MusicPlayer from './MusicPlayer'
 import { MusicCover } from './MusicSearch'
@@ -30,18 +31,25 @@ function Dialog({title,onClose,children,busy=false}){
  useEffect(()=>{const el=ref.current,opener=document.activeElement;el.showModal();return()=>{el.close();if(opener?.isConnected)opener.focus({preventScroll:true})}},[])
  return <dialog ref={ref} className="add-item-dialog" onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose()}} onCancel={e=>{e.preventDefault();if(!busy)onClose()}}><div className="add-item-dialog-heading"><h2>{title}</h2><button type="button" className="icon-button" disabled={busy} aria-label={t('Kapat')} onClick={onClose}><X aria-hidden="true"/></button></div>{children}</dialog>
 }
+const PAGE=12
 // Kendi koleksiyonunda: üstte çalma listeleri, altta eklenen şarkılar (arama ve sıralama sayfanın araç çubuğundan gelir).
 // Arkadaş profilinde: liste kartları; birine basınca şarkıları açılır.
-export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:pageSearch='',onEdit,onDelete,onSaved,onFavorite,favoriteBusy=false}){
+export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:pageSearch='',sort='added_newest',focusItem=null,onEdit,onDelete,onSaved,onFavorite,favoriteBusy=false}){
  const own=!userId,lock=useRef(false),coverInput=useRef(null)
  const [lists,setLists]=useState([]),[selected,setSelected]=useState(null),[current,setCurrent]=useState(null),[songs,setSongs]=useState([])
  const [attempt,setAttempt]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [editor,setEditor]=useState(null),[name,setName]=useState(''),[description,setDescription]=useState(''),[deleting,setDeleting]=useState(false)
  const [picker,setPicker]=useState(null),[pickerSongs,setPickerSongs]=useState({}),[pickerWarning,setPickerWarning]=useState('')
  const [playing,setPlaying]=useState(null),[search,setSearch]=useState(''),[notice,setNotice]=useState(''),[choosingSongs,setChoosingSongs]=useState(false)
+ const [pagination,setPagination]=useState({key:'',limit:PAGE})
  const query=(own||!selected?pageSearch:search).trim().toLocaleLowerCase('tr')
- const displayed=own&&!selected?(ownSongs||[]):songs.filter(item=>[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query))
- const engagement=useEngagement(displayed)
+ const displayed=own&&!selected?(ownSongs||[]):!selected?filterAndSortItems(songs.map(item=>({...item,category:'muzik'})),{category:'muzik',statusFilter:'tumu',search:pageSearch,sort}):songs.filter(item=>[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query))
+ const pageKey=`${userId||''}|${selected||''}|${query}|${sort}`
+ const baseLimit=pagination.key===pageKey?pagination.limit:PAGE
+ const focusIndex=focusItem?displayed.findIndex(item=>String(item.id)===String(focusItem)):-1
+ const limit=Math.max(baseLimit,focusIndex>=0?Math.ceil((focusIndex+1)/PAGE)*PAGE:PAGE)
+ const shown=displayed.slice(0,limit)
+ const engagement=useEngagement(shown)
  useEffect(()=>{
   const controller=new AbortController();setLoading(true);setError('')
   async function load(){try{
@@ -91,7 +99,8 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
     <button type="button" className="playlist-create" onClick={()=>openEditor(null)}><Plus aria-hidden="true"/>{t('Çalma listesi oluştur')}</button>
    </div>
    <h2 className="library-section-title">{t('Eklediğim şarkılar')}</h2>
-   <div className="items-grid">{displayed.map(card)}</div>
+   <div className="items-grid">{shown.map(card)}</div>
+   <LoadMore hasMore={shown.length<displayed.length} count={shown.length} onMore={()=>setPagination({key:pageKey,limit:limit+PAGE})}/>
    {!displayed.length&&<p className="playlist-empty">{pageSearch?t('Aramaya uygun şarkı yok.'):t('Henüz şarkı eklemedin. “Yeni ekle” ile ilk şarkını ekleyebilirsin.')}</p>}
   </>}
   {!own&&!selected&&<>
@@ -102,7 +111,8 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
     <button type="button" className="playlist-play" aria-label={t('{name} listesini dinle', { name: p.name })} disabled={!p.song_count} onClick={()=>playList(p)}><Play aria-hidden="true"/></button>
    </div>)}</div></>}
    {!loading&&(displayed.length?<><h2 className="library-section-title">{t('Eklediği şarkılar')}</h2>
-   <div className="items-grid">{displayed.map(card)}</div></>:<p className="friend-empty">{query?t('Aramana uygun şarkı yok.'):t('Henüz şarkı eklememiş.')}</p>)}
+   <div className="items-grid">{shown.map(card)}</div>
+   <LoadMore hasMore={shown.length<displayed.length} count={shown.length} onMore={()=>setPagination({key:pageKey,limit:limit+PAGE})}/></>:<p className="friend-empty">{query?t('Aramana uygun şarkı yok.'):t('Henüz şarkı eklememiş.')}</p>)}
   </>}
   {selected&&<>
    <div className="independent-music-toolbar">
@@ -120,7 +130,8 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
      </div>
     </div>:<h2 className="library-section-title">{t('Eklediği şarkılar')}</h2>}
     {!own&&<SearchField className="independent-playlist-search" label={t('Listede şarkı ara')} placeholder={t('Listede ara…')} value={search} onChange={setSearch}/>}
-    <div className="items-grid">{displayed.map(card)}</div>
+    <div className="items-grid">{shown.map(card)}</div>
+    <LoadMore hasMore={shown.length<displayed.length} count={shown.length} onMore={()=>setPagination({key:pageKey,limit:limit+PAGE})}/>
     {!songs.length&&<p className="playlist-empty">{own&&current?t('Henüz şarkı yok. Eklediğim şarkılar bölümündeki üç noktadan bu listeye şarkı ekleyebilirsin.'):t('Henüz şarkı yok.')}</p>}
     {songs.length>0&&!displayed.length&&<p className="playlist-empty">{t('Aramaya uygun şarkı yok.')}</p>}
    </>}

@@ -12,7 +12,7 @@ import { FriendsTile, RecentCarousel } from './HomeOverview'
 import CollectionCard from '../components/CollectionCard'
 import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
-import { Avatar } from '../components/ui'
+import { Avatar, LoadMore } from '../components/ui'
 import { ArrowLeft, ChevronDown, Languages, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
 import { focusCard } from '../utils/focusCard'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem, linkCatalogItem, setBookCover } from './client'
@@ -80,6 +80,7 @@ function CollectionApp() {
   const [notificationsOpen, setNotificationsOpen] = useState(() => location.hash === '#bildirimlerim')
   const [statusFilter, setStatusFilter] = useState('tumu')
   const [sort, setSort] = useState('added_newest')
+  const [pagination, setPagination] = useState({ key: '', limit: PAGE })
   const [editor, setEditor] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [finishing, setFinishing] = useState(null)
@@ -126,7 +127,7 @@ function CollectionApp() {
       catch (err) { keep(saved); throw new Error(t('Kitap kaydedildi ama kapak eklenemedi: ') + err.message) }
     }
     keep(saved)
-    if (!existing) { setSearch(''); setStatusFilter('tumu'); setSort('newest') }
+    if (!existing) { setSearch(''); setStatusFilter('tumu'); setSort('added_newest'); setPagination({ key: '', limit: PAGE }) }
   }
   async function progress(id, patch, snapshot) {
     const saved = await saveItem(patch, snapshot || items.find(item => item.id === id))
@@ -172,7 +173,12 @@ function CollectionApp() {
   }, [ownFocus, items, loading])
   useEffect(() => { if (!ownFocus) handledFocus.current = null }, [ownFocus])
   const visible = filterAndSortItems(items, { category, search, statusFilter, sort })
-  const engagement = useEngagement(visible)
+  const filterKey = `${category}|${statusFilter}|${search}|${sort}`
+  const baseLimit = pagination.key === filterKey ? pagination.limit : PAGE
+  const focusIndex = ownFocus ? visible.findIndex(item => String(item.id) === ownFocus.id) : -1
+  const limit = Math.max(baseLimit, focusIndex >= 0 ? Math.ceil((focusIndex + 1) / PAGE) * PAGE : PAGE)
+  const shown = category === 'muzik' ? visible : visible.slice(0, limit)
+  const engagement = useEngagement(category === 'muzik' ? [] : shown)
   const [, friendId = null, friendItem = null, friendExtra = null] = page.startsWith('discover/') ? page.split('/') : []
   const title = friendId ? profileTitle : page === 'home' ? (user ? t('Hoş geldin, ') + user.display_name + '!' : t('Koleksiyonum'))
     : PAGE_TITLES[page.split('/')[0]] || t('Koleksiyonum')
@@ -263,11 +269,12 @@ function CollectionApp() {
       </button>)}</div>} />
     <div className="main">
     {loading ? <p role="status">{t('Koleksiyon yükleniyor…')}</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>{t('Tekrar dene')}</button>}</div>
-    : category === 'muzik' ? <MusicLibrary ownItems={items} songs={visible} search={search} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
+    : category === 'muzik' ? <MusicLibrary ownItems={items} songs={visible} search={search} focusItem={ownFocus?.id} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
     : <>
-      <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} sort={sort} engagement={engagement}
+      <div className="items-grid">{shown.map(item => <CollectionCard key={item.id} item={item} sort={sort} engagement={engagement}
         menu={{ onFavorite: favorite, favoriteBusy, onFinish: () => setFinishing(item), onEdit: () => setEditor({ category: item.category, item }), onDelete: () => setDeleting(item) }}
         onProgress={(id, patch) => progress(id, patch, item)} />)}</div>
+      <LoadMore hasMore={shown.length < visible.length} count={shown.length} onMore={() => setPagination({ key: filterKey, limit: limit + PAGE })} />
       {!visible.length && <div className="empty">
         {search || statusFilter !== 'tumu' ? <SearchX aria-hidden="true" className="empty-icon" /> : <tab.Icon aria-hidden="true" className="empty-icon" />}
         <h3>{search || statusFilter !== 'tumu' ? t('Eşleşen içerik bulunamadı') : t('Koleksiyon boş')}</h3>
@@ -296,6 +303,7 @@ function CollectionApp() {
   </div>
 }
 
+const PAGE = 12
 const TAB_NAMES = { kitap: t('Kitaplar'), film: t('Filmler'), dizi: t('Diziler'), muzik: t('Müzik') }
 const PAGE_TITLES = { collection: t('Koleksiyonum'), discover: t('Keşfet'), ranking: t('Sıralama'), profile: t('Profilim'), notifications: t('Bildirimlerim'), privacy: t('Gizlilik politikası') }
 

@@ -1,5 +1,5 @@
 // Ortak arayüz parçaları: tüm sayfalar aynı çip, rozet, arama, seçim kutusu ve kapak görünümünü kullanır.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, CircleCheck, Search, Star, X } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { formatDate, formatFullDate, formatRating } from '../utils/format'
@@ -82,4 +82,23 @@ export function Avatar({ name, src, className = '' }) {
     {(name || '?').slice(0, 1).toLocaleUpperCase('tr')}
     {src && !failed && <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} />}
   </span>
+}
+
+/** Kademeli kart yükleyici: aşağı kaydırılınca sıradaki grubu açar, ayrıca tıklanabilir buton sunar. */
+export function LoadMore({ hasMore, count, onMore }) {
+  const ref = useRef(null), callback = useRef(onMore)
+  callback.current = onMore
+  useEffect(() => {
+    if (!hasMore || typeof IntersectionObserver !== 'function') return
+    const element = ref.current
+    const observer = new IntersectionObserver(entries => {
+      if (entries[0]?.isIntersecting) callback.current()
+    }, { rootMargin: '240px' })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [hasMore, count])
+  if (!hasMore) return null
+  return <div ref={ref} className="friend-more-row">
+    <button type="button" className="btn-cancel" onClick={onMore}>{t('Daha fazla göster')}</button>
+  </div>
 }

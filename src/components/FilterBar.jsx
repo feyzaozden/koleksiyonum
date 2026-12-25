@@ -63,17 +63,26 @@ export function MenuSelect({ label, value, options, onChange, className = '' }) 
   </div>
 }
 
+export function sortOptionsFor(category) {
+  const list = category === 'muzik' ? MUSIC_SORTS : ITEM_SORTS
+  return list.map(([value, label]) => ({ value, label }))
+}
+
+export function resolveSortFor(category, sort) {
+  if (category === 'muzik' && sort === 'newest') return 'added_newest'
+  if (category === 'muzik' && sort === 'oldest') return 'added_oldest'
+  return sort
+}
+
 export default function FilterBar({ tabs, search, onSearchChange, statusFilter, onStatusFilterChange, sort, onSortChange, category, counts, onNew }) {
   const music = category === 'muzik'
-  const sorts = music ? MUSIC_SORTS : ITEM_SORTS
-  const activeSort = music && sort === 'newest' ? 'added_newest' : music && sort === 'oldest' ? 'added_oldest' : sort
   const statuses = [['tumu', t('Tümü')], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: counts?.[value] }))
   return <div className="library-toolbar" role="group" aria-label={t('Koleksiyon arama ve filtreleri')}>
     {tabs}
     <SearchField className="library-search" value={search} onChange={onSearchChange} label={SEARCH_LABELS[category]} placeholder={SEARCH_LABELS[category]} />
     <div className={'library-controls' + (music ? ' is-single' : '')}>
       {!music && <MenuSelect label={t('Durum')} value={statusFilter} options={statuses} onChange={onStatusFilterChange} />}
-      <MenuSelect label={t('Sırala')} value={activeSort} options={sorts.map(([value, label]) => ({ value, label }))} onChange={onSortChange} />
+      <MenuSelect label={t('Sırala')} value={resolveSortFor(category, sort)} options={sortOptionsFor(category)} onChange={onSortChange} />
     </div>
     {onNew && <button type="button" className="btn-add library-add" onClick={onNew}><Plus aria-hidden="true" />{t('Yeni ekle')}</button>}
   </div>

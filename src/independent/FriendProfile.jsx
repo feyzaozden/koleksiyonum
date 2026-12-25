@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Clock, Lock, MoreHorizontal, UserMinus, UserPlus } from 'lucide-react'
 import { request } from './client'
 import { TABS } from '../constants/tabs'
-import { Avatar, SearchField } from '../components/ui'
-import { MenuSelect } from '../components/FilterBar'
+import { Avatar, LoadMore, SearchField } from '../components/ui'
+import { MenuSelect, resolveSortFor, sortOptionsFor } from '../components/FilterBar'
+import { filterAndSortItems } from '../utils/filterSort'
 import CollectionCard from '../components/CollectionCard'
 import Favorites from './Favorites'
 import MusicLibrary from './MusicLibrary'
@@ -40,7 +41,7 @@ async function loadItems(userId, signal) {
 export default function FriendProfile({ userId, focusItem = null, openComments = false, onTitle }) {
   const [profile, setProfile] = useState(null), [relationship, setRelationship] = useState('none'), [items, setItems] = useState([])
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [attempt, setAttempt] = useState(0)
-  const [category, setCategory] = useState('kitap'), [status, setStatus] = useState('tumu'), [limit, setLimit] = useState(PAGE), [search, setSearch] = useState('')
+  const [category, setCategory] = useState('kitap'), [status, setStatus] = useState('tumu'), [sort, setSort] = useState('added_newest'), [limit, setLimit] = useState(PAGE), [search, setSearch] = useState('')
   const [menu, setMenu] = useState(false), [confirm, setConfirm] = useState(null), [busy, setBusy] = useState(false), [actionError, setActionError] = useState('')
   const locked = useRef(false), menuRoot = useRef(null), dialog = useRef(null), cancelButton = useRef(null)
 
@@ -61,11 +62,11 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
   const focusTarget = focusItem ? items.find(item => String(item.id) === focusItem) : null
   useEffect(() => {
     if (!focusTarget) return
-    const sameType = items.filter(item => item.category === focusTarget.category)
+    const sortedType = filterAndSortItems(items, { category: focusTarget.category, statusFilter: 'tumu', search: '', sort })
     setCategory(focusTarget.category); setStatus('tumu'); setSearch('')
-    setLimit(Math.max(PAGE, Math.ceil((sameType.indexOf(focusTarget) + 1) / PAGE) * PAGE))
+    setLimit(Math.max(PAGE, Math.ceil((sortedType.indexOf(focusTarget) + 1) / PAGE) * PAGE))
     return focusCard('.friend-collection [data-item-id="' + focusTarget.id + '"]', openComments)
-  }, [focusTarget, items, openComments])
+  }, [focusTarget, items, openComments, sort])
   useEffect(() => { onTitle?.(relationship === 'accepted' ? t('Arkadaş profili') : t('Profil')) }, [relationship, onTitle])
   useEffect(() => {
     if (!menu) return
@@ -85,7 +86,7 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
   const music = category === 'muzik'
   const ofCategory = items.filter(item => item.category === category)
   const query = search.trim().toLocaleLowerCase('tr')
-  const filtered = ofCategory.filter(item => (status === 'tumu' || item.status === status) && (!query || [item.title, item.creator].join(' ').toLocaleLowerCase('tr').includes(query)))
+  const filtered = filterAndSortItems(items, { category, statusFilter: status, search, sort: resolveSortFor(category, sort) })
   const visible = music ? [] : filtered.slice(0, limit)
   const engagement = useEngagement(visible)
 
@@ -154,11 +155,12 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
           <h2>{NAMES[category]}</h2>
           <SearchField className="friend-search" label={SEARCH[category]} placeholder={SEARCH[category] + '…'} value={search} onChange={value => { setSearch(value); setLimit(PAGE) }} inputProps={{ maxLength: 60 }} />
           {!music && <MenuSelect label={t('Durum')} value={status} options={statuses} onChange={value => { setStatus(value); setLimit(PAGE) }} />}
+          <MenuSelect label={t('Sırala')} value={resolveSortFor(category, sort)} options={sortOptionsFor(category)} onChange={value => { setSort(value); setLimit(PAGE) }} />
         </div>
-        {music ? <MusicLibrary key={'music-' + profile.id} userId={profile.id} search={search} /> : <>
-          <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} engagement={engagement} />)}</div>
+        {music ? <MusicLibrary key={'music-' + profile.id} userId={profile.id} search={search} sort={resolveSortFor('muzik', sort)} focusItem={focusItem} /> : <>
+          <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} sort={sort} engagement={engagement} />)}</div>
           {!filtered.length && <p className="friend-empty">{query ? t('Aramana uygun içerik yok.') : ofCategory.length ? t('Bu durumda içerik yok.') : t('Henüz {unit} eklememiş.', { unit: UNITS[category] })}</p>}
-          {filtered.length > limit && <div className="friend-more-row"><button type="button" className="btn-cancel" onClick={() => setLimit(value => value + PAGE)}>{t('Daha fazla göster')}</button></div>}
+          <LoadMore hasMore={filtered.length > limit} count={visible.length} onMore={() => setLimit(value => value + PAGE)} />
         </>}
       </section>
     </>}

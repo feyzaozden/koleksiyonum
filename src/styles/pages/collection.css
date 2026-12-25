@@ -1,5 +1,7 @@
 /* Koleksiyonum */
 .workspace-library .main { min-width: 0; }
+.workspace-library .items-grid + .friend-more-row,
+.independent-playlists .items-grid + .friend-more-row { margin-top: var(--space-4); }
 .workspace-library > .notice:not(:empty) { margin: calc(var(--space-2) * -1) 0 var(--space-3); }
 .workspace-library:has(.music-player[open]) { padding-bottom: 280px; }
 
