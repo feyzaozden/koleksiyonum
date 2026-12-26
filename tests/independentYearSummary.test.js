@@ -54,7 +54,10 @@ test('year summary: 1 January delivery, counts, league, empty accounts, bell, e-
     assert.equal(data.tens_total, 3); assert.equal(data.tens.length, 3)
     assert.equal(data.first.title, 'Ocak filmi'); assert.equal(data.first.date, '2026-01-03')
     assert.equal(data.last.title, 'Son film')
-    assert.equal(data.months.length, 12); assert.equal(data.months[7].length, 3); assert.equal(data.months[3].length, 0)
+    assert.equal(data.months.length, 12); assert.equal(data.months[7].length, 3)
+    // Nisan'da yalnızca başlanan dizi var; Şubat'ta başlanıp Mart'ta biten kitap iki ayda da görünür.
+    assert.deepEqual(data.months[3].map(x => x.title + ':' + x.kind), ['Yarım dizi:started'])
+    assert.deepEqual([data.months[1], data.months[2]].map(list => list.map(x => x.title + ':' + x.kind)), [['Yavaş kitap:started'], ['Yavaş kitap:done']])
     assert.equal(data.awards.film.title, 'Ocak filmi'); assert.equal(data.awards.muzik.title, 'Şarkı')
     assert.equal(data.records.fastest_book.title, 'Hızlı kitap'); assert.equal(data.records.fastest_book.days, 2)
     assert.equal(data.records.streak, 1) // 3 Oca, 1 Mar, 14 Ağu, 16 Ağu, 24 Ara: art arda iki gün yok

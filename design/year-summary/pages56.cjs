@@ -37,17 +37,18 @@ module.exports = ({ hand, W, H }) => {
 <span class="hburst" style="animation: {{g.burst}}">${burstStars}</span>
 <span class="htag">{{g.m}}</span>
 </button></sc-for>`
-  // Ayın kartı: kutudan büyüyerek açılır, o ayın bitirdiklerinin hepsini yazar
-  const card = k => `<div class="mcard" role="dialog" aria-label="{{${k}Title}} ayında bitirdiklerin" style="transform: {{${k}T}}; opacity: {{${k}Op}}; transform-origin: {{${k}Origin}}; pointer-events: {{${k}PE}}">
+  // Ayın kartı: kutudan büyüyerek açılır, o ay başlananları ve bitirilenleri yazar; her satırın sonunda türü durur
+  // (bitirdin = dolu etiket, başladın = çerçeveli etiket)
+  const card = k => `<div class="mcard" role="dialog" aria-label="{{${k}Title}} ayında başladıkların ve bitirdiklerin" style="transform: {{${k}T}}; opacity: {{${k}Op}}; transform-origin: {{${k}Origin}}; pointer-events: {{${k}PE}}">
 ${washi('left: 116px; top: -9px; width: 72px; height: 18px; transform: rotate(-3deg)', '#FFD23F', '#FFF0A8')}
 <span class="mstitch"></span>
 <button onClick="{{closeCard}}" class="mclose" aria-label="Kartı kapat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
 <div style="position: absolute; left: 22px; top: 16px; ${hand}; font-size: 40px; font-weight: 700; line-height: 1; color: #C2185B">{{${k}Title}}</div>
 <div style="position: absolute; left: 24px; top: 58px; ${hand}; font-size: 19px; color: #5A4636">{{${k}Sub}}</div>
-<sc-if value="{{${k}Full}}" hint-placeholder-val="{{ true }}"><div class="mlist"><sc-for list="{{${k}Items}}" as="it"><div class="mrow">${ic.F}${ic.D}${ic.K}<span>{{it.title}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{${k}Full}}" hint-placeholder-val="{{ true }}"><div class="mlist"><sc-for list="{{${k}Items}}" as="it"><div class="mrow">${ic.F}${ic.D}${ic.K}<span>{{it.title}}</span><em class="mtag mtag-d" style="display: {{it.tD}}">bitirdin</em><em class="mtag mtag-s" style="display: {{it.tS}}">başladın</em></div></sc-for></div></sc-if>
 <sc-if value="{{${k}Empty}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; top: 110px; text-align: center; ${hand}">
 <svg width="120" height="110" viewBox="0 0 120 110" aria-hidden="true"><path d="M78 14 A44 44 0 1 0 100 82 A36 36 0 1 1 78 14 Z" fill="#FFD23F" stroke="#E0952A" stroke-width="2"/><circle cx="50" cy="60" r="3" fill="#7A5A3A"/><path d="M40 72 q8 6 16 0" stroke="#7A5A3A" stroke-width="2.2" fill="none" stroke-linecap="round"/><text x="88" y="30" font-family="'Caveat', cursive" font-size="20" font-weight="700" fill="#5A4636">z</text><text x="100" y="16" font-family="'Caveat', cursive" font-size="15" font-weight="700" fill="#5A4636">z</text></svg>
-<div style="font-size: 40px; font-weight: 700; color: #7A5A3A; line-height: 1">mola ayı</div><div style="font-size: 22px; color: #5A4636; margin-top: 6px">bu ay bir şey bitirmedin,<br>dinlenmek de güzel</div></div></sc-if>
+<div style="font-size: 40px; font-weight: 700; color: #7A5A3A; line-height: 1">mola ayı</div><div style="font-size: 22px; color: #5A4636; margin-top: 6px">bu ay ne başladın ne bitirdin,<br>dinlenmek de güzel</div></div></sc-if>
 </div>`
 
   const head = (title, sub, color) => `<div style="position: absolute; left: 18px; top: 16px; z-index: 3; padding: 6px 14px 8px; background: #FFF8EC; color: ${color}; transform: rotate(-2.5deg); box-shadow: 0 3px 6px rgb(0 0 0 / .4); clip-path: polygon(0 6%, 20% 0, 50% 5%, 80% 0, 100% 6%, 98% 50%, 100% 94%, 70% 100%, 40% 95%, 10% 100%, 0 92%, 2% 50%); ${hand}; line-height: .95"><span style="display: block; font-size: 29px; font-weight: 700">${title}</span></div>
@@ -56,7 +57,7 @@ ${washi('left: 116px; top: -9px; width: 72px; height: 18px; transform: rotate(-3
   const page5 = `<div class="paper left" style="background: radial-gradient(60% 40% at 80% 10%, rgb(155 93 229 / .55), transparent 70%), radial-gradient(60% 45% at 10% 90%, rgb(0 166 166 / .45), transparent 70%), #141B3C; color: #FFF6E4">
 ${skyStars}
 ${head('yılın hediye kutuları', '', '#2A1E66')}
-<div style="position: absolute; left: 22px; top: 62px; z-index: 3; ${hand}; font-size: 18px; color: #FFE9A8">Ocak → Haziran · her kutuda o ayın bitirdikleri</div>
+<div style="position: absolute; left: 22px; top: 62px; z-index: 3; ${hand}; font-size: 18px; color: #FFE9A8">Ocak → Haziran · başladıkların, bitirdiklerin</div>
 ${washi('left: 46px; top: 8px; width: 60px; height: 18px; transform: rotate(5deg)', '#FFD23F', '#FFF0A8')}
 ${boxes('gifts5')}
 ${star(300, 22, 22, 14, 'twk')}${star(8, 452, 14, -10)}${star(160, 446, 16, 8, 'twk')}
@@ -142,7 +143,10 @@ ${pnum(4, '#FFFDF5')}
 .mclose:focus-visible{outline:2px solid #C2185B;outline-offset:-2px}
 .mlist{position:absolute;left:22px;right:14px;top:88px;bottom:16px;display:grid;align-content:start;gap:1px;overflow-y:auto;padding-right:4px}
 .mrow{display:flex;align-items:center;gap:9px;height:27px;flex:none;border-bottom:1px solid rgb(122 101 83 / .18);font:400 20px/1 'Caveat',cursive;white-space:nowrap;overflow:hidden}
-.mrow span{overflow:hidden;text-overflow:ellipsis}
+.mrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mtag{flex:none;margin-left:auto;padding:2px 7px 3px;border-radius:9px;font:700 15px/1 'Caveat',cursive;font-style:normal}
+.mtag-d{background:#C2185B;color:#FFF6E4}
+.mtag-s{border:1.5px solid #8A6A50;color:#5A4636}
 .kic{flex:none}`
 
   const meta = months12.map(g => ({ m: g.m, i: g.i, x: g.x, y: g.y, wrap: wraps[g.i][0], rib: wraps[g.i][1] }))

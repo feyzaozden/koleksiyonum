@@ -2,9 +2,9 @@
 // Tuval bu veriyle çizilir; site aynı şablonu kişinin kendi verisiyle doldurur.
 const cat = { f: 'film', d: 'dizi', k: 'kitap' }
 const months = [
-  [['f', 'Dune: Çöl Gezegeni'], ['k', 'Kürk Mantolu Madonna'], ['d', 'The Last of Us'], ['f', 'Aftersun'], ['k', 'Simyacı']],
+  [['f', 'Dune: Çöl Gezegeni'], ['k', 'Kürk Mantolu Madonna'], ['d', 'The Last of Us'], ['f', 'Aftersun'], ['k', 'Simyacı'], ['k', 'Savaş ve Barış', 'started']],
   [],
-  [['d', 'The Bear'], ['f', 'Past Lives'], ['k', 'Beyaz Geceler'], ['f', 'Her']],
+  [['d', 'The Bear'], ['f', 'Past Lives'], ['k', 'Beyaz Geceler'], ['f', 'Her'], ['d', 'Slow Horses', 'started']],
   [['f', 'Perfect Days'], ['k', 'Saatleri Ayarlama Enstitüsü'], ['d', 'Shōgun'], ['f', 'Anatomy of a Fall'], ['k', 'Küçük Prens'], ['d', 'Fleabag']],
   [['k', 'Tutunamayanlar'], ['f', 'Kış Uykusu'], ['d', 'Succession'], ['f', 'Oppenheimer'], ['k', 'Satranç']],
   [['f', 'La La Land'], ['d', 'Severance'], ['k', 'İnce Memed'], ['f', 'Parasite'], ['d', 'Dark'], ['k', 'Fareler ve İnsanlar'], ['f', 'Amélie']],
@@ -14,7 +14,7 @@ const months = [
   [['f', 'Grand Budapest Oteli'], ['d', 'Twin Peaks'], ['k', 'Karamazov Kardeşler'], ['f', 'Joker'], ['d', 'Black Mirror'], ['k', '1984'], ['f', 'Zodiac']],
   [],
   [['f', 'Evde Tek Başına'], ['d', 'Bir Başkadır'], ['k', 'Masumiyet Müzesi'], ['f', 'Aşk Her Yerde'], ['d', 'Gilmore Girls'], ['k', 'Hayvan Çiftliği']]
-].map(list => list.map(([c, title]) => ({ title, category: cat[c] })))
+].map(list => list.map(([c, title, kind = 'done']) => ({ title, category: cat[c], kind })))
 
 module.exports = {
   year: 2026, name: 'Ece',

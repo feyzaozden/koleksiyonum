@@ -908,9 +908,12 @@ ${P14.drawJs}
     const KRAFT = ${JSON.stringify(P56.kraft)};
     const months = ${JSON.stringify(P56.meta)}.map(g => {
       const list = Y.months[g.i] || [], empty = !list.length;
-      const tally = ['film', 'dizi', 'kitap'].map(t => { const n = list.filter(x => x.category === t).length; return n ? n + ' ' + t : ''; }).filter(Boolean).join(' · ');
+      // Eski kayıtlarda tür yoktur: hepsi o ay bitirilmiştir.
+      const started = list.filter(x => x.kind === 'started').length, done = list.length - started;
+      const tally = [done ? done + ' bitirdin' : '', started ? started + ' başladın' : ''].filter(Boolean).join(' · ');
       return Object.assign({}, g, { empty, n: list.length, tally, wrap: empty ? KRAFT[0] : g.wrap, rib: empty ? KRAFT[1] : g.rib,
-        items: list.map(x => ({ title: x.title, dF: x.category === 'film' ? 'inline-block' : 'none', dD: x.category === 'dizi' ? 'inline-block' : 'none', dK: x.category === 'kitap' ? 'inline-block' : 'none' })) });
+        items: list.map(x => ({ title: x.title, dF: x.category === 'film' ? 'inline-block' : 'none', dD: x.category === 'dizi' ? 'inline-block' : 'none', dK: x.category === 'kitap' ? 'inline-block' : 'none',
+          tD: x.kind === 'started' ? 'none' : 'inline-block', tS: x.kind === 'started' ? 'inline-block' : 'none' })) });
     });
     const openM = this.state.openMonth === undefined ? -1 : this.state.openMonth;
     const mkGifts = (from) => months.slice(from, from + 6).map(g => {
@@ -927,7 +930,7 @@ ${P14.drawJs}
       const lk = 'last' + (from < 6 ? 5 : 6), last = this.state[lk] === undefined ? from : this.state[lk];
       const g = months[last], open = openM >= from && openM < from + 6;
       const o = { [k + 'Title']: g.m, [k + 'Items']: g.items, [k + 'Full']: !g.empty, [k + 'Empty']: g.empty,
-        [k + 'Sub']: g.empty ? 'kutudan bir not çıktı' : g.n + ' içerik bitirdin · ' + g.tally,
+        [k + 'Sub']: g.empty ? 'kutudan bir not çıktı' : g.tally,
         [k + 'T']: open ? 'none' : 'scale(.12)', [k + 'Op']: open ? 1 : 0, [k + 'PE']: open ? 'auto' : 'none',
         [k + 'Origin']: (g.x + 75 - 14) + 'px ' + (g.y + 60 - 84) + 'px' };
       return o;
@@ -977,7 +980,7 @@ ${P14.drawJs}
       prevD: step > 2 ? 'block' : 'none',
       bookHint: step >= 1,
       hintDelay: step === 1 ? '1.8s' : step === 2 ? '2.6s' : '1.2s',
-      bookHintText: step === 1 ? 'Açmak için ajandaya dokun' : step < 4 ? 'Sayfayı çevirmek için sağ üst köşeye dokun' : step === 4 ? 'Kutulara dokun, o ayın bitirdikleri çıksın' : step === 5 ? 'Zarflara dokun, kazananlar açıklansın' : step === 6 ? 'Ekrandaki soruları cevapla, sonucu yan sayfada kazı' : step === 7 ? 'Feneri uçur, sonra kartını yaz ve indir' : "Sticker'ını yapıştır, sonra özetini indir",
+      bookHintText: step === 1 ? 'Açmak için ajandaya dokun' : step < 4 ? 'Sayfayı çevirmek için sağ üst köşeye dokun' : step === 4 ? 'Kutulara dokun, o ay ne yaptığın çıksın' : step === 5 ? 'Zarflara dokun, kazananlar açıklansın' : step === 6 ? 'Ekrandaki soruları cevapla, sonucu yan sayfada kazı' : step === 7 ? 'Feneri uçur, sonra kartını yaz ve indir' : "Sticker'ını yapıştır, sonra özetini indir",
       steps: names.map((name, i) => ({ name, n: i + 1, go: () => { if (i > 0) this.startMusic(); this.setState({ step: i, intro: 'off' }); }, cur: i === step ? 'step' : 'false', bg: i === step ? '#E8C877' : 'rgb(255 255 255 / .08)', fg: i === step ? '#1A120C' : '#F4EDE2' }))
     });
   }

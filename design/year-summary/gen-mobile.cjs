@@ -163,7 +163,7 @@ const info = `<div class="minfo">
 const jump = `<div class="mjump"><h2>Ekrana git</h2><div>${chips.map(([l, f]) => chip(l, f)).join('')}</div><div class="mslow"><button onClick="{{mSlowT}}" aria-pressed="{{mSlowP}}" class="mchip" style="background: {{mSlowBg}}; color: {{mSlowFg}}">Yavaş çekim</button><p>Sayfa çevirmeyi 4 kat yavaş oynatır, kontrol için.</p></div>
 <p>Telefonda önce açılış bileti çıkar. "Odaya gir" dedikten sonra masadaki ajandaya dokunarak kapağa, kapağa dokunarak sayfalara geçersin.</p></div>`
 
-const hints = ['', '', '', '', 'Kutulara dokun, o ayın bitirdikleri çıksın', 'Kutulara dokun, o ayın bitirdikleri çıksın', 'Zarflara dokun, kazananlar açıklansın', '', 'Ekrandaki soruları cevapla', 'Kartı parmağınla kazı', 'Bir dilek seç ve feneri uçur', 'Kartını yaz ve indir', "Sticker'ına dokun, soyup yapıştır", 'Özetini indir ya da baştan başla']
+const hints = ['', '', '', '', 'Kutulara dokun, o ay ne yaptığın çıksın', 'Kutulara dokun, o ay ne yaptığın çıksın', 'Zarflara dokun, kazananlar açıklansın', '', 'Ekrandaki soruları cevapla', 'Kartı parmağınla kazı', 'Bir dilek seç ve feneri uçur', 'Kartını yaz ve indir', "Sticker'ına dokun, soyup yapıştır", 'Özetini indir ya da baştan başla']
 
 const js = `${baseJs}
 class Component extends Base {
