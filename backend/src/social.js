@@ -6,7 +6,7 @@ export function createSocial(pool, { origin }) {
   return async (req, res, path) => {
     try {
       const operation = path.slice('/api/collection/social/'.length)
-      const reads = ['search','connections','profile','items','photo']
+      const reads = ['search','connections','profile','items','photo','friends']
       if (![...reads,'privacy','request','accept','remove'].includes(operation)) throw fail(404,'İşlem bulunamadı.')
       const method = reads.includes(operation) ? 'GET' : 'POST'
       if (req.method !== method) { res.setHeader('Allow',method); throw fail(405,'Bu yöntem desteklenmiyor.') }
@@ -23,7 +23,7 @@ export function createSocial(pool, { origin }) {
         for await (const chunk of req) { size += chunk.length; if (size > 2048) throw fail(413,'İstek çok büyük.'); chunks.push(chunk) }
         try { data = JSON.parse(Buffer.concat(chunks).toString('utf8')) } catch { throw fail(400,'Geçersiz JSON.') }
       }
-      const keys = { search:['q','offset'],connections:['offset'],profile:['user_id'],items:['user_id','offset','limit'],photo:['user_id'],privacy:['revision','is_public'],request:['user_id'],accept:['user_id'],remove:['user_id'] }[operation]
+      const keys = { search:['q','offset'],connections:['offset'],profile:['user_id'],items:['user_id','offset','limit'],friends:['user_id','offset'],photo:['user_id'],privacy:['revision','is_public'],request:['user_id'],accept:['user_id'],remove:['user_id'] }[operation]
       if (!data || Array.isArray(data) || typeof data !== 'object' || Object.keys(data).some(k => !keys.includes(k))) throw fail(400,'Geçersiz alan.')
       if (keys.includes('user_id') && (typeof data.user_id !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.user_id))) throw fail(400,'Geçersiz kullanıcı.')
       for (const key of ['offset','limit']) if (data[key] !== undefined && !/^\d{1,6}$/.test(String(data[key]))) throw fail(400,'Geçersiz sayfa.')

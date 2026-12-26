@@ -1,5 +1,5 @@
 // Başka bir kişinin profili: üstte kimlik kutusu (rozetler, arkadaşlık eylemi, tür sayıları),
-// altında favorileri ve Koleksiyonum sayfasıyla aynı sekmeli koleksiyonu. Gizli ve arkadaş olunmayan hesapta
+// altında favorileri, arkadaşları ve Koleksiyonum sayfasıyla aynı sekmeli koleksiyonu. Gizli ve arkadaş olunmayan hesapta
 // yalnızca kimlik kutusu ve "Bu hesap gizli" kutusu görünür.
 import { useEffect, useRef, useState } from 'react'
 import { Check, Clock, Lock, MoreHorizontal, UserMinus, UserPlus } from 'lucide-react'
@@ -10,6 +10,7 @@ import { MenuSelect, resolveSortFor, sortOptionsFor } from '../components/Filter
 import { filterAndSortItems } from '../utils/filterSort'
 import CollectionCard from '../components/CollectionCard'
 import Favorites from './Favorites'
+import ProfileFriends from './ProfileFriends'
 import MusicLibrary from './MusicLibrary'
 import useEngagement from './useEngagement'
 import { focusCard } from '../utils/focusCard'
@@ -150,6 +151,7 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
       <p>{relationship === 'outgoing' ? t('Arkadaşlık isteğin gönderildi. {name} isteğini kabul edince koleksiyonunu görebilirsin.', { name }) : t('Koleksiyonunu, favorilerini ve şarkılarını görmek için arkadaş olmalısın.')}</p>
     </div> : <>
       <Favorites key={'favorites-' + profile.id} userId={profile.id} compact />
+      <ProfileFriends key={'friends-' + profile.id} userId={profile.id} />
       <section className="friend-collection" aria-label={NAMES[category]}>
         <div className="friend-collection-head">
           <h2>{NAMES[category]}</h2>

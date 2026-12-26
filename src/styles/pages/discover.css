@@ -52,6 +52,19 @@
 .friend-collection { display: grid; gap: var(--space-4); min-width: 0; }
 .friend-collection-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .friend-collection-head h2, .friend-profile .independent-favorites h2 { margin-right: auto; font-size: var(--text-lg); font-weight: 600; }
+.profile-friends { display: grid; gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.profile-friends-head { display: flex; align-items: baseline; gap: var(--space-2); }
+.profile-friends-head h2 { font-size: var(--text-lg); font-weight: 600; }
+.profile-friends-count { color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.profile-friends-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
+.profile-friend { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text); text-decoration: none; transition: background var(--dur) var(--ease); }
+.profile-friend:hover { background: var(--accent-soft); }
+.profile-friend:hover strong { text-decoration: underline; }
+.profile-friend-avatar { width: 40px; height: 40px; }
+.profile-friend-identity { display: grid; min-width: 0; }
+.profile-friend-identity strong, .profile-friend-identity > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-friend-identity > span, .profile-friends-empty { color: var(--text-muted); font-size: var(--text-sm); }
+.profile-friends-more { justify-self: start; }
 .friend-empty { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
 .friend-more-row { display: flex; justify-content: center; }
 .friend-profile .independent-favorites.is-compact { padding: 0; background: transparent; }
