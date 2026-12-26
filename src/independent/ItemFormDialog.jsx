@@ -41,10 +41,13 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
     return () => { element.close(); document.body.style.overflow = overflow; if (opener?.isConnected) opener.focus({ preventScroll: true }) }
   }, [])
   const set = (key, value) => setForm(previous => {
+    // Durum değişince boşalan tarihler pencere açıkken saklanır; durum geri alınınca yerine döner
+    // (Okundu → Okunuyor → Okundu yapınca girilmiş bitiş tarihi kaybolmaz).
     if (key === 'status') {
-      if (value === 'bekliyor') return { ...previous, status: value, start_date: '', end_date: '' }
-      if (value === 'devam') return { ...previous, status: value, end_date: '' }
-      return { ...previous, status: value }
+      const kept = { start_date: previous.start_date || previous.kept?.start_date || '', end_date: previous.end_date || previous.kept?.end_date || '' }
+      if (value === 'bekliyor') return { ...previous, status: value, start_date: '', end_date: '', kept }
+      if (value === 'devam') return { ...previous, status: value, start_date: kept.start_date, end_date: '', kept }
+      return { ...previous, status: value, start_date: kept.start_date, end_date: kept.end_date, kept }
     }
     if (key === 'start_date') {
       const nextStatus = previous.end_date ? 'bitti' : value && previous.status === 'bekliyor' ? 'devam' : previous.status
