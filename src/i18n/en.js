@@ -593,8 +593,8 @@ export default {
   'Örnek e-posta {email} adresine gönderildi.': 'A sample e-mail was sent to {email}.',
   'Örnek mektup: bu ayın şimdiye kadarki hâli': 'Sample letter: this month so far',
   'Yalnızca yöneticiler görür: bu ayın şimdiye kadarki mektubu. Hiçbir şey kaydedilmez, kimseye gitmez.': 'Only admins see this: this month\'s letter so far. Nothing is saved or sent to anyone.',
-  'Arkadaşları': 'Friends',
   'Henüz arkadaşı yok.': 'No friends yet.',
+  'Arkadaşlar penceresini kapat': 'Close friends window',
   'Sen': 'You',
   'Arkadaşın': 'Your friend',
 }

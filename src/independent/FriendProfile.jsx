@@ -1,5 +1,5 @@
 // Başka bir kişinin profili: üstte kimlik kutusu (rozetler, arkadaşlık eylemi, tür sayıları),
-// altında favorileri, arkadaşları ve Koleksiyonum sayfasıyla aynı sekmeli koleksiyonu. Gizli ve arkadaş olunmayan hesapta
+// altında favorileri ve Koleksiyonum sayfasıyla aynı sekmeli koleksiyonu. Gizli ve arkadaş olunmayan hesapta
 // yalnızca kimlik kutusu ve "Bu hesap gizli" kutusu görünür.
 import { useEffect, useRef, useState } from 'react'
 import { Check, Clock, Lock, MoreHorizontal, UserMinus, UserPlus } from 'lucide-react'
@@ -120,9 +120,10 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
           <h2>{name}</h2>
           <p className="friend-username">@{profile.username}</p>
           {profile.bio && <p className="friend-bio">{profile.bio}</p>}
-          {(relationship === 'accepted' || !profile.is_public) && <div className="friend-badges">
+          {(relationship === 'accepted' || !profile.is_public || profile.can_view) && <div className="friend-badges">
             {relationship === 'accepted' && <span className="friend-badge is-friend"><Check aria-hidden="true" />{t('Arkadaşsınız')}</span>}
             {!profile.is_public && <span className="friend-badge is-outline"><Lock aria-hidden="true" />{t('Gizli hesap')}</span>}
+            {profile.can_view && <ProfileFriends key={'friends-' + profile.id} userId={profile.id} name={name} />}
           </div>}
         </div>
         <div className="friend-actions" ref={menuRoot}>
@@ -151,7 +152,6 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
       <p>{relationship === 'outgoing' ? t('Arkadaşlık isteğin gönderildi. {name} isteğini kabul edince koleksiyonunu görebilirsin.', { name }) : t('Koleksiyonunu, favorilerini ve şarkılarını görmek için arkadaş olmalısın.')}</p>
     </div> : <>
       <Favorites key={'favorites-' + profile.id} userId={profile.id} compact />
-      <ProfileFriends key={'friends-' + profile.id} userId={profile.id} />
       <section className="friend-collection" aria-label={NAMES[category]}>
         <div className="friend-collection-head">
           <h2>{NAMES[category]}</h2>

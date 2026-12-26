@@ -52,11 +52,19 @@
 .friend-collection { display: grid; gap: var(--space-4); min-width: 0; }
 .friend-collection-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .friend-collection-head h2, .friend-profile .independent-favorites h2 { margin-right: auto; font-size: var(--text-lg); font-weight: 600; }
-.profile-friends { display: grid; gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
-.profile-friends-head { display: flex; align-items: baseline; gap: var(--space-2); }
-.profile-friends-head h2 { font-size: var(--text-lg); font-weight: 600; }
-.profile-friends-count { color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
-.profile-friends-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
+.profile-friends-button { cursor: pointer; transition: background var(--dur) var(--ease); }
+.profile-friends-button:hover:not(:disabled) { background: var(--surface-2); }
+.profile-friends-button .profile-friends-count { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.profile-friends-dialog { width: min(480px, calc(100vw - 28px)); max-width: none; max-height: min(640px, calc(100dvh - 48px)); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-xl); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lift); }
+.profile-friends-dialog[open] { display: flex; flex-direction: column; animation: rise-in var(--dur) var(--ease); }
+.profile-friends-dialog::backdrop { background: var(--backdrop); }
+.profile-friends-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-4); }
+.profile-friends-heading { display: grid; gap: 2px; min-width: 0; }
+.profile-friends-heading h2 { font-size: var(--text-lg); font-weight: 700; line-height: 1.3; }
+.profile-friends-heading h2 span { color: var(--text-muted); font-weight: 500; }
+.profile-friends-heading p { overflow: hidden; color: var(--text-muted); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+.profile-friends-scroll { display: grid; align-content: start; gap: var(--space-3); flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-5) var(--space-5); }
+.profile-friends-list { list-style: none; display: grid; gap: var(--space-3); }
 .profile-friend { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text); text-decoration: none; transition: background var(--dur) var(--ease); }
 .profile-friend:hover { background: var(--accent-soft); }
 .profile-friend:hover strong { text-decoration: underline; }
