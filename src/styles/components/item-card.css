@@ -17,6 +17,9 @@
 .item-meta { margin-top: 2px; color: var(--text-muted); font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); color: var(--text-muted); font-size: var(--text-xs); }
 .item-facts .rating { color: var(--text); font-size: var(--text-sm); }
+.item-dates { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+.item-date { white-space: nowrap; }
+.item-date time { color: var(--text); font-weight: 500; }
 .item-meter { display: inline-flex; align-items: center; gap: var(--space-2); }
 .item-meter-bar { width: 70px; height: 4px; border-radius: var(--radius-pill); background: var(--line); }
 .item-meter-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }

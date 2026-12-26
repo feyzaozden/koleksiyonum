@@ -4,41 +4,41 @@ import { Pause, Play } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { formatDate, formatFullDate } from '../utils/format'
 import { progressPercent, progressSummary } from '../utils/progress'
-import { DateText, ItemCover, Rating, StatusBadge } from './ui'
+import { ItemCover, Rating, StatusBadge } from './ui'
 import ItemNote from './ItemNote'
 import ItemProgress from './ItemProgress'
 import ItemMenu from '../independent/ItemMenu'
 import ItemEngagement from '../independent/ItemEngagement'
 import { MusicCover } from '../independent/MusicSearch'
-import { lang, t } from '../i18n/index.js'
+import { locale, t } from '../i18n/index.js'
 
-function AddedDateText({ value }) {
+// Karttaki her tarih ne olduğunu söyler: "İzlendi 19 Kas 2026", "Başladı 2 Ara 2026", "Eklendi 3 dakika önce".
+// Göreli kelimeler etiketten sonra küçük harfle yazılır ("Eklendi az önce").
+function LabeledDate({ label, value }) {
   if (!value) return null
   const formatted = formatDate(value)
-  const date = lang === 'en' ? formatted.replace(/^(Just now|Today|Yesterday)$/, word => word.toLowerCase()) : formatted
-  return <time dateTime={value} title={formatFullDate(value)}>{t('{date} eklendi', { date })}</time>
+  const date = [t('Bugün'), t('Az önce'), t('Dün')].includes(formatted) ? formatted.toLocaleLowerCase(locale) : formatted
+  return <span className="item-date">{label} <time dateTime={value} title={formatFullDate(value)}>{date}</time></span>
 }
 
-function ItemActivityDate({ item }) {
-  if (item.category === 'muzik') return null
-  if (item.start_date && item.end_date) {
-    if (item.start_date === item.end_date) return <DateText value={item.end_date} />
-    return <><DateText value={item.start_date} />{' – '}<DateText value={item.end_date} /></>
+function itemDates(item, sort) {
+  const dates = []
+  if (item.category !== 'muzik') {
+    const done = TABS[item.category]?.statusLabels?.bitti || t('Bitti')
+    if (item.start_date && item.start_date !== item.end_date) dates.push({ key: 'start', label: t('Başladı'), value: item.start_date })
+    if (item.end_date) dates.push({ key: 'end', label: done, value: item.end_date })
   }
-  if (item.end_date) return <DateText value={item.end_date} />
-  if (item.start_date) return <DateText value={item.start_date} />
-  return null
+  // Eklenme tarihi, yapılma tarihi yoksa ya da liste eklenme sırasına göre dizildiyse görünür.
+  if (item.added_at && (!dates.length || sort === 'added_newest' || sort === 'added_oldest')) dates.push({ key: 'added', label: t('Eklendi'), value: item.added_at })
+  return dates
 }
 
 export default function CollectionCard({ item, engagement, menu, onProgress, onPlay, playing = false, sort = '' }) {
   const music = item.category === 'muzik'
   const summary = progressSummary(item)
   const percent = item.status === 'bitti' ? null : progressPercent(item)
-  const hasActivityDate = !music && Boolean(item.start_date || item.end_date)
-  const metaDate = hasActivityDate ? <ItemActivityDate item={item} /> : <AddedDateText value={item.added_at} />
-  const hasMetaDate = hasActivityDate || Boolean(item.added_at)
-  const showAddedFact = hasActivityDate && Boolean(item.added_at) && (sort === 'added_newest' || sort === 'added_oldest')
-  const hasFacts = TABS[item.category]?.statusLabels?.[item.status] || item.rating != null || summary || showAddedFact
+  const dates = itemDates(item, sort)
+  const hasFacts = TABS[item.category]?.statusLabels?.[item.status] || item.rating != null || summary
   return <article className={'item-card' + (music ? ' is-music' : '')} data-type={TABS[item.category]?.type} data-item-id={item.id}>
     <div className="item-card-media">
       {music && (item.youtube_id || item.music_release_id) ? <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id} /> : <ItemCover item={item} className={music ? 'item-card-cover is-square' : 'item-card-cover'} alt={t('{title} kapağı', { title: item.title })} />}
@@ -50,7 +50,7 @@ export default function CollectionCard({ item, engagement, menu, onProgress, onP
       <div className="item-head">
         <div className="item-heading">
           <h3 className="item-title" title={item.title}>{item.title}</h3>
-          <p className="item-meta">{item.creator}{item.creator && hasMetaDate && ' · '}{metaDate}</p>
+          {item.creator && <p className="item-meta">{item.creator}</p>}
         </div>
         {menu && <ItemMenu item={item} {...menu} />}
       </div>
@@ -61,8 +61,8 @@ export default function CollectionCard({ item, engagement, menu, onProgress, onP
           {percent != null && <span className="item-meter-bar" aria-hidden="true"><span style={{ width: percent + '%' }} /></span>}
           {summary}
         </span>}
-        {showAddedFact && <AddedDateText value={item.added_at} />}
       </div>}
+      {dates.length > 0 && <p className="item-dates">{dates.map(date => <LabeledDate key={date.key} label={date.label} value={date.value} />)}</p>}
       {item.note && <ItemNote note={item.note} title={item.title} />}
       <div className="item-footer">
         {engagement && <ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} item={item} wordy />}
