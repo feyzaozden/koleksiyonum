@@ -47,7 +47,8 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
       const kept = { start_date: previous.start_date || previous.kept?.start_date || '', end_date: previous.end_date || previous.kept?.end_date || '' }
       if (value === 'bekliyor') return { ...previous, status: value, start_date: '', end_date: '', kept }
       if (value === 'devam') return { ...previous, status: value, start_date: kept.start_date, end_date: '', kept }
-      return { ...previous, status: value, start_date: kept.start_date, end_date: kept.end_date, kept }
+      // "Bitti"ye geçerken bitiş tarihi yoksa bugün önerilir; istenirse değiştirilir ya da silinir.
+      return { ...previous, status: value, start_date: kept.start_date, end_date: kept.end_date || displayDate(localToday()), kept }
     }
     if (key === 'start_date') {
       const nextStatus = previous.end_date ? 'bitti' : value && previous.status === 'bekliyor' ? 'devam' : previous.status

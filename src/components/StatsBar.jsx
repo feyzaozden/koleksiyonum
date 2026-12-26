@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { getCompletionStats, getCurrentMonth, getMonthlyCompletionStats } from '../utils/collectionStats'
+import { finishedDay, getCompletionStats, getCurrentMonth, getMonthlyCompletionStats, startedDay } from '../utils/collectionStats'
 import { TABS } from '../constants/tabs'
 import { DateText, ItemCover, Rating } from './ui'
 import { lang, locale, t } from '../i18n/index.js'
@@ -70,11 +70,11 @@ export function MonthlyActivity({ collectionItems, loading = false, error = fals
   const monthly = getMonthlyCompletionStats(collectionItems, selectedMonth)
   const [year, month] = selectedMonth.split('-').map(Number)
   const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 15))
-  const datedMonths = collectionItems.flatMap((item) => [item.start_date, item.end_date]).filter(Boolean).map((date) => date.slice(0, 7))
+  const datedMonths = collectionItems.flatMap((item) => [startedDay(item), finishedDay(item)]).filter(Boolean).map((date) => date.slice(0, 7))
   const earliestMonth = datedMonths.length ? datedMonths.reduce((earliest, value) => value < earliest ? value : earliest) : currentMonth
   const events = [
-    ...monthly.started.map((item) => ({ item, date: item.start_date, label: t('Başladı'), started: true })),
-    ...monthly.completed.map((item) => ({ item, date: item.end_date, label: TABS[item.category]?.statusLabels?.bitti || t('Bitti') })),
+    ...monthly.started.map((item) => ({ item, date: startedDay(item), label: t('Başladı'), started: true })),
+    ...monthly.completed.map((item) => ({ item, date: finishedDay(item), label: TABS[item.category]?.statusLabels?.bitti || t('Bitti') })),
   ].sort((a, b) => b.date.localeCompare(a.date))
   const activeDays = new Set(events.map((event) => Number(event.date.slice(8, 10))))
   const shown = day ? events.filter((event) => Number(event.date.slice(8, 10)) === day) : expanded ? events : events.slice(0, 4)
