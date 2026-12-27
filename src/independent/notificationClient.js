@@ -3,6 +3,7 @@ import { t } from '../i18n/index.js'
 import { letterTitle } from '../utils/letterText.js'
 export const readNotifications=(op,data={},signal)=>request('/api/collection/notifications/'+op+'?'+new URLSearchParams(data),signal)
 export const markNotificationRead=id=>request('/api/collection/notifications/read',undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+export const markAllNotificationsRead=()=>request('/api/collection/notifications/read_all',undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
 export function notificationText(entry){
  if(entry.kind==='letter')return letterTitle(entry.period)+'.'
  if(entry.kind==='year_summary')return t('{year} özetin hazır: yılın ajandası seni bekliyor.', { year: entry.summary_year })

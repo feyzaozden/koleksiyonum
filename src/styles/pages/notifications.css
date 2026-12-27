@@ -10,7 +10,14 @@
 
 .independent-notifications { list-style: none; display: grid; gap: var(--space-3); }
 .notification-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-width: 0; padding: var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text); text-align: left; white-space: normal; transition: background var(--dur) var(--ease); }
-.notification-row.is-unread { background: var(--surface-2); }
+.notification-item { display: grid; border-radius: var(--radius-md); }
+.notification-item.is-unread { background: var(--surface-2); }
+.notifications-unread-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); color: var(--text-muted); font-size: var(--text-xs); }
+.notification-read { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--pill-h); height: var(--pill-h); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--surface-2); font-size: var(--text-xs); white-space: nowrap; }
+.notification-read:hover:not(:disabled) { background: var(--accent-soft); }
+.notification-read .lucide { width: 14px; height: 14px; }
+/* Okunmamış satırın altındaki "Okudum": bildirim metninin hizasında durur (ikon 36px + iki boşluk). */
+.notification-read-one { justify-self: start; margin: calc(var(--space-2) * -1) 0 var(--space-3) calc(36px + var(--space-3) * 2); background: var(--surface); }
 .notification-row:hover:not(:disabled) { background: var(--surface-2); }
 .notification-row.is-unread:hover:not(:disabled) { background: var(--accent-soft); }
 .notification-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--accent-soft); color: var(--accent); transition: background var(--dur) var(--ease); }

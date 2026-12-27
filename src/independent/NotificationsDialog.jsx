@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { markNotificationRead, notificationText, readNotifications } from './notificationClient'
+import { markAllNotificationsRead, markNotificationRead, notificationText, readNotifications } from './notificationClient'
 import ItemEngagement from './ItemEngagement'
 import useEngagement from './useEngagement'
 import Announcements from './Announcements'
-import { ArrowLeft, BookOpen, Mail, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check, CheckCheck, Mail, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, UserPlus, X } from 'lucide-react'
 import { openYearSummary } from '../yearSummary/yearSummaryClient.js'
 import { TABS } from '../constants/tabs'
 import { Chip, DateText, ItemCover, Rating } from '../components/ui'
@@ -48,6 +48,10 @@ export default function NotificationsDialog({onRead,onFriend,onLetter,counts,onC
  async function mark(entry){
   if(!entry.read_at){await markNotificationRead(entry.id);setEntries(previous=>previous.map(n=>n.id===entry.id?{...n,read_at:new Date().toISOString()}:n));onRead()}
  }
+ // Okudum: bildirimi açmadan okundu yapar. Hepsini gördüm: bütün bildirimleri tek seferde okundu yapar.
+ const markOne=entry=>run(()=>mark(entry))
+ const markAll=()=>run(async()=>{await markAllNotificationsRead();const now=new Date().toISOString();setEntries(previous=>previous.map(n=>n.read_at?n:{...n,read_at:now}));onRead()})
+ const unread=Math.max(counts?.personal||0,entries.filter(entry=>!entry.read_at).length)
  const open=entry=>run(async()=>{
   const data=await readNotifications('target',{id:entry.id})
   await mark(entry)
@@ -88,7 +92,8 @@ export default function NotificationsDialog({onRead,onFriend,onLetter,counts,onC
     </article>
   </>:<>
     {!busy&&!entries.length&&!error&&<p className="notifications-empty">{t('Henüz bildirimin yok.')}</p>}
-    {entries.length>0&&<ul className="independent-notifications">{entries.map(entry=>{const Icon=kindIcon(entry);return <li key={entry.id}>
+    {unread>0&&<div className="notifications-unread-bar"><span>{t('{n} okunmamış bildirim',{n:unread})}</span><button type="button" className="btn-cancel notification-read" disabled={busy} onClick={markAll}><CheckCheck aria-hidden="true"/>{t('Hepsini gördüm')}</button></div>}
+    {entries.length>0&&<ul className="independent-notifications">{entries.map(entry=>{const Icon=kindIcon(entry);return <li key={entry.id} className={'notification-item'+(entry.read_at?'':' is-unread')}>
       <button type="button" className={'notification-row'+(entry.read_at?'':' is-unread')} disabled={busy} onClick={()=>open(entry)}>
         <span className="notification-icon" aria-hidden="true"><Icon/></span>
         <span className="notification-body">
@@ -97,6 +102,7 @@ export default function NotificationsDialog({onRead,onFriend,onLetter,counts,onC
         </span>
         {!entry.read_at&&<span className="unread-dot"><span className="sr-only">{t('Okunmadı')}</span></span>}
       </button>
+      {!entry.read_at&&<button type="button" className="btn-cancel notification-read notification-read-one" disabled={busy} onClick={()=>markOne(entry)}><Check aria-hidden="true"/>{t('Okudum')}</button>}
     </li>})}</ul>}
     {more&&<button type="button" className="btn-cancel notifications-more" disabled={busy} onClick={loadMore}>{t('Eskileri yükle')}</button>}
   </>}

@@ -595,6 +595,8 @@ export default {
   'Yalnızca yöneticiler görür: bu ayın şimdiye kadarki mektubu. Hiçbir şey kaydedilmez, kimseye gitmez.': 'Only admins see this: this month\'s letter so far. Nothing is saved or sent to anyone.',
   'Henüz arkadaşı yok.': 'No friends yet.',
   'Arkadaşlar penceresini kapat': 'Close friends window',
+  'Hepsini gördüm': 'Mark all as read',
+  '{n} okunmamış bildirim': '{n} unread',
   'Sen': 'You',
   'Arkadaşın': 'Your friend',
 }

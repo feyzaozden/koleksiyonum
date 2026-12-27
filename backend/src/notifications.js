@@ -6,9 +6,9 @@ export function createNotifications(pool,{origin}) {
  return async(req,res,path)=>{
   try{
    const op=path.slice('/api/collection/notifications/'.length)
-   const fields={list:['before_id'],count:[],read:['id'],target:['id']}[op]
+   const fields={list:['before_id'],count:[],read:['id'],read_all:[],target:['id']}[op]
    if(!fields)throw fail(404,'İşlem bulunamadı.')
-   const method=op==='read'?'POST':'GET'
+   const method=op==='read'||op==='read_all'?'POST':'GET'
    if(req.method!==method){res.setHeader('Allow',method);throw fail(405,'Bu yöntem desteklenmiyor.')}
    if(method==='POST'&&(req.headers.origin!==origin||req.headers['sec-fetch-site']==='cross-site'))throw fail(403,'İstek kaynağına izin verilmiyor.')
    const cookies=(req.headers.cookie||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(cookieName+'='))
