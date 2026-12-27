@@ -5,7 +5,7 @@ export function createAccountControls(pool,{origin}){
  return async(req,res,path)=>{
   try{
    const op=path.slice('/api/collection/accounts/'.length),read=op==='lookup'
-   if(!['lookup','save'].includes(op))throw fail(404,'İşlem bulunamadı.')
+   if(!['lookup','save','delete'].includes(op))throw fail(404,'İşlem bulunamadı.')
    if(req.method!==(read?'GET':'POST'))throw fail(405,'Bu yöntem desteklenmiyor.')
    if(!read&&(req.headers.origin!==origin||req.headers['sec-fetch-site']==='cross-site'))throw fail(403,'İstek kaynağına izin verilmiyor.')
    const cookies=(req.headers.cookie||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(cookieName+'=')),token=cookies.length===1?cookies[0].slice(cookieName.length+1):''
@@ -17,9 +17,10 @@ export function createAccountControls(pool,{origin}){
     for await(const chunk of req){size+=chunk.length;if(size>2048)throw fail(413,'İstek çok büyük.');chunks.push(chunk)}
     try{data=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw fail(400,'Geçersiz JSON.')}
    }
-   const flags=['block_items','block_comments','block_reactions','disabled'],allowed=read?['username']:['user_id','revision',...flags]
+   const flags=['block_items','block_comments','block_reactions','disabled'],allowed=read?['username']:op==='delete'?['user_id','username']:['user_id','revision',...flags]
    if(!data||Array.isArray(data)||typeof data!=='object'||Object.keys(data).some(k=>!allowed.includes(k)))throw fail(400,'Geçersiz alan.')
    if(read){if(typeof data.username!=='string'||data.username.trim().length<3||data.username.length>30)throw fail(400,'Kullanıcı adını yaz.')}
+   else if(op==='delete'){if(typeof data.user_id!=='string'||!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.user_id)||typeof data.username!=='string'||data.username.length>30)throw fail(400,'Geçersiz hesap silme isteği.')}
    else if(typeof data.user_id!=='string'||!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.user_id)||!Number.isInteger(data.revision)||data.revision<1||data.revision>2147483647||flags.some(k=>typeof data[k]!=='boolean'))throw fail(400,'Geçersiz hesap ayarı.')
    const r=await pool.query('SELECT collection.account_controls($1,$2,$3) AS result',[createHash('sha256').update(token).digest('hex'),op,JSON.stringify(data)])
    res.end(JSON.stringify(r.rows[0].result))

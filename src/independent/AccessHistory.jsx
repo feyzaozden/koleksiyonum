@@ -2,7 +2,7 @@ import { useEffect,useRef,useState } from 'react'
 import { Globe, RefreshCw, Search, ShieldCheck } from 'lucide-react'
 import { request } from './client'
 import { DateText, Select } from '../components/ui'
-const labels={account_controls_changed:'Hesap ayarlar\u0131 de\u011fi\u015ftirildi',auth_login:'Giriş / yeni oturum',site_opened:'Site açıldı',page_reloaded:'Sayfa yenilendi',item_added:'İçerik eklendi',item_updated:'İçerik güncellendi',item_deleted:'İçerik silindi',comment_added:'Yorum yapıldı',reply_added:'Yanıt verildi',comment_deleted:'Yorum silindi',item_reaction:'İçerik tepkisi',comment_reaction:'Yorum tepkisi',friend_requested:'Arkadaşlık isteği gönderildi',friend_accepted:'Arkadaş olundu',friend_removed:'Arkadaşlık / istek kaldırıldı'}
+const labels={account_controls_changed:'Hesap ayarlar\u0131 de\u011fi\u015ftirildi',account_deleted:'Hesap silindi',auth_login:'Giriş / yeni oturum',site_opened:'Site açıldı',page_reloaded:'Sayfa yenilendi',item_added:'İçerik eklendi',item_updated:'İçerik güncellendi',item_deleted:'İçerik silindi',comment_added:'Yorum yapıldı',reply_added:'Yanıt verildi',comment_deleted:'Yorum silindi',item_reaction:'İçerik tepkisi',comment_reaction:'Yorum tepkisi',friend_requested:'Arkadaşlık isteği gönderildi',friend_accepted:'Arkadaş olundu',friend_removed:'Arkadaşlık / istek kaldırıldı'}
 function describe(d={}){
  const parts=[]
  if(d.current){
