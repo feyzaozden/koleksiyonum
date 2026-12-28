@@ -4,7 +4,9 @@ import { Avatar, DateText } from '../components/ui'
 import { mergeDiscussion, readDiscussion, writeDiscussion } from './discussionClient'
 import { lang, t } from '../i18n/index.js'
 
+const MAX_COMMENT = 1000 // sunucudaki sınırla aynı
 function authorLabel(entry) {
+  if (entry.removed) return t('Silinmiş hesap')
   return entry.anonymous ? t('Anonim') : (entry.display_name || entry.username || t('Kullanıcı'))
 }
 
@@ -71,7 +73,7 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
     {entries.length>0&&<div className="discussion-list">{entries.map(entry=>{
       const author=authorLabel(entry)
       return <div key={entry.id} className={'discussion-entry'+(entry.parent_id?' discussion-reply':'')+(entry.id===focus?.comment_id?' discussion-focused':'')}>
-        <Avatar className={'discussion-avatar'+(entry.anonymous?' is-anonymous':'')} name={author} src={!entry.anonymous&&entry.profile_id?'/api/collection/social/photo?user_id='+encodeURIComponent(entry.profile_id):null}/>
+        <Avatar className={'discussion-avatar'+(entry.anonymous||entry.removed?' is-anonymous':'')} name={author} src={!entry.anonymous&&entry.profile_id?'/api/collection/social/photo?user_id='+encodeURIComponent(entry.profile_id):null}/>
         <div className="discussion-main">
           <div className="discussion-meta">
             <strong>{author}</strong>{!entry.anonymous&&entry.username&&<small>@{entry.username}</small>}
@@ -105,9 +107,10 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
     </div>}
     <label htmlFor={inputId} className="sr-only">{reply?t('Yanıtın'):t('Yorumun')}</label>
     <div className="discussion-compose">
-      <textarea id={inputId} ref={input} rows={1} required value={body} onChange={event=>setBody(event.target.value)} placeholder={reply?t('Yanıtını yaz…'):t('Yorum yaz…')} disabled={busy}/>
+      <textarea id={inputId} ref={input} rows={1} required maxLength={MAX_COMMENT} value={body} onChange={event=>setBody(event.target.value)} placeholder={reply?t('Yanıtını yaz…'):t('Yorum yaz…')} disabled={busy}/>
       <button type="submit" className="discussion-send" disabled={busy||!body.trim()} aria-label={reply?t('Yanıt gönder'):t('Gönder')}><SendHorizontal aria-hidden="true"/></button>
     </div>
+    {body.length>=MAX_COMMENT*0.8&&<small className="discussion-count">{body.length}/{MAX_COMMENT}</small>}
     <label className="discussion-anonymous"><input type="checkbox" checked={anonymous} onChange={event=>setAnonymous(event.target.checked)} disabled={busy}/><span>{t('Anonim paylaş')}</span></label>
   </form>
   const confirm=<>

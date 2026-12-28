@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createCatalog } from './catalog.js'
 import { createBookCatalog } from './book-catalog.js'
+import { noteError } from './errorLog.js'
 
 const fail=(status,message)=>Object.assign(new Error(message),{status})
 const fields=new Set(['category','title','creator','year','status','note','start_date','end_date','rating','emoji','progress'])
@@ -106,7 +107,7 @@ export function createItems(pool,{origin, catalog = createCatalog(), books = cre
       validate(data)
       const result=await pool.query('SELECT collection.write_own_item($1,$2,$3,$4) AS item',[hash,id,revision||null,JSON.stringify(data)])
       return reply(id?200:201,{item:result.rows[0].item})
-    } catch(error) {
+    } catch(error) { noteError(error)
       if(error.status)return reply(error.status,{error:error.message})
       const codes={P0400:400,P0401:401,P0403:403,P0404:404,P0409:409,P0429:429}
       if(codes[error.code])return reply(codes[error.code],{error:error.message})

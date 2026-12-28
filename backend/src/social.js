@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { noteError } from './errorLog.js'
 
 export function createSocial(pool, { origin }) {
   const cookieName = new URL(origin).protocol === 'https:' ? '__Host-koleksiyonum_session' : 'koleksiyonum_dev_session'
@@ -39,7 +40,7 @@ export function createSocial(pool, { origin }) {
       }
       const { rows } = await pool.query('SELECT collection.social($1,$2,$3) AS result',[hash,operation,JSON.stringify(data)])
       res.end(JSON.stringify(rows[0].result))
-    } catch (error) {
+    } catch (error) { noteError(error)
       res.statusCode = error.status || ({ P0400:400,P0401:401,P0403:403,P0404:404,P0409:409,P0429:429 })[error.code] || (error.code?.startsWith('22') ? 400 : 503)
       res.end(JSON.stringify({ error: res.statusCode === 503 ? 'İşlem tamamlanamadı. Tekrar dene.' : res.statusCode === 400 && !error.status && !error.code?.startsWith('P') ? 'Geçersiz bilgi.' : error.message }))
     }

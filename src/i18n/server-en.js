@@ -111,6 +111,7 @@ export default {
   'Geçersiz kayıt.': 'Invalid record.',
   'Geçersiz içerik listesi.': 'Invalid item list.',
   'Geçersiz yorum.': 'Invalid comment.',
+  'Yorum en fazla 1000 karakter olabilir.': 'A comment can be at most 1000 characters.',
   'Geçersiz tepki.': 'Invalid reaction.',
   'Geçersiz bilgi.': 'Invalid data.',
   'Geçersiz işlem.': 'Invalid action.',

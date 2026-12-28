@@ -47,6 +47,7 @@
 .discussion-reply-text span { color: var(--text-muted); font-size: var(--text-xs); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .discussion-reply-cancel { width: 28px; height: 28px; border-radius: var(--radius-sm); }
 .discussion-reply-cancel .lucide { width: 15px; height: 15px; }
+.discussion-count { justify-self: end; color: var(--text-muted); font-size: var(--text-xs); }
 .discussion-anonymous { display: inline-flex; align-items: center; gap: var(--space-2); justify-self: start; color: var(--text-muted); font-size: var(--text-xs); cursor: pointer; }
 .item-engagement:not(:last-child) .independent-comments { margin-bottom: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
 

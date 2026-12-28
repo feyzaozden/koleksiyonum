@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { noteError } from './errorLog.js'
 export function createAccountControls(pool,{origin}){
  const cookieName=new URL(origin).protocol==='https:'?'__Host-koleksiyonum_session':'koleksiyonum_dev_session'
  const fail=(status,message)=>Object.assign(new Error(message),{status})
@@ -24,6 +25,6 @@ export function createAccountControls(pool,{origin}){
    else if(typeof data.user_id!=='string'||!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.user_id)||!Number.isInteger(data.revision)||data.revision<1||data.revision>2147483647||flags.some(k=>typeof data[k]!=='boolean'))throw fail(400,'Geçersiz hesap ayarı.')
    const r=await pool.query('SELECT collection.account_controls($1,$2,$3) AS result',[createHash('sha256').update(token).digest('hex'),op,JSON.stringify(data)])
    res.end(JSON.stringify(r.rows[0].result))
-  }catch(e){res.statusCode=e.status||({P0400:400,P0401:401,P0403:403,P0404:404,P0409:409})[e.code]||503;res.end(JSON.stringify({error:res.statusCode===503?'Hesap işlemi tamamlanamadı.':e.message}))}
+  }catch(e){noteError(e);res.statusCode=e.status||({P0400:400,P0401:401,P0403:403,P0404:404,P0409:409})[e.code]||503;res.end(JSON.stringify({error:res.statusCode===503?'Hesap işlemi tamamlanamadı.':e.message}))}
  }
 }

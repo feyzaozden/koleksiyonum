@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { withErrorLog } from './errorLog.js'
 import { createAuth } from './auth.js'
 import { readFile } from 'node:fs/promises'
 import { createItems } from './items.js'
@@ -31,12 +32,11 @@ export function createApp(pool, options = {}) {
   const letters = options.origin ? createLetters(pool, options) : null
   const yearSummary = options.origin ? createYearSummary(pool, options) : null
   const yearSummaryMusic = options.origin ? createYearSummaryMusic(pool, options) : null
-  return createServer(async (req, res) => {
+  return createServer(withErrorLog(pool, async (req, res, path) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'no-referrer')
-    const path = new URL(req.url, 'http://localhost').pathname
     if (path.startsWith('/api/collection/activity/') && activity) return activity(req,res,path)
     if (path.startsWith('/api/collection/accounts/') && accountControls) return accountControls(req,res,path)
     if (path.startsWith('/api/collection/content/') && content) return content(req,res,path)
@@ -119,5 +119,5 @@ export function createApp(pool, options = {}) {
     } catch {
       res.writeHead(503); res.end('{"status":"unavailable","database":"disconnected"}')
     }
-  })
+  }))
 }

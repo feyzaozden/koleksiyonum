@@ -274,6 +274,7 @@ export default {
   'Bu yorumu silmek istiyor musun?': 'Delete this comment?',
   'Yorum kalıcı olarak silinecek. Bu işlem geri alınamaz.': 'The comment will be deleted permanently. This cannot be undone.',
   'Yorumu sil': 'Delete comment',
+  'Silinmiş hesap': 'Deleted account',
   'Yorumlar': 'Comments',
   'Yorumlar penceresini kapat': 'Close comments',
   'Yorumları kapat': 'Close comments',

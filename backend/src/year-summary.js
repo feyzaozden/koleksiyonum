@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
+import { noteError, recordError } from './errorLog.js'
 
 const sha = value => createHash('sha256').update(value).digest('hex')
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -54,7 +55,7 @@ export async function sendYearSummaryEmails(pool, mail, origin, log = console) {
         headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } })
       await pool.query('SELECT collection.mark_year_summary_emailed($1)', [row.summary_id])
       sent++
-    } catch { log.error('Year summary e-mail failed') }
+    } catch (error) { await recordError(pool, { source: 'Yıl özeti e-postası', error, log }) }
   }
   return sent
 }
@@ -75,7 +76,7 @@ export function createYearSummary(pool, { origin }) {
       if (!/^[a-f0-9]{64}$/.test(token)) throw fail(401, 'Lütfen giriş yap.')
       const result = (await pool.query('SELECT collection.year_summary($1,$2,$3) AS result', [sha(token), op, '{}'])).rows[0].result
       res.end(JSON.stringify(result))
-    } catch (error) {
+    } catch (error) { noteError(error)
       res.statusCode = error.status || ({ P0400: 400, P0401: 401, P0403: 403, P0404: 404 })[error.code] || 503
       res.end(JSON.stringify({ error: res.statusCode === 503 && !error.status ? 'Yılın özeti yüklenemedi. Tekrar dene.' : error.message }))
     }
@@ -120,7 +121,7 @@ export function createYearSummaryMusic(pool, { origin }) {
       }
       const result = (await pool.query('SELECT collection.year_summary_music_set($1,$2) AS result', [hash, audio])).rows[0].result
       res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(result))
-    } catch (error) {
+    } catch (error) { noteError(error)
       res.statusCode = error.status || ({ P0401: 401, P0403: 403 })[error.code] || 503
       res.setHeader('Content-Type', 'application/json; charset=utf-8')
       res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ error: res.statusCode === 503 && !error.status ? 'Müzik kaydedilemedi. Tekrar dene.' : error.message }))
@@ -138,7 +139,7 @@ export function startYearSummarySchedule(pool, { every = 60000, mail = null, ori
       const made = (await pool.query('SELECT collection.deliver_due_year_summaries() AS made')).rows[0]?.made
       if (made) log.log(`Year summaries prepared: ${made}`)
       if (mail) { const sent = await sendYearSummaryEmails(pool, mail, origin, log); if (sent) log.log(`Year summary e-mails sent: ${sent}`) }
-    } catch { log.error('Year summary delivery failed') }
+    } catch (error) { await recordError(pool, { source: 'Yıl özeti hazırlama', error, log }) }
     finally { running = false }
   }
   tick()

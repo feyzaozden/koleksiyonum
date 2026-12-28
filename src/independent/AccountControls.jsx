@@ -50,7 +50,7 @@ export default function AccountControls({onBusyChange}){
     <fieldset className="admin-restrictions" disabled={busy}><legend>Hesap kısıtlamaları</legend>{Object.entries(labels).map(([key,label])=><label key={key}><input type="checkbox" checked={draft[key]} onChange={e=>{setDraft(d=>({...d,[key]:e.target.checked}));setConfirm(false);setNotice('')}}/>{label}</label>)}</fieldset>
     <div className="admin-form-actions"><button type="button" className="btn-cancel" disabled={busy||!changed} onClick={()=>setConfirm(true)}>Değişiklikleri kaydet</button></div>
     <div className="admin-account-delete">
-     <div><strong>Hesabı sil</strong><p className="admin-hint">Hesap ve ona ait her şey (içerikler, yorumlar, tepkiler, arkadaşlıklar, bildirimler, profil fotoğrafı, özetler) kalıcı olarak silinir. Bu işlem geri alınamaz. Aynı e-posta adresiyle yeniden kayıt olunabilir.</p></div>
+     <div><strong>Hesabı sil</strong><p className="admin-hint">Hesap, içerikleri, tepkileri, arkadaşlıkları, bildirimleri, profil fotoğrafı ve özetleri kalıcı olarak silinir. Başkalarının içeriklerine yazdığı yorumlar “Silinmiş hesap” adıyla kalır. Bu işlem geri alınamaz. Aynı e-posta adresiyle yeniden kayıt olunabilir.</p></div>
      <button type="button" className="btn-cancel admin-delete-open" disabled={busy} onClick={()=>{setTyped('');setNotice('');setRemoving(true)}}><Trash2 aria-hidden="true"/>Hesabı sil</button>
     </div>
    </>}
@@ -67,7 +67,7 @@ export default function AccountControls({onBusyChange}){
   {removing&&account&&<dialog ref={removeDialog} className="delete-dialog" aria-labelledby="admin-account-delete-title" onCancel={e=>{e.preventDefault();if(!busy)setRemoving(false)}}>
    <span className="delete-dialog-symbol" aria-hidden="true"><Trash2/></span>
    <h2 id="admin-account-delete-title">@{account.username} hesabı kalıcı olarak silinsin mi?</h2>
-   <p className="admin-hint">Bütün içerikleri, yorumları, tepkileri, arkadaşlıkları ve bildirimleri silinir. Bu işlem geri alınamaz.</p>
+   <p className="admin-hint">Bütün içerikleri, tepkileri, arkadaşlıkları ve bildirimleri silinir. Başkalarının içeriklerine yazdığı yorumlar “Silinmiş hesap” adıyla kalır. Bu işlem geri alınamaz.</p>
    <form className="admin-delete-confirm" onSubmit={e=>{e.preventDefault();if(typedOk&&!busy)remove()}}>
     <label>Onaylamak için kullanıcı adını yaz: <strong>{account.username}</strong><input ref={typedInput} value={typed} maxLength={30} autoComplete="off" spellCheck={false} disabled={busy} onChange={e=>setTyped(e.target.value)}/></label>
     <div className="modal-actions">

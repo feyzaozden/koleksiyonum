@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { buildLetterEmail } from './letter-mail.js'
+import { noteError, recordError } from './errorLog.js'
 
 const sha = value => createHash('sha256').update(value).digest('hex')
 
@@ -24,7 +25,7 @@ export async function sendLetterEmails(pool, mail, origin, log = console) {
    // İzin listesindeki adresler dışında (test sitesi) e-posta gönderilmez; mektup yine "işlendi" sayılır.
    await pool.query('SELECT collection.mark_letter_emailed($1)', [row.letter_id])
    sent++
-  } catch { log.error('Monthly letter e-mail failed') }
+  } catch (error) { await recordError(pool, { source: 'Aylık mektup e-postası', error, log }) }
  }
  return sent
 }
@@ -93,7 +94,7 @@ export function createLetters(pool,{origin,realMail=null}) {
     res.end(JSON.stringify({sent:true,email:result.email}));return
    }
    res.end(JSON.stringify(result))
-  }catch(error){
+  }catch(error){ noteError(error)
    res.statusCode=error.status||({P0400:400,P0401:401,P0403:403,P0404:404})[error.code]||503
    res.end(JSON.stringify({error:res.statusCode===503&&!error.status?'Mektup yüklenemedi. Tekrar dene.':error.message}))
   }
@@ -112,7 +113,7 @@ export function startLetterSchedule(pool,{every=60000,mail=null,origin='',log=co
    const made=result.rows[0]?.made
    if(made)log.log(`Monthly letters prepared: ${made}`)
    if(mail){const sent=await sendLetterEmails(pool,mail,origin,log);if(sent)log.log(`Monthly letter e-mails sent: ${sent}`)}
-  }catch{log.error('Monthly letter delivery failed')}
+  }catch (error) { await recordError(pool, { source: 'Aylık mektup hazırlama', error, log }) }
   finally{running=false}
  }
  tick()

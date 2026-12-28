@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { noteError } from './errorLog.js'
 
 export function createFavorites(pool,{origin}){
  const cookieName=new URL(origin).protocol==='https:'?'__Host-koleksiyonum_session':'koleksiyonum_dev_session'
@@ -26,6 +27,6 @@ export function createFavorites(pool,{origin}){
    if(data.user_id!==undefined&&(typeof data.user_id!=='string'||!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.user_id)))throw fail(400,'Geçersiz kullanıcı.')
    const result=await pool.query('SELECT collection.favorites($1,$2,$3) AS result',[hash,op,JSON.stringify(data)])
    res.end(JSON.stringify(result.rows[0].result))
-  }catch(e){res.statusCode=e.status||({P0400:400,P0401:401,P0403:403,P0404:404,P0409:409})[e.code]||503;res.end(JSON.stringify({error:res.statusCode===503?'Favoriler güncellenemedi. Tekrar dene.':e.message}))}
+  }catch(e){noteError(e);res.statusCode=e.status||({P0400:400,P0401:401,P0403:403,P0404:404,P0409:409})[e.code]||503;res.end(JSON.stringify({error:res.statusCode===503?'Favoriler güncellenemedi. Tekrar dene.':e.message}))}
  }
 }

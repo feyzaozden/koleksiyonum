@@ -27,6 +27,7 @@ test('admins delete an account with everything it owns, and its e-mail can sign 
   await write(1,{category:'kitap',title:'Leaving book'})
   const other=await write(2,{category:'film',title:'Stays'})
   await discussion('add',{item_id:other.id,body:'Comment from the leaving account'},1)
+  await discussion('add',{item_id:other.id,body:'Anonymous leaving comment',anonymous:true},1)
   await discussion('item_vote',{item_id:other.id,reaction:1},1)
   await db.exec('RESET ROLE')
   assert.ok(Number((await db.query('SELECT count(*) FROM collection.notifications WHERE owner_id=$1',[ids[2]])).rows[0].count)>0)
@@ -58,7 +59,13 @@ test('admins delete an account with everything it owns, and its e-mail can sign 
   assert.equal(await left('SELECT count(*) FROM collection.profile_photos WHERE user_id=$1'),0)
   assert.equal(await left('SELECT count(*) FROM accounts.sessions WHERE user_id=$1'),0)
   assert.equal(await left('SELECT count(*) FROM collection.notifications WHERE actor_id=$1'),0)
-  assert.equal(Number((await db.query('SELECT count(*) FROM collection.comments WHERE author_id IS NOT NULL')).rows[0].count),0,'its comments lose their author and are hidden')
+  assert.equal(Number((await db.query('SELECT count(*) FROM collection.comments WHERE author_id IS NOT NULL')).rows[0].count),0,'its comments lose their author')
+  const listed=await discussion('list',{item_id:other.id},2)
+  assert.deepEqual(listed.entries.map(c=>[c.body,c.removed,c.anonymous,c.username,c.profile_id,c.own,c.can_delete]),[
+   ['Comment from the leaving account',true,false,null,null,false,true],['Anonymous leaving comment',false,true,null,null,false,true]])
+  assert.equal((await discussion('summary',{item_ids:[other.id]},2)).entries[0].comments,2)
+  const answered=await discussion('add',{item_id:other.id,body:'Reply',parent_id:listed.entries[0].id},2);assert.equal(answered.entry.removed,false)
+  assert.equal((await discussion('comment_vote',{comment_id:listed.entries[0].id,reaction:1},2)).entry.likes,1)
   // Other people keep their own content and friendships.
   assert.equal(Number((await db.query('SELECT count(*) FROM collection.items WHERE user_id=$1',[ids[2]])).rows[0].count),1)
   assert.equal(Number((await db.query('SELECT count(*) FROM collection.friendships')).rows[0].count),0)

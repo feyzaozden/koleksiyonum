@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import sharp from 'sharp'
+import { noteError } from './errorLog.js'
 
 const fail = (status, message) => Object.assign(new Error(message), { status })
 let active = 0
@@ -49,7 +50,7 @@ export function createProfilePhoto(pool, { origin }) {
       }
       const result = await pool.query('SELECT collection.set_own_photo($1,$2,$3) AS profile',[hash, revision, image])
       json(200, { profile: result.rows[0].profile })
-    } catch (error) {
+    } catch (error) { noteError(error)
       const status = error.status || ({ P0401:401, P0404:404, P0409:409 })[error.code] || 503
       json(status, { error: status === 503 ? 'Fotoğraf kaydedilemedi. Tekrar dene.' : error.message })
     }

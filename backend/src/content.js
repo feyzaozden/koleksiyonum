@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { noteError } from './errorLog.js'
 export function createContent(pool,{origin}){
  const cookieName=new URL(origin).protocol==='https:'?'__Host-koleksiyonum_session':'koleksiyonum_dev_session'
  const fail=(status,message)=>Object.assign(new Error(message),{status})
@@ -27,6 +28,6 @@ export function createContent(pool,{origin}){
    if(data.icon!==undefined&&(typeof data.icon!=='string'||Array.from(data.icon).length>16))throw fail(400,'Simge en fazla 16 karakter olabilir.')
    const r=await pool.query('SELECT collection.content($1,$2,$3) AS result',[hash,op,JSON.stringify(data)])
    res.statusCode=op==='create'?201:200;res.end(JSON.stringify(r.rows[0].result))
-  }catch(e){res.statusCode=e.status||({P0400:400,P0401:401,P0403:403,P0404:404,P0409:409,'23514':400,'23502':400})[e.code]||503;res.end(JSON.stringify({error:res.statusCode===503?'İşlem tamamlanamadı. Tekrar dene.':e.status||e.code?.startsWith('P')?e.message:'Metin bilgilerini kontrol et.'}))}
+  }catch(e){noteError(e);res.statusCode=e.status||({P0400:400,P0401:401,P0403:403,P0404:404,P0409:409,'23514':400,'23502':400})[e.code]||503;res.end(JSON.stringify({error:res.statusCode===503?'İşlem tamamlanamadı. Tekrar dene.':e.status||e.code?.startsWith('P')?e.message:'Metin bilgilerini kontrol et.'}))}
  }
 }

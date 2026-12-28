@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { noteError } from './errorLog.js'
 
 export function createNotifications(pool,{origin}) {
  const cookieName=new URL(origin).protocol==='https:'?'__Host-koleksiyonum_session':'koleksiyonum_dev_session'
@@ -28,7 +29,7 @@ export function createNotifications(pool,{origin}) {
    if(data.before_id!==undefined&&!id(data.before_id))throw fail(400,'Geçersiz sayfa.')
    const result=await pool.query('SELECT collection.notifications($1,$2,$3) AS result',[hash,op,JSON.stringify(data)])
    res.end(JSON.stringify(result.rows[0].result))
-  }catch(error){
+  }catch(error){ noteError(error)
    res.statusCode=error.status||({P0400:400,P0401:401,P0403:403,P0404:404})[error.code]||503
    res.end(JSON.stringify({error:res.statusCode===503?'Bildirimler yüklenemedi. Tekrar dene.':error.message}))
   }

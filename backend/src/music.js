@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createMusicCatalog } from './music-catalog.js'
+import { noteError } from './errorLog.js'
 export function createMusic(pool,{origin,musicCatalog=createMusicCatalog()}){
  const cookieName=new URL(origin).protocol==='https:'?'__Host-koleksiyonum_session':'koleksiyonum_dev_session'
  const fail=(status,message)=>Object.assign(new Error(message),{status})
@@ -46,7 +47,7 @@ export function createMusic(pool,{origin,musicCatalog=createMusicCatalog()}){
    const personal=Object.fromEntries(['note','rating'].filter(k=>Object.hasOwn(data,k)).map(k=>[k,data[k]]))
    const result=await pool.query('SELECT collection.music_write($1,$2,$3,$4,$5) AS item',[hash,data.item_id||null,data.revision||null,JSON.stringify(personal),metadata?JSON.stringify(metadata):null])
    res.statusCode=op==='add'?201:200;res.end(JSON.stringify(result.rows[0]))
-  }catch(error){
+  }catch(error){ noteError(error)
    res.statusCode=error.status||({P0400:400,P0401:401,P0403:403,P0404:404,P0409:409,P0429:429,'23505':409})[error.code]|| (error.code?.startsWith('22')||['23514','23502'].includes(error.code)?400:503)
    res.end(JSON.stringify({error:error.code==='23505'?'Bu şarkı zaten listende.':res.statusCode===503?'Müzik servisine ulaşılamadı. Biraz sonra tekrar dene.':error.status||error.code?.startsWith('P')?error.message:'Şarkı bilgilerini kontrol et.'}))
   }

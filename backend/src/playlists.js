@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { normalizePhoto } from './profile-photo.js'
+import { noteError } from './errorLog.js'
 const fail=(status,message)=>Object.assign(new Error(message),{status})
 const fields={list:['user_id'],songs:['user_id','offset'],get:['id'],create:['name','description'],edit:['id','revision','name','description'],delete:['id','revision'],add:['id','revision','item_id'],remove:['id','revision','item_id'],cover:['id','revision']}
 export function createPlaylists(pool,{origin}){
@@ -42,6 +43,6 @@ export function createPlaylists(pool,{origin}){
    }
    const r=await pool.query('SELECT collection.playlists($1,$2,$3) AS result',[hash,op,JSON.stringify(d)])
    res.statusCode=op==='create'?201:200;res.end(JSON.stringify(r.rows[0].result))
-  }catch(e){res.statusCode=e.status||({P0400:400,P0401:401,P0403:403,P0404:404,P0409:409,P0429:429})[e.code]||(e.code?.startsWith('22')||['23514','23502'].includes(e.code)?400:503);res.end(JSON.stringify({error:res.statusCode===503?'Liste işlemi tamamlanamadı. Tekrar dene.':e.status||e.code?.startsWith('P')?e.message:'Liste bilgilerini kontrol et.'}))}
+  }catch(e){noteError(e);res.statusCode=e.status||({P0400:400,P0401:401,P0403:403,P0404:404,P0409:409,P0429:429})[e.code]||(e.code?.startsWith('22')||['23514','23502'].includes(e.code)?400:503);res.end(JSON.stringify({error:res.statusCode===503?'Liste işlemi tamamlanamadı. Tekrar dene.':e.status||e.code?.startsWith('P')?e.message:'Liste bilgilerini kontrol et.'}))}
  }
 }

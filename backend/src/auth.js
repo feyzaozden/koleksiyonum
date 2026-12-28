@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { isIP } from 'node:net'
 import { hashPassword, verifyPassword, canUpgradePassword } from './password.js'
 import { createLocalMail } from './local-mail.js'
+import { noteError } from './errorLog.js'
 
 const digest = value => createHash('sha256').update(value).digest('hex')
 const fail = (status, message) => Object.assign(new Error(message), { status })
@@ -173,7 +174,7 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
       }
       res.setHeader('Set-Cookie',cookie(next))
       return reply(path === '/auth/register' ? 201 : 200,{ ok:true })
-    } catch (error) {
+    } catch (error) { noteError(error)
       if (error.status === 429) res.setHeader('Retry-After','900')
       return reply(error.status || 503,{
         error:error.status ? error.message : 'İşlem tamamlanamadı. Biraz sonra tekrar dene.',
