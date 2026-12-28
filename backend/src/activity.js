@@ -5,8 +5,8 @@ export function createActivity(pool,{origin}){
  const fail=(status,message)=>Object.assign(new Error(message),{status})
  return async(req,res,path)=>{
   try{
-   const op=path.slice('/api/collection/activity/'.length),read=['list','errors'].includes(op)
-   if(!['list','errors','visit'].includes(op))throw fail(404,'İşlem bulunamadı.')
+   const op=path.slice('/api/collection/activity/'.length),read=['list','errors','shared'].includes(op)
+   if(!['list','errors','shared','visit'].includes(op))throw fail(404,'İşlem bulunamadı.')
    if(req.method!==(read?'GET':'POST'))throw fail(405,'Bu yöntem desteklenmiyor.')
    if(!read&&(req.headers.origin!==origin||req.headers['sec-fetch-site']==='cross-site'))throw fail(403,'İstek kaynağına izin verilmiyor.')
    const cookies=(req.headers.cookie||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(cookieName+'=')),token=cookies.length===1?cookies[0].slice(cookieName.length+1):''
@@ -19,9 +19,11 @@ export function createActivity(pool,{origin}){
     for await(const chunk of req){size+=chunk.length;if(size>1024)throw fail(413,'İstek çok büyük.');chunks.push(chunk)}
     try{data=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw fail(400,'Geçersiz JSON.')}
    }
-   const allowed=op==='errors'?[]:read?['username','action','before_id']:['document_id','navigation_kind']
+   const allowed=['errors','shared'].includes(op)?[]:read?['username','action','before_id']:['document_id','navigation_kind']
    if(!data||Array.isArray(data)||typeof data!=='object'||Object.keys(data).some(k=>!allowed.includes(k)))throw fail(400,'Geçersiz alan.')
-   if(op==='errors'){
+   if(op==='shared'){
+    const r=await pool.query('SELECT collection.shared_items($1) AS result',[hash]);res.end(JSON.stringify(r.rows[0].result))
+   }else if(op==='errors'){
     const r=await pool.query('SELECT collection.server_errors($1) AS result',[hash]);res.end(JSON.stringify(r.rows[0].result))
    }else if(read){
     if(data.username!==undefined&&(typeof data.username!=='string'||data.username.length>30))throw fail(400,'Geçersiz kullanıcı adı.')

@@ -48,4 +48,4 @@ diğer sekmelerdeki değişiklikleri tekrar yükler.
 
 İlerleme ve film/dizi katalog araması da bağlandı; ayrıntılar
 `docs/catalog-progress-backend.md` dosyasındadır. Sosyal özellikler ve müzik
-oynatma henüz taşınmadı. Manuel test ekranı `/collection-test` kullanılabilir durumda kalır.
+oynatma henüz taşınmadı.

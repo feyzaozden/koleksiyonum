@@ -50,6 +50,7 @@ export function createApp(pool, options = {}) {
     if (path.startsWith('/api/collection/discussions/') && discussions) return discussions(req,res,path)
     if (path.startsWith('/api/collection/social/') && social) return social(req,res,path)
     if (path === '/api/collection/password' && auth) return auth(req,res,'/auth/change-password')
+    if (path === '/api/collection/delete-account' && auth) return auth(req,res,'/auth/delete-account')
     // Kayıt formundaki kullanıcı adı kontrolü. /api/collection/* sunucuda (Caddy) zaten açık olduğu için buradan geçer.
     if (path === '/api/collection/username' && auth) return auth(req,res,'/auth/username')
     if (path === '/api/collection/profile/photo' && photo) return photo(req, res)
@@ -61,6 +62,8 @@ export function createApp(pool, options = {}) {
       try {
         const data = await readFile(new URL('../pages/collection-ui/' + (entry ? 'collection-app.html' : asset), import.meta.url))
         res.setHeader('Content-Type', entry ? 'text/html; charset=utf-8' : asset.endsWith('.css') ? 'text/css; charset=utf-8' : asset.endsWith('.woff2') ? 'font/woff2' : 'text/javascript; charset=utf-8')
+        // Adında özet (hash) olan dosyalar hiç değişmez; yazı tiplerinin adı sabittir, bir hafta saklanır. Sayfanın kendisi saklanmaz.
+        if (!entry) res.setHeader('Cache-Control', asset.endsWith('.woff2') ? 'public, max-age=604800' : 'public, max-age=31536000, immutable')
         res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: https://image.tmdb.org https://i.ytimg.com https://coverartarchive.org https://archive.org https://*.archive.org https://covers.openlibrary.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         res.end(req.method === 'HEAD' ? undefined : data)
       } catch { res.writeHead(404); res.end() }
@@ -69,16 +72,6 @@ export function createApp(pool, options = {}) {
     if(path==='/api/collection'||path.startsWith('/api/collection/')) {
       if(items)return items(req,res,path)
       res.writeHead(503);res.end('{"error":"not_configured"}');return
-    }
-    if(options.origin && req.method==='GET' && ['/collection-test','/collection-test.js'].includes(path)) {
-      try {
-        const html=path==='/collection-test'
-        const contents=await readFile(new URL(html?'../pages/collection-test.html':'../pages/collection-test.js',import.meta.url))
-        res.setHeader('Content-Type',html?'text/html; charset=utf-8':'text/javascript; charset=utf-8')
-        res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
-        res.end(contents)
-      }catch{res.writeHead(503);res.end('{"error":"page_unavailable"}')}
-      return
     }
     const authPageAssets = {
       '/auth-test':'../pages/auth-test.html',

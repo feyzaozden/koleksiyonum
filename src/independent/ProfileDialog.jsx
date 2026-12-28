@@ -8,6 +8,7 @@ import LetterForm from './LetterForm'
 import YearSummaryCard from '../yearSummary/YearSummaryCard'
 import ThemeMenu from './ThemeMenu'
 import MyComments from './MyComments'
+import DeleteAccount from './DeleteAccount'
 import AdminContent from './AdminContent'
 import { Avatar } from '../components/ui'
 import { ImageUp, Trash2, X } from 'lucide-react'
@@ -118,6 +119,7 @@ export default function ProfileDialog({ onSaved }) {
     {profile && <YearSummaryCard disabled={busy} />}
     {profile && <PasswordForm disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <MyComments disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
+    {profile && <DeleteAccount disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <AdminContent disabled={busy} name={profile.display_name || profile.username} onBusyChange={value=>{locked.current=value;setBusy(value)}}/>}
   </section>
 }

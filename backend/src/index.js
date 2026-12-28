@@ -3,6 +3,7 @@ import { createApp } from './app.js'
 import { createResendMail } from './resend-mail.js'
 import { startLetterSchedule } from './letters.js'
 import { startYearSummarySchedule } from './year-summary.js'
+import { startAccountCleanup } from './account-cleanup.js'
 
 for (const name of ['PGHOST', 'PGDATABASE', 'PGUSER', 'PGPASSWORD']) {
   if (!process.env[name]) throw new Error(`Missing configuration: ${name}`)
@@ -23,8 +24,9 @@ app.headersTimeout = 10000
 app.listen(3000, '0.0.0.0', () => console.log('Independent backend listening on port 3000'))
 const stopLetters = startLetterSchedule(pool, { mail: realMail, origin: process.env.AUTH_ORIGIN })
 const stopYearSummary = startYearSummarySchedule(pool, { mail: realMail, origin: process.env.AUTH_ORIGIN })
+const stopCleanup = startAccountCleanup(pool)
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {
-  stopLetters(); stopYearSummary()
+  stopLetters(); stopYearSummary(); stopCleanup()
   app.close(async () => { await pool.end(); process.exit(0) })
   setTimeout(() => process.exit(1), 8000).unref()
 })

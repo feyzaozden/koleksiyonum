@@ -54,7 +54,7 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
     const reply = (status, value) => { res.statusCode = status; res.end(JSON.stringify(value)) }
     const token = tokenOf(req)
     try {
-      if (!['/auth/register','/auth/login','/auth/username','/auth/session','/auth/logout','/auth/local-inbox','/auth/request-verification','/auth/forgot-password','/auth/verify-email','/auth/reset-password','/auth/change-password'].includes(path)) return reply(404,{ error:'not_found' })
+      if (!['/auth/register','/auth/login','/auth/username','/auth/session','/auth/logout','/auth/local-inbox','/auth/request-verification','/auth/forgot-password','/auth/verify-email','/auth/reset-password','/auth/change-password','/auth/delete-account'].includes(path)) return reply(404,{ error:'not_found' })
       const method = ['/auth/session','/auth/local-inbox'].includes(path) ? 'GET' : 'POST'
       if (req.method !== method) { res.setHeader('Allow', method); return reply(405,{ error:'method_not_allowed' }) }
       // No CORS. Same-origin JSON requests only, including login (login CSRF).
@@ -103,6 +103,20 @@ export function createAuth(pool, { origin, allowLocalRegistration = false, requi
         const result = await pool.query('SELECT accounts.change_password($1,$2,$3,$4) AS changed',[digest(token),candidate.password_hash,newHash,digest(next)])
         if (!result.rows[0]?.changed) throw fail(409,'Hesap veya oturum değişmiş. Tekrar giriş yapıp dene.')
         res.setHeader('Set-Cookie',cookie(next))
+        return reply(200,{ ok:true })
+      }
+      if (path === '/auth/delete-account') {
+        if (!token) throw fail(401,'Oturumun sona erdi. Tekrar giriş yap.')
+        const { rows } = await pool.query('SELECT * FROM accounts.password_candidate_for_session($1)',[digest(token)])
+        const candidate = rows[0]
+        if (!candidate) throw fail(401,'Oturumun sona erdi. Tekrar giriş yap.')
+        await limit('delete-account:' + candidate.id,10)
+        if (Object.keys(body).some(key => key !== 'password') || typeof body.password !== 'string' || !body.password.length || body.password.length > 128) throw fail(400,'Mevcut şifreni gir.')
+        if (!await verifyPassword(body.password,candidate.password_hash)) throw fail(400,'Mevcut şifre yanlış.')
+        const outcome = (await pool.query('SELECT accounts.delete_own_account($1,$2) AS outcome',[digest(token),candidate.password_hash])).rows[0]?.outcome
+        if (outcome === 'admin') throw fail(403,'Yönetici hesabı buradan silinemez.')
+        if (outcome !== 'ok') throw fail(409,'Hesap veya oturum değişmiş. Tekrar giriş yapıp dene.')
+        res.setHeader('Set-Cookie',cookie('',true))
         return reply(200,{ ok:true })
       }
       if (['/auth/verify-email','/auth/reset-password'].includes(path)) {

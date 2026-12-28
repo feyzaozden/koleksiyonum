@@ -1,5 +1,7 @@
 # Koleksiyon backend'i — bir isteğin yolculuğu
 
+> Not (Aralık 2026): `/collection-test` deneme ekranı kaldırıldı; aşağıdaki adımlar artık ana arayüzden yapılır.
+
 Bu adım yalnız bağımsız test sistemine aittir. Canlı Supabase verileri aktarılmaz.
 Önce /auth-test üzerinden e-postası doğrulanmış test hesabına giriş yapılır, sonra /collection-test açılır.
 Yerelde /auth-lab hesabını doğruladıktan sonra http://localhost:3001/collection-test kullanılabilir.

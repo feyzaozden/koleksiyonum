@@ -26,6 +26,7 @@ export default {
   'Geçersiz şifre değiştirme isteği.': 'Invalid password change request.',
   'Mevcut şifreni gir.': 'Enter your current password.',
   'Şifreler aynı olmalı.': 'The passwords must match.',
+  'Yönetici hesabı buradan silinemez.': 'An admin account cannot be deleted here.',
   'Mevcut şifre yanlış.': 'The current password is wrong.',
   'Hesap veya oturum değişmiş. Tekrar giriş yapıp dene.': 'Your account or session has changed. Sign in again and retry.',
   'Bu işlem henüz kullanıma açık değil.': 'This is not available yet.',

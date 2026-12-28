@@ -45,6 +45,7 @@ jobs:
           bash -n deploy/staging/configure-music.sh
           bash -n deploy/staging/grant-admin.sh
           bash -n deploy/production/configure-mail.sh
+          bash -n deploy/production/update-caddy.sh
           sh -n deploy/production/start-db.sh
           for f in backup restore-test release install-ops ops-status; do bash -n "deploy/production/$f.sh"; done
       - name: Test deploy failure handling in isolated container
