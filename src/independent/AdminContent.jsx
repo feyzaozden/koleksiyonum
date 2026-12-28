@@ -7,6 +7,7 @@ import AccessHistory from './AccessHistory'
 import AccountControls from './AccountControls'
 import ServerErrors from './ServerErrors'
 import SharedItems from './SharedItems'
+import Moderation from './Moderation'
 import { LetterAdmin } from './LetterForm'
 import { YearSummaryAdmin } from '../yearSummary/YearSummaryCard'
 
@@ -16,6 +17,7 @@ const sections = [
  ['privacy', 'Gizlilik politikasını düzenle'],
  ['activity', 'Aktivite kayıtları'],
  ['accounts', 'Hesap yönetimi'],
+ ['moderation', 'Yorum denetimi'],
  ['shared', 'Ortak içerikler'],
  ['errors', 'Hata kayıtları'],
 ]
@@ -23,6 +25,13 @@ const sections = [
 export default function AdminContent({disabled,onBusyChange,name}){
  const [allowed,setAllowed]=useState(false),[open,setOpen]=useState(false),[section,setSection]=useState(null)
  useEffect(()=>{const controller=new AbortController();readContent('permission',{},controller.signal).then(data=>{if(!controller.signal.aborted)setAllowed(data.admin)}).catch(()=>{});return()=>controller.abort()},[])
+ // Şikâyet bildirimine basınca bu bölüm açılır ve ekrana gelir.
+ useEffect(()=>{
+  if(!allowed)return
+  const show=()=>{if(location.hash==='#profilim/yorum-denetimi'){setOpen(true);setSection('moderation');setTimeout(()=>document.getElementById('admin-moderation')?.parentElement.scrollIntoView({block:'start'}),0)}}
+  show();window.addEventListener('hashchange',show)
+  return()=>window.removeEventListener('hashchange',show)
+ },[allowed])
  if(!allowed)return null
  return <section className="profile-password" aria-label="Admin">
   <button type="button" className="password-toggle" disabled={disabled} aria-expanded={open} aria-controls="workspace-admin-sections" onClick={()=>setOpen(v=>!v)}><span>Admin</span><ChevronDown aria-hidden="true" className="password-toggle-icon"/></button>
@@ -32,7 +41,7 @@ export default function AdminContent({disabled,onBusyChange,name}){
      <span>{title}</span><ChevronDown aria-hidden="true" className="password-toggle-icon"/>
     </button>
     <div id={`admin-${key}`} className="workspace-admin-content" hidden={section!==key}>
-     {section===key && (key==='summaries' ? <Summaries disabled={disabled} name={name} onBusyChange={onBusyChange}/> : key==='accounts' ? <AccountControls onBusyChange={onBusyChange}/> : key==='activity' ? <AccessHistory/> : key==='shared' ? <SharedItems/> : key==='errors' ? <ServerErrors/> : <Manager privacy={key==='privacy'} onBusyChange={onBusyChange}/>)}
+     {section===key && (key==='summaries' ? <Summaries disabled={disabled} name={name} onBusyChange={onBusyChange}/> : key==='accounts' ? <AccountControls onBusyChange={onBusyChange}/> : key==='activity' ? <AccessHistory/> : key==='moderation' ? <Moderation/> : key==='shared' ? <SharedItems/> : key==='errors' ? <ServerErrors/> : <Manager privacy={key==='privacy'} onBusyChange={onBusyChange}/>)}
     </div>
    </div>)}
   </div>

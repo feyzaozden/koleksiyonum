@@ -53,8 +53,15 @@ oynatma henüz taşınmadı.
 ## Bugün ne izlesem?, Yorumlarım, Beğendiğim içerikler
 
 `UpNext.jsx` ana sayfanın sonundadır. Öneri bekleyenlerden seçilir ve her gün değişir (`src/utils/upNext.js`).
-"Başla" durumu "devam" yapar, "Devam et" ilerleme penceresini açar.
+"Koleksiyonda aç" içeriğin kartına götürür, durumunu değiştirmez; "Devam et" ilerleme penceresini açar.
 
-Profilim'deki `MyComments.jsx` ve `LikedItems.jsx` aynı arama, filtre ve sayfa düğmelerini kullanır (`EngagementBrowser.jsx`).
+Profilim'deki `MyComments.jsx` ve `LikedItems.jsx` aynı arama ve filtreleri kullanır; ilk 3 kayıt görünür, gerisi "Daha fazla göster" ile açılır (`EngagementBrowser.jsx`).
 Liste sunucuda süzülür: `collection.my_engagement`, sayfa başına 10 kayıt. Beğenilerde yalnızca kişinin şu an
 görebildiği içerikler döner. Beğenme zamanı 28 Aralık 2026'dan beri tutulur; daha eski beğeniler listenin sonundadır.
+
+## Yorum denetimi
+
+İstenmeyen sözcükler veritabanındadır; Admin → Yorum denetimi'nden değiştirilir. Karşılaştırma `backend/src/word-filter.js` içindedir:
+sözcüğün bütününe bakılır, sonu `*` olan kayıt o harflerle başlayan sözcükleri de yakalar. Yakalanan yorum kaydedilmez.
+Şikâyetler (`backend/src/moderation.js`) yöneticilere bildirim olarak düşer. Yönetici yalnızca şikâyet edilmiş yorumu
+kaldırabilir; anonim yorumun yazarı yöneticiye de gösterilmez.

@@ -44,7 +44,7 @@ export default function MyComments({open,onToggle,disabled,onBusyChange}){
       {deleteError&&<p role="alert" className="auth-error">{deleteError}</p>}
       <div className="modal-actions">
         <button ref={cancelButton} type="button" className="btn-cancel" disabled={busy} onClick={()=>{setDeleting(null);setDeleteError('')}}>{t('Vazgeç')}</button>
-        <button type="button" className="btn-danger" disabled={busy} onClick={()=>run(async()=>{await writeDiscussion('delete',{comment_id:deleting.id});list.reload();setDeleting(null);setDeleteError('')},setDeleteError)}>{busy?t('Siliniyor…'):t('Yorumu sil')}</button>
+        <button type="button" className="btn-danger" disabled={busy} onClick={()=>run(async()=>{await writeDiscussion('delete',{comment_id:deleting.id});list.remove(deleting.id);setDeleting(null);setDeleteError('')},setDeleteError)}>{busy?t('Siliniyor…'):t('Yorumu sil')}</button>
       </div>
     </dialog>}
   </section>

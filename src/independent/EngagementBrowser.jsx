@@ -1,5 +1,4 @@
-// Yorumlarım ve Beğendiğim içerikler: aynı arama, filtre ve sayfa düğmeleri.
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+// Yorumlarım ve Beğendiğim içerikler: aynı arama ve filtreler; ilk 3 kayıt görünür.
 import { MenuSelect } from '../components/FilterBar'
 import { SearchField } from '../components/ui'
 import { TABS } from '../constants/tabs'
@@ -24,10 +23,9 @@ export default function EngagementBrowser({ list, places = false, searchLabel, e
     <p role="status" className="engagement-status">{list.total == null ? (list.busy ? t('Yükleniyor…') : '') : list.total ? t('{n} sonuç', { n: list.total }) : list.filtered ? noMatch : empty}</p>
     {list.total === 0 && list.filtered && <button type="button" className="btn-cancel my-comments-more" onClick={list.clear}>{t('Filtreleri temizle')}</button>}
     {list.entries.length > 0 && children}
-    {list.pages > 1 && <nav className="engagement-pages" aria-label={t('Sayfalar')}>
-      <button type="button" className="icon-button" aria-label={t('Önceki sayfa')} disabled={list.busy || query.page <= 1} onClick={() => change({ page: query.page - 1 })}><ChevronLeft aria-hidden="true" /></button>
-      <span aria-current="page">{query.page} / {list.pages}</span>
-      <button type="button" className="icon-button" aria-label={t('Sonraki sayfa')} disabled={list.busy || query.page >= list.pages} onClick={() => change({ page: query.page + 1 })}><ChevronRight aria-hidden="true" /></button>
-    </nav>}
+    {(list.hasMore || list.expanded) && list.entries.length > 0 && <div className="engagement-more">
+      {list.hasMore && <button type="button" className="btn-cancel" disabled={list.busy} onClick={list.more}>{t('Daha fazla göster')}</button>}
+      {list.expanded && <button type="button" className="btn-cancel" disabled={list.busy} onClick={list.less}>{t('Daha az göster')}</button>}
+    </div>}
   </>
 }

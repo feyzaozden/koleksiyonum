@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Reply, SendHorizontal, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react'
+import { Flag, Reply, SendHorizontal, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react'
 import { Avatar, DateText } from '../components/ui'
 import { mergeDiscussion, readDiscussion, writeDiscussion } from './discussionClient'
+import ReportDialog from './ReportDialog'
 import { lang, t } from '../i18n/index.js'
 
 const MAX_COMMENT = 1000 // sunucudaki sınırla aynı
@@ -23,7 +24,7 @@ function CommentBody({text}){
 export default function CommentsPanel({itemId,item=null,count=null,dialog:asDialog=false,onChanged,onClose,focus=null}) {
   const [entries,setEntries]=useState([]),[cursor,setCursor]=useState(null),[more,setMore]=useState(false)
   const [body,setBody]=useState(''),[anonymous,setAnonymous]=useState(false),[reply,setReply]=useState(null)
-  const [error,setError]=useState(''),[deleteError,setDeleteError]=useState(''),[busy,setBusy]=useState(true),[deleting,setDeleting]=useState(null),[attempt,setAttempt]=useState(0)
+  const [error,setError]=useState(''),[deleteError,setDeleteError]=useState(''),[busy,setBusy]=useState(true),[deleting,setDeleting]=useState(null),[reporting,setReporting]=useState(null),[attempt,setAttempt]=useState(0)
   const locked=useRef(false),alive=useRef(true),input=useRef(null),dialog=useRef(null),cancelButton=useRef(null),shell=useRef(null)
   const [useFocus,setUseFocus]=useState(Boolean(focus))
   useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[])
@@ -84,6 +85,7 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
             <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===1} aria-label={t('Yorumu beğen, ')+entry.likes} onClick={()=>vote(entry,1)}><ThumbsUp aria-hidden="true"/>{entry.likes}</button>
             <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===-1} aria-label={t('Yorumu beğenme, ')+entry.dislikes} onClick={()=>vote(entry,-1)}><ThumbsDown aria-hidden="true"/>{entry.dislikes}</button>
             {!entry.parent_id&&<button type="button" disabled={busy} onClick={()=>{setReply(entry);input.current?.focus({preventScroll:true})}}><Reply aria-hidden="true"/>{t('Yanıtla')}</button>}
+            {!entry.own&&<button type="button" disabled={busy} onClick={()=>setReporting(entry)}><Flag aria-hidden="true"/>{t('Şikâyet et')}</button>}
             {entry.can_delete&&<button type="button" className="discussion-delete" disabled={busy} onClick={()=>{setDeleteError('');setDeleting(entry)}}><Trash2 aria-hidden="true"/>{t('Sil')}</button>}
           </div>
         </div>
@@ -114,6 +116,7 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
     <label className="discussion-anonymous"><input type="checkbox" checked={anonymous} onChange={event=>setAnonymous(event.target.checked)} disabled={busy}/><span>{t('Anonim paylaş')}</span></label>
   </form>
   const confirm=<>
+    {reporting&&<ReportDialog comment={reporting} onClose={()=>setReporting(null)}/>}
     {deleting&&<dialog ref={dialog} className="delete-dialog" aria-labelledby={titleId} aria-describedby={textId}
       onKeyDown={event=>{if(event.key==='Escape')event.stopPropagation()}}
       onClick={event=>{if(event.target===event.currentTarget&&!busy){setDeleting(null);setDeleteError('')}}}
@@ -133,8 +136,8 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
   </>
   const meta=item?[item.title,item.creator].filter(Boolean).join(' · '):''
   if(asDialog)return <dialog ref={shell} className="comments-dialog" aria-labelledby={headingId}
-    onCancel={event=>{event.preventDefault();if(!deleting)onClose()}}
-    onClick={event=>{if(event.target===event.currentTarget&&!deleting)onClose()}}>
+    onCancel={event=>{event.preventDefault();if(!deleting&&!reporting)onClose()}}
+    onClick={event=>{if(event.target===event.currentTarget&&!deleting&&!reporting)onClose()}}>
     <section className="independent-comments is-dialog">
       <div className="discussion-heading">
         <div className="discussion-heading-text"><h2 id={headingId}>{t('Yorumlar')}{count!=null&&<span> {count}</span>}</h2>{meta&&<p title={meta}>{meta}</p>}</div>

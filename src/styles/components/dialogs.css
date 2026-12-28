@@ -22,3 +22,10 @@
 .progress-field { display: grid; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
 .progress-field small { color: var(--text-muted); font-weight: 400; }
 @media (max-width: 520px) { .add-item-dialog, .delete-dialog { padding: var(--space-4); } }
+
+/* Yorum şikâyeti: neden seçimi */
+.report-dialog form { display: grid; gap: var(--space-3); }
+.report-reasons { display: grid; gap: var(--space-1); min-width: 0; padding: 0; border: 0; }
+.report-reasons label { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-h); padding: 0 var(--space-3); border-radius: var(--radius-md); background: var(--surface-2); font-size: var(--text-sm); cursor: pointer; }
+.report-reasons label:has(:checked) { background: var(--accent-soft); font-weight: 600; }
+.report-reasons input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); }

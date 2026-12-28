@@ -202,4 +202,7 @@ export default {
   'E-posta gönderimi bu ortamda kapalı.': 'E-mail sending is turned off in this environment.',
   'Bu test ortamında e-posta yalnızca izin verilen adreslere gider.': 'In this test environment e-mail only goes to allowed addresses.',
   'E-posta gönderilemedi. Biraz sonra tekrar dene.': 'The e-mail could not be sent. Try again a little later.',
+  'Yorumunda uygun olmayan bir ifade var. Düzeltip tekrar gönderebilirsin.': 'Your comment contains an inappropriate expression. You can edit it and send it again.',
+  'Kendi yorumunu şikâyet edemezsin.': 'You cannot report your own comment.',
+  'Bir neden seç.': 'Choose a reason.',
 }

@@ -6,6 +6,7 @@ export const markNotificationRead=id=>request('/api/collection/notifications/rea
 export const markAllNotificationsRead=()=>request('/api/collection/notifications/read_all',undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
 export function notificationText(entry){
  if(entry.kind==='letter')return letterTitle(entry.period)+'.'
+ if(entry.kind==='report')return t('“{title}” içeriğindeki bir yorum şikâyet edildi.', { title: entry.title })
  if(entry.kind==='year_summary')return t('{year} özetin hazır: yılın ajandası seni bekliyor.', { year: entry.summary_year })
  const who=entry.username?'@'+entry.username:t('Bir kişi')
  const title=entry.title||t('İçeriğin')

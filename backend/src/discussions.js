@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { noteError } from './errorLog.js'
+import { findBlockedWord } from './word-filter.js'
 
 export function createDiscussions(pool, { origin }) {
   const cookieName = new URL(origin).protocol === 'https:' ? '__Host-koleksiyonum_session' : 'koleksiyonum_dev_session'
@@ -38,6 +39,10 @@ export function createDiscussions(pool, { origin }) {
       if(!read) {
         const limit=await pool.query('SELECT accounts.consume_auth_limit($1,$2) AS allowed',['discussion:'+actor,100])
         if(!limit.rows[0].allowed){res.setHeader('Retry-After','900');throw fail(429,'Çok sık işlem yaptın. Biraz sonra tekrar dene.')}
+      }
+      if(op==='add') {
+        const words=(await pool.query('SELECT collection.blocked_word_list() AS words')).rows[0].words
+        if(findBlockedWord(data.body,words))throw fail(400,'Yorumunda uygun olmayan bir ifade var. Düzeltip tekrar gönderebilirsin.')
       }
       const own={mine:'comments',liked:'liked'}[op]
       const result=own

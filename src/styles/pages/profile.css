@@ -37,7 +37,9 @@ textarea.workspace-profile-bio { min-height: var(--control-h); padding-top: calc
 .engagement-filters .menu-select-button:hover { background: var(--accent-soft); }
 .engagement-status { color: var(--text-muted); font-size: var(--text-sm); }
 .engagement-status:empty { display: none; }
-.engagement-pages { display: flex; align-items: center; justify-content: center; gap: var(--space-3); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.engagement-more { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.moderation-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.moderation-head h3 { font-size: var(--text-sm); font-weight: 600; }
 .liked-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text); text-decoration: none; transition: background var(--dur) var(--ease); }
 .liked-item:hover { background: var(--accent-soft); }
 .liked-item-cover { flex: none; width: 40px; height: 60px; border-radius: var(--radius-sm); }

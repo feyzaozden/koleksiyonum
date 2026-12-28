@@ -262,7 +262,7 @@ function CollectionApp() {
         <MonthlyActivity collectionItems={items.filter(item => item.category !== 'muzik')} />
         {user && <FriendsTile onOpenPanel={() => setFriendsOpen(true)} onFriend={openFriend} />}
       </div>}
-      {user && !loading && !error && <UpNext items={items} primary={!latestLetter || Boolean(latestLetter.opened_at)} onStart={item => progress(item.id, { status: 'devam' }, item)} onContinue={setUpdating} />}
+      {user && !loading && !error && <UpNext items={items} primary={!latestLetter || Boolean(latestLetter.opened_at)} onOpen={item => { location.hash = 'koleksiyonum/' + item.id }} onContinue={setUpdating} />}
     </section>}
     <section className="workspace-library" hidden={page !== 'collection'} aria-label={t('Koleksiyonum')} data-type={tab.type}>
     <FilterBar category={category} counts={statusCounts} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort}
@@ -323,7 +323,7 @@ function workspacePage() {
   if (location.hash === '#koleksiyonum' || /^#koleksiyonum\/\d{1,19}(\/yorumlar)?$/.test(location.hash)) return 'collection'
   if (location.hash === '#kesfet') return 'discover'
   if (/^#kesfet\/[0-9a-f-]{36}(\/\d{1,19}(\/yorumlar)?)?$/i.test(location.hash)) return 'discover/' + location.hash.slice(8)
-  if (location.hash === '#profilim') return 'profile'
+  if (location.hash === '#profilim' || location.hash === '#profilim/yorum-denetimi') return 'profile'
   if (location.hash === '#bildirimlerim') return 'home'
   if (location.hash === '#siralama' || location.hash === '#imdb') return 'ranking'
   if (location.hash === '#gizlilik-politikasi') return 'privacy'
