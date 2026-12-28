@@ -7,6 +7,7 @@ import { createProfilePhoto } from './profile-photo.js'
 import { createSocial } from './social.js'
 import { createDiscussions } from './discussions.js'
 import { createModeration } from './moderation.js'
+import { createClaude } from './claude.js'
 import { createNotifications } from './notifications.js'
 import { createMusic } from './music.js'
 import { createPlaylists } from './playlists.js'
@@ -24,6 +25,7 @@ export function createApp(pool, options = {}) {
   const social = options.origin ? createSocial(pool, options) : null
   const discussions = options.origin ? createDiscussions(pool, options) : null
   const moderation = options.origin ? createModeration(pool, options) : null
+  const claude = options.origin ? createClaude(pool, options) : null
   const notifications = options.origin ? createNotifications(pool, options) : null
   const music = options.origin ? createMusic(pool, options) : null
   const playlists = options.origin ? createPlaylists(pool, options) : null
@@ -51,6 +53,7 @@ export function createApp(pool, options = {}) {
     if (path.startsWith('/api/collection/notifications/') && notifications) return notifications(req,res,path)
     if (path.startsWith('/api/collection/discussions/') && discussions) return discussions(req,res,path)
     if (path.startsWith('/api/collection/moderation/') && moderation) return moderation(req,res,path)
+    if ((path === '/api/collection/claude' || path.startsWith('/api/collection/claude/')) && claude) return claude(req,res,path)
     if (path.startsWith('/api/collection/social/') && social) return social(req,res,path)
     if (path === '/api/collection/password' && auth) return auth(req,res,'/auth/change-password')
     if (path === '/api/collection/delete-account' && auth) return auth(req,res,'/auth/delete-account')

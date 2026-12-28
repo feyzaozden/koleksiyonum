@@ -8,6 +8,7 @@ import AccountControls from './AccountControls'
 import ServerErrors from './ServerErrors'
 import SharedItems from './SharedItems'
 import Moderation from './Moderation'
+import ClaudeConnection from './ClaudeConnection'
 import { LetterAdmin } from './LetterForm'
 import { YearSummaryAdmin } from '../yearSummary/YearSummaryCard'
 
@@ -19,6 +20,7 @@ const sections = [
  ['accounts', 'Hesap yönetimi'],
  ['moderation', 'Yorum denetimi'],
  ['shared', 'Ortak içerikler'],
+ ['claude', 'Claude bağlantısı'],
  ['errors', 'Hata kayıtları'],
 ]
 
@@ -41,7 +43,7 @@ export default function AdminContent({disabled,onBusyChange,name}){
      <span>{title}</span><ChevronDown aria-hidden="true" className="password-toggle-icon"/>
     </button>
     <div id={`admin-${key}`} className="workspace-admin-content" hidden={section!==key}>
-     {section===key && (key==='summaries' ? <Summaries disabled={disabled} name={name} onBusyChange={onBusyChange}/> : key==='accounts' ? <AccountControls onBusyChange={onBusyChange}/> : key==='activity' ? <AccessHistory/> : key==='moderation' ? <Moderation/> : key==='shared' ? <SharedItems/> : key==='errors' ? <ServerErrors/> : <Manager privacy={key==='privacy'} onBusyChange={onBusyChange}/>)}
+     {section===key && (key==='summaries' ? <Summaries disabled={disabled} name={name} onBusyChange={onBusyChange}/> : key==='accounts' ? <AccountControls onBusyChange={onBusyChange}/> : key==='activity' ? <AccessHistory/> : key==='moderation' ? <Moderation/> : key==='shared' ? <SharedItems/> : key==='claude' ? <ClaudeConnection/> : key==='errors' ? <ServerErrors/> : <Manager privacy={key==='privacy'} onBusyChange={onBusyChange}/>)}
     </div>
    </div>)}
   </div>
