@@ -9,8 +9,8 @@ const OPTIONS = [
   { value: 'system', title: t('Sistem'), text: t('Cihazının ayarına göre'), Icon: Monitor },
 ]
 
-// Görünüm seçici. compact: üst çubuktaki ikon düğmesi; değilse Profilim'deki "Görünüm" satırı.
-export default function ThemeMenu({ compact = false, disabled = false }) {
+// Profilim'deki "Görünüm" satırı.
+export default function ThemeMenu({ disabled = false }) {
   const mode = useTheme()
   const [open, setOpen] = useState(false)
   const root = useRef(null), button = useRef(null), menuId = useId()
@@ -41,12 +41,6 @@ export default function ThemeMenu({ compact = false, disabled = false }) {
         {selected && <Check aria-hidden="true" />}
       </button>
     })}
-  </div>
-  if (compact) return <div className="menu-select privacy-menu" ref={root}>
-    <button type="button" ref={button} className="top-button top-icon-button" aria-label={t('Görünüm: {mode}', { mode: current.title })} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} onClick={() => setOpen(value => !value)}>
-      <current.Icon aria-hidden="true" className="workspace-nav-icon" />
-    </button>
-    {menu}
   </div>
   return <section className="profile-password" aria-label={t('Görünüm')}>
     <div className="privacy-row">

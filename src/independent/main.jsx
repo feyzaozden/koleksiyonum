@@ -32,7 +32,6 @@ import MusicLibrary from './MusicLibrary'
 import Favorites from './Favorites'
 import PolicyPage from './PolicyDialog'
 import useSiteVisit from './useSiteVisit'
-import ThemeMenu from './ThemeMenu'
 import { LetterCard, LetterDialog } from './Letter'
 import { readLetter, writeLetter } from './letterClient'
 import YearSummaryHost from '../yearSummary/YearSummaryHost'
@@ -239,7 +238,6 @@ function CollectionApp() {
           <button type="button" className="top-button top-icon-button" aria-label={unread ? t('Bildirimler, {count} okunmamış', { count: notifications.count }) : t('Bildirimler')} aria-expanded={notificationsOpen} aria-controls={notificationsOpen ? 'notifications-panel' : undefined} onClick={() => { setFriendsOpen(false); setNotificationsOpen(value => !value) }}><WorkspaceIcon name="bell" />{unread && <span className="unread-dot" />}</button>
           {notificationsOpen && <NotificationsDialog counts={notifications.counts} onRead={notifications.refresh} onLetter={id => { setNotificationsOpen(false); openLetter(id) }} onFriend={person => { setNotificationsOpen(false); openFriend(person) }} onClose={() => setNotificationsOpen(false)} />}
         </div>
-        <ThemeMenu compact />
       </div>}
     </header>
     <main className="workspace-content">

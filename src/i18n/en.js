@@ -579,7 +579,6 @@ export default {
 
   // Görünüm (koyu mod)
   'Görünüm': 'Appearance',
-  'Görünüm: {mode}': 'Appearance: {mode}',
   'Açık|tema': 'Light',
   'Koyu': 'Dark',
   'Sistem': 'System',
