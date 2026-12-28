@@ -49,3 +49,12 @@ diğer sekmelerdeki değişiklikleri tekrar yükler.
 İlerleme ve film/dizi katalog araması da bağlandı; ayrıntılar
 `docs/catalog-progress-backend.md` dosyasındadır. Sosyal özellikler ve müzik
 oynatma henüz taşınmadı.
+
+## Bugün ne izlesem?, Yorumlarım, Beğendiğim içerikler
+
+`UpNext.jsx` ana sayfanın sonundadır. Öneri bekleyenlerden seçilir ve her gün değişir (`src/utils/upNext.js`).
+"Başla" durumu "devam" yapar, "Devam et" ilerleme penceresini açar.
+
+Profilim'deki `MyComments.jsx` ve `LikedItems.jsx` aynı arama, filtre ve sayfa düğmelerini kullanır (`EngagementBrowser.jsx`).
+Liste sunucuda süzülür: `collection.my_engagement`, sayfa başına 10 kayıt. Beğenilerde yalnızca kişinin şu an
+görebildiği içerikler döner. Beğenme zamanı 28 Aralık 2026'dan beri tutulur; daha eski beğeniler listenin sonundadır.

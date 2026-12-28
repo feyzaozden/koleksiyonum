@@ -8,6 +8,7 @@ import LetterForm from './LetterForm'
 import YearSummaryCard from '../yearSummary/YearSummaryCard'
 import ThemeMenu from './ThemeMenu'
 import MyComments from './MyComments'
+import LikedItems from './LikedItems'
 import DeleteAccount from './DeleteAccount'
 import AdminContent from './AdminContent'
 import { Avatar } from '../components/ui'
@@ -52,6 +53,8 @@ export default function ProfileDialog({ onSaved }) {
   const [profile, setProfile] = useState(null), [savedProfile, setSavedProfile] = useState(null), [error, setError] = useState(null), [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false), [attempt, setAttempt] = useState(0)
   const [photoMenuOpen, setPhotoMenuOpen] = useState(false)
+  // Yorumlarım ve Beğendiğim içerikler aynı anda açılmaz: ekranda tek arama kutusu olur.
+  const [section, setSection] = useState(null)
   const [usernameTouched, setUsernameTouched] = useState(false)
   const usernameError = usernameTouched && profile ? validateUsername(profile.username) : null
   async function photoChange(file) {
@@ -118,7 +121,8 @@ export default function ProfileDialog({ onSaved }) {
     {profile && <LetterForm disabled={busy} />}
     {profile && <YearSummaryCard disabled={busy} />}
     {profile && <PasswordForm disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
-    {profile && <MyComments disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
+    {profile && <MyComments open={section === 'comments'} onToggle={() => setSection(value => value === 'comments' ? null : 'comments')} disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
+    {profile && <LikedItems open={section === 'liked'} onToggle={() => setSection(value => value === 'liked' ? null : 'liked')} disabled={busy} />}
     {profile && <DeleteAccount disabled={busy} onBusyChange={value => { locked.current = value; setBusy(value) }} />}
     {profile && <AdminContent disabled={busy} name={profile.display_name || profile.username} onBusyChange={value=>{locked.current=value;setBusy(value)}}/>}
   </section>

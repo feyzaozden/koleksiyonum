@@ -9,6 +9,7 @@ import ImdbOverview from './ImdbOverview'
 import FilterBar from '../components/FilterBar'
 import { MonthlyActivity } from '../components/StatsBar'
 import { FriendsTile, RecentCarousel } from './HomeOverview'
+import UpNext from './UpNext'
 import CollectionCard from '../components/CollectionCard'
 import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
@@ -84,6 +85,7 @@ function CollectionApp() {
   const [editor, setEditor] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [finishing, setFinishing] = useState(null)
+  const [updating, setUpdating] = useState(null)
   const [playing,setPlaying] = useState(null)
   const favoriteLock=useRef(false)
   const [favoriteBusy,setFavoriteBusy]=useState(false),[favoriteError,setFavoriteError]=useState('')
@@ -183,7 +185,7 @@ function CollectionApp() {
   const title = friendId ? profileTitle : page === 'home' ? (user ? t('Hoş geldin, ') + user.display_name + '!' : t('Koleksiyonum'))
     : PAGE_TITLES[page.split('/')[0]] || t('Koleksiyonum')
   // Sayfa içi araması olan sayfalarda üst çubuktaki genel arama gizlenir.
-  const pageHasSearch = ['collection', 'ranking', 'discover'].includes(page.split('/')[0])
+  const pageHasSearch = ['collection', 'ranking', 'discover', 'profile'].includes(page.split('/')[0])
   const unread = notifications.count > 0
   const statusCounts = Object.fromEntries(['tumu', 'bekliyor', 'devam', 'bitti'].map(status =>
     [status, items.filter(item => item.category === category && (status === 'tumu' || item.status === status)).length]))
@@ -260,6 +262,7 @@ function CollectionApp() {
         <MonthlyActivity collectionItems={items.filter(item => item.category !== 'muzik')} />
         {user && <FriendsTile onOpenPanel={() => setFriendsOpen(true)} onFriend={openFriend} />}
       </div>}
+      {user && !loading && !error && <UpNext items={items} primary={!latestLetter || Boolean(latestLetter.opened_at)} onStart={item => progress(item.id, { status: 'devam' }, item)} onContinue={setUpdating} />}
     </section>}
     <section className="workspace-library" hidden={page !== 'collection'} aria-label={t('Koleksiyonum')} data-type={tab.type}>
     <FilterBar category={category} counts={statusCounts} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort}
@@ -296,6 +299,7 @@ function CollectionApp() {
 {friendId && user && <FriendProfile key={friendId} userId={friendId} focusItem={friendItem} openComments={friendExtra === 'yorumlar'} onTitle={setProfileTitle} />}
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
+    {updating && <ProgressDialog item={updating} onClose={() => setUpdating(null)} onSave={(id, patch) => progress(id, patch, updating)} />}
     {page === 'privacy' && <PolicyPage />}
     {page === 'home' && <footer className="app-footer workspace-footer"><p className="workspace-footer-brand"><strong>koleksiyonum<span aria-hidden="true">.</span></strong> © 2026</p><nav className="workspace-footer-links" aria-label={t('Alt bilgi')}><details className="app-footer-credits"><summary>{t('Kaynaklar')}<ChevronDown size={14} aria-hidden="true" /></summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>{t('Film ve dizi bilgileri TMDB’den sağlanır.')}</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>{t('Müzik bilgileri:')}{' '}<a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>{t('. Kapaklar:')}{' '}<a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>{t('. Video araması ve oynatma: YouTube.')}</p></div></details><a className="workspace-footer-policy" href="#gizlilik-politikasi">{t('Gizlilik politikası')}</a><button type="button" className="workspace-footer-policy workspace-footer-lang" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}><Languages size={14} aria-hidden="true" />{lang === 'en' ? 'Türkçe' : 'English'}</button></nav></footer>}
   </main>

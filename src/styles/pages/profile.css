@@ -30,6 +30,18 @@ textarea.workspace-profile-bio { min-height: var(--control-h); padding-top: calc
 
 /* Yorumlarım */
 .my-comments { display: grid; gap: var(--space-3); padding-top: var(--space-1); }
+.engagement-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.engagement-filters > .search-field { flex: 1 1 100%; }
+.engagement-filters > .menu-select { flex: 1 1 150px; }
+.engagement-filters .menu-select-button { background: var(--surface-2); }
+.engagement-filters .menu-select-button:hover { background: var(--accent-soft); }
+.engagement-status { color: var(--text-muted); font-size: var(--text-sm); }
+.engagement-status:empty { display: none; }
+.engagement-pages { display: flex; align-items: center; justify-content: center; gap: var(--space-3); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.liked-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text); text-decoration: none; transition: background var(--dur) var(--ease); }
+.liked-item:hover { background: var(--accent-soft); }
+.liked-item-cover { flex: none; width: 40px; height: 60px; border-radius: var(--radius-sm); }
+.liked-item-cover .item-cover-text { display: none; }
 .my-comments-list { list-style: none; display: grid; gap: var(--space-3); }
 .my-comment-card { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-2); }
 .my-comment-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
