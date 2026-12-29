@@ -73,6 +73,17 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
     element.showModal();input.current?.focus({preventScroll:true})
     return()=>element.close()
   },[asDialog])
+  // Geri tuşu önce pencereyi kapatır: pencere açılırken geçmişe aynı adresle bir adım eklenir, başka yolla kapanınca o adım geri alınır.
+  const closer=useRef(onClose)
+  useEffect(()=>{closer.current=onClose})
+  useEffect(()=>{
+    if(!asDialog)return
+    let left=false
+    const back=()=>{left=true;closer.current()}
+    history.pushState({...history.state,overlay:'comments'},'')
+    window.addEventListener('popstate',back)
+    return()=>{window.removeEventListener('popstate',back);if(!left&&history.state?.overlay==='comments')history.back()}
+  },[asDialog])
   // Yazma alanı tek satır başlar, yazdıkça büyür.
   useLayoutEffect(()=>{const element=input.current;if(!element)return;element.style.height='auto';element.style.height=element.scrollHeight+'px'},[body])
   const titleId='comment-delete-title-'+itemId,textId='comment-delete-text-'+itemId,headingId='comments-title-'+itemId,inputId='comment-input-'+itemId
