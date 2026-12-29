@@ -10,6 +10,7 @@ Bu aşama yalnız `test.koleksiyonum.com.tr/collection-app` üzerindeki deneme u
 - Yanıtlar ana yorumun altında sıralanır. Bir yanıtın altına yeni bir alt seviye oluşturulmaz.
 - İçerik sahibi ve yorum yazarı yorumu silebilir. Arkadaşlık sona erse bile yazar **Profilim → Yorumlarım** bölümünden kendi yorumunu silebilir.
 - Silinen yorum ekrandan ve sayaçtan çıkar; gövdesi veritabanında temizlenir. Yanıtları korunur. Yanıt ilişkisini korumak için boş bir teknik kayıt kalır; kullanıcıya “silinen yorum” satırı gösterilmez.
+- Yazan kişi yorumunu **Spoiler içeriyor** diye işaretleyebilir. Bu yorum başkalarına kapalı gelir, **Göster** deyince açılır; yazan kendi yorumunu açık görür. İşaret her yorumdan sonra sıfırlanır.
 - Yorum ekleyince daha önce yüklenmiş yorumlar korunur. Sonradan gelen sayfalardaki aynı kayıtlar tekrar gösterilmez.
 - Kullanıcıya kelime/karakter sayacı veya metin uzunluğu şartı eklenmedi. Sunucu istek boyutunu 256 KiB ile sınırlar; bu bir taşıma/kaynak koruma sınırıdır. Boş yorum kabul edilmez. Yazma işlemleri hesap başına 15 dakikada 100 istekle sınırlıdır.
 

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Flag, Reply, SendHorizontal, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react'
+import { EyeOff, Flag, Reply, SendHorizontal, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react'
 import { Avatar, DateText } from '../components/ui'
 import { mergeDiscussion, readDiscussion, writeDiscussion } from './discussionClient'
 import ReportDialog from './ReportDialog'
@@ -21,9 +21,18 @@ function CommentBody({text}){
   </>
 }
 
+// Spoiler işaretli yorum kapalı gelir; metin ancak "Göster" deyince sayfaya eklenir. Kişi kendi yorumunu açık görür.
+function SpoilerBody({text,own}){
+  const [shown,setShown]=useState(own)
+  return <>
+    <p className="discussion-spoiler"><EyeOff aria-hidden="true"/><span>{t('Spoiler içeren yorum')}</span>{!own&&<button type="button" className="discussion-more-text" aria-expanded={shown} onClick={()=>setShown(value=>!value)}>{shown?t('Gizle'):t('Göster')}</button>}</p>
+    {shown&&<CommentBody text={text}/>}
+  </>
+}
+
 export default function CommentsPanel({itemId,item=null,count=null,dialog:asDialog=false,onChanged,onClose,focus=null}) {
   const [entries,setEntries]=useState([]),[cursor,setCursor]=useState(null),[more,setMore]=useState(false)
-  const [body,setBody]=useState(''),[anonymous,setAnonymous]=useState(false),[reply,setReply]=useState(null)
+  const [body,setBody]=useState(''),[anonymous,setAnonymous]=useState(false),[spoiler,setSpoiler]=useState(false),[reply,setReply]=useState(null)
   const [error,setError]=useState(''),[deleteError,setDeleteError]=useState(''),[busy,setBusy]=useState(true),[deleting,setDeleting]=useState(null),[reporting,setReporting]=useState(null),[attempt,setAttempt]=useState(0)
   const locked=useRef(false),alive=useRef(true),input=useRef(null),dialog=useRef(null),cancelButton=useRef(null),shell=useRef(null)
   const [useFocus,setUseFocus]=useState(Boolean(focus))
@@ -49,9 +58,9 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
     finally{locked.current=false;if(alive.current)setBusy(false)}
   }
   const submit=event=>{event.preventDefault();if(!body.trim())return;run(async()=>{
-    const data=await writeDiscussion('add',{item_id:String(itemId),body,anonymous,parent_id:reply?.id||null})
+    const data=await writeDiscussion('add',{item_id:String(itemId),body,anonymous,spoiler,parent_id:reply?.id||null})
     if(!alive.current)return
-    setEntries(previous=>mergeDiscussion(previous,[data.entry]));setBody('');setReply(null);onChanged()
+    setEntries(previous=>mergeDiscussion(previous,[data.entry]));setBody('');setSpoiler(false);setReply(null);onChanged()
   })}
   const vote=(entry,value)=>run(async()=>{
     const data=await writeDiscussion('comment_vote',{comment_id:entry.id,reaction:entry.my_reaction===value?null:value})
@@ -80,7 +89,7 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
             <strong>{author}</strong>{!entry.anonymous&&entry.username&&<small>@{entry.username}</small>}
             {entry.created_at&&<small className="discussion-date"><DateText value={entry.created_at}/></small>}
           </div>
-          <CommentBody text={entry.body}/>
+          {entry.spoiler?<SpoilerBody text={entry.body} own={entry.own}/>:<CommentBody text={entry.body}/>}
           <div className="discussion-actions">
             <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===1} aria-label={t('Yorumu beğen, ')+entry.likes} onClick={()=>vote(entry,1)}><ThumbsUp aria-hidden="true"/>{entry.likes}</button>
             <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===-1} aria-label={t('Yorumu beğenme, ')+entry.dislikes} onClick={()=>vote(entry,-1)}><ThumbsDown aria-hidden="true"/>{entry.dislikes}</button>
@@ -103,7 +112,7 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
       <Reply aria-hidden="true" className="discussion-reply-icon"/>
       <div className="discussion-reply-text">
         <strong>{lang === 'en' ? <>Replying to {authorLabel(reply)}</> : <>{authorLabel(reply)} yorumuna yanıt</>}</strong>
-        <span>{reply.body}</span>
+        <span>{reply.spoiler&&!reply.own?t('Spoiler içeren yorum'):reply.body}</span>
       </div>
       <button type="button" className="icon-button discussion-reply-cancel" disabled={busy} aria-label={t('Yanıtlamaktan vazgeç')} onClick={()=>setReply(null)}><X aria-hidden="true"/></button>
     </div>}
@@ -113,7 +122,10 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
       <button type="submit" className="discussion-send" disabled={busy||!body.trim()} aria-label={reply?t('Yanıt gönder'):t('Gönder')}><SendHorizontal aria-hidden="true"/></button>
     </div>
     {body.length>=MAX_COMMENT*0.8&&<small className="discussion-count">{body.length}/{MAX_COMMENT}</small>}
-    <label className="discussion-anonymous"><input type="checkbox" checked={anonymous} onChange={event=>setAnonymous(event.target.checked)} disabled={busy}/><span>{t('Anonim paylaş')}</span></label>
+    <div className="discussion-options">
+      <label className="discussion-anonymous"><input type="checkbox" checked={spoiler} onChange={event=>setSpoiler(event.target.checked)} disabled={busy}/><span>{t('Spoiler içeriyor')}</span></label>
+      <label className="discussion-anonymous"><input type="checkbox" checked={anonymous} onChange={event=>setAnonymous(event.target.checked)} disabled={busy}/><span>{t('Anonim paylaş')}</span></label>
+    </div>
   </form>
   const confirm=<>
     {reporting&&<ReportDialog comment={reporting} onClose={()=>setReporting(null)}/>}

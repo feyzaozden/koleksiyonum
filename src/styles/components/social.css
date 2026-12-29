@@ -49,6 +49,10 @@
 .discussion-reply-cancel .lucide { width: 15px; height: 15px; }
 .discussion-count { justify-self: end; color: var(--text-muted); font-size: var(--text-xs); }
 .discussion-anonymous { display: inline-flex; align-items: center; gap: var(--space-2); justify-self: start; color: var(--text-muted); font-size: var(--text-xs); cursor: pointer; }
+.discussion-anonymous input { accent-color: var(--accent); }
+.discussion-options { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.discussion-spoiler { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); color: var(--text-muted); font-size: var(--text-sm); }
+.discussion-spoiler .lucide { width: 15px; height: 15px; flex: none; }
 .item-engagement:not(:last-child) .independent-comments { margin-bottom: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
 
 /* Yorumlar penceresi: ortada açılır; liste kendi içinde kayar, yazma alanı altta sabit */

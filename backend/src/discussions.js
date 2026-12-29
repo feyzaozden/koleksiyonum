@@ -8,7 +8,7 @@ export function createDiscussions(pool, { origin }) {
   return async (req,res,path) => {
     try {
       const op = path.slice('/api/collection/discussions/'.length)
-      const fields = {summary:['item_ids'],list:['item_id','after_thread','after_id'],mine:['q','category','place','sort','page'],liked:['q','category','sort','page'],add:['item_id','body','anonymous','parent_id'],delete:['comment_id'],item_vote:['item_id','reaction'],comment_vote:['comment_id','reaction']}[op]
+      const fields = {summary:['item_ids'],list:['item_id','after_thread','after_id'],mine:['q','category','place','sort','page'],liked:['q','category','sort','page'],add:['item_id','body','anonymous','spoiler','parent_id'],delete:['comment_id'],item_vote:['item_id','reaction'],comment_vote:['comment_id','reaction']}[op]
       if (!fields) throw fail(404,'İşlem bulunamadı.')
       const read = ['summary','list','mine','liked'].includes(op)
       if (req.method !== (read?'GET':'POST')) {res.setHeader('Allow',read?'GET':'POST');throw fail(405,'Bu yöntem desteklenmiyor.')}
@@ -34,7 +34,7 @@ export function createDiscussions(pool, { origin }) {
         data.item_ids=typeof data.item_ids==='string'&&data.item_ids?data.item_ids.split(','):[]
         if(data.item_ids.length>100||data.item_ids.some(value=>!id(value)))throw fail(400,'Geçersiz içerik listesi.')
       }
-      if(op==='add'&&(typeof data.body!=='string'||(data.anonymous!==undefined&&typeof data.anonymous!=='boolean')||(data.parent_id!=null&&!id(data.parent_id))))throw fail(400,'Geçersiz yorum.')
+      if(op==='add'&&(typeof data.body!=='string'||['anonymous','spoiler'].some(key=>data[key]!==undefined&&typeof data[key]!=='boolean')||(data.parent_id!=null&&!id(data.parent_id))))throw fail(400,'Geçersiz yorum.')
       if(op.endsWith('_vote')&&![null,1,-1].includes(data.reaction))throw fail(400,'Geçersiz tepki.')
       if(!read) {
         const limit=await pool.query('SELECT accounts.consume_auth_limit($1,$2) AS allowed',['discussion:'+actor,100])

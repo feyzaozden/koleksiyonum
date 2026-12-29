@@ -3,7 +3,7 @@ import { Check, RefreshCw, Trash2 } from 'lucide-react'
 import { request } from './client'
 import { DateText } from '../components/ui'
 
-const REASONS = { insult: 'Küfür veya hakaret', spoiler: 'Sürprizbozan', spam: 'Reklam veya spam', other: 'Diğer' }
+const REASONS = { insult: 'Küfür veya hakaret', spoiler: 'Spoiler', spam: 'Reklam veya spam', other: 'Diğer' }
 const post = (op, data) => request('/api/collection/moderation/' + op, undefined, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
 
 // Yönetici: şikâyet edilen yorumlar ve yorumlarda engellenen sözcükler.

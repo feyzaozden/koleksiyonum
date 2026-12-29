@@ -3,7 +3,7 @@ import { Flag } from 'lucide-react'
 import { request } from './client'
 import { t } from '../i18n/index.js'
 
-const reasons = [['insult', t('Küfür veya hakaret')], ['spoiler', t('Sürprizbozan')], ['spam', t('Reklam veya spam')], ['other', t('Diğer')]]
+const reasons = [['insult', t('Küfür veya hakaret')], ['spoiler', t('Spoiler')], ['spam', t('Reklam veya spam')], ['other', t('Diğer')]]
 
 /** Yorumu şikâyet et: neden seçilir, yöneticiye düşer. */
 export default function ReportDialog({ comment, onClose }) {

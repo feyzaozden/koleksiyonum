@@ -29,7 +29,7 @@ export default function MyComments({open,onToggle,disabled,onBusyChange}){
           <div className="my-comment-head">
             <div className="my-comment-meta">
               {commentHref(entry)?<a className="my-comment-link" href={commentHref(entry)}><strong>{entry.title}</strong><ChevronRight aria-hidden="true"/></a>:<strong>{entry.title}</strong>}
-              <small>{[TABS[entry.category]?.label,entry.owner_name].filter(Boolean).join(' · ')}{' · '}<DateText value={entry.created_at}/>{entry.anonymous&&' · '+t('Anonim')}</small>
+              <small>{[TABS[entry.category]?.label,entry.owner_name].filter(Boolean).join(' · ')}{' · '}<DateText value={entry.created_at}/>{entry.anonymous&&' · '+t('Anonim')}{entry.spoiler&&' · '+t('Spoiler')}</small>
             </div>
             <button type="button" className="my-comment-delete" disabled={disabled||busy} onClick={()=>{setDeleteError('');setDeleting(entry)}}><Trash2 aria-hidden="true"/>{t('Sil')}</button>
           </div>
