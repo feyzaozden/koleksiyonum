@@ -1,5 +1,5 @@
 // Koleksiyonum araç çubuğu: solda tür sekmeleri ve hemen altında arama; sağda "Durum" ve "Sırala",
-// altlarında ikisinin toplam genişliğinde "Yeni ekle". Müzikte Durum yok ama Sırala ve Yeni ekle aynı yerde kalır.
+// altlarında "Yeni ekle". Müzikte Durum yok; onun yerinde "Yeni liste" (çalma listesi) durur.
 import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ChevronDown, Plus } from 'lucide-react'
 import { TABS } from '../constants/tabs'
@@ -74,13 +74,14 @@ export function resolveSortFor(category, sort) {
   return sort
 }
 
-export default function FilterBar({ tabs, search, onSearchChange, statusFilter, onStatusFilterChange, sort, onSortChange, category, counts, onNew }) {
+export default function FilterBar({ tabs, search, onSearchChange, statusFilter, onStatusFilterChange, sort, onSortChange, category, counts, onNew, onNewList }) {
   const music = category === 'muzik'
   const statuses = [['tumu', t('Tümü')], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: counts?.[value] }))
   return <div className={'library-toolbar' + (music ? ' is-music' : '')} role="group" aria-label={t('Koleksiyon arama ve filtreleri')}>
     {tabs}
     <SearchField className="library-search" value={search} onChange={onSearchChange} label={SEARCH_LABELS[category]} placeholder={SEARCH_LABELS[category]} />
-    <div className={'library-controls' + (music ? ' is-single' : '')}>
+    <div className="library-controls">
+      {music && <button type="button" className="menu-select-button library-new-list" disabled={!onNewList} onClick={onNewList}><Plus aria-hidden="true" />{t('Yeni liste')}</button>}
       {!music && <MenuSelect label={t('Durum')} value={statusFilter} options={statuses} onChange={onStatusFilterChange} />}
       <MenuSelect label={t('Sırala')} value={resolveSortFor(category, sort)} options={sortOptionsFor(category)} onChange={onSortChange} />
     </div>

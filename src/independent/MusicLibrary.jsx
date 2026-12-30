@@ -1,4 +1,4 @@
-import { useEffect,useRef,useState } from 'react'
+import { useEffect,useImperativeHandle,useRef,useState } from 'react'
 import { ArrowLeft, Check, ChevronDown, ImageUp, ListMusic, Pause, Pencil, Play, Plus, Trash2, X } from 'lucide-react'
 import CollectionCard from '../components/CollectionCard'
 import DeleteConfirm from '../components/DeleteConfirm'
@@ -44,7 +44,7 @@ function PlaylistTile({playlist,onOpen,onPlay}){
 const PAGE=12
 // Kendi koleksiyonunda: üstte çalma listeleri, altta eklenen şarkılar (arama ve sıralama sayfanın araç çubuğundan gelir).
 // Arkadaş profilinde: liste kartları; birine basınca şarkıları açılır.
-export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:pageSearch='',sort='added_newest',focusItem=null,onListOpen,onNotice,onEdit,onDelete,onSaved,onFavorite,favoriteBusy=false}){
+export default function MusicLibrary({actions,userId,ownItems,songs:ownSongs,search:pageSearch='',sort='added_newest',focusItem=null,onListOpen,onNotice,onEdit,onDelete,onSaved,onFavorite,favoriteBusy=false}){
  const own=!userId,lock=useRef(false),coverInput=useRef(null)
  const [lists,setLists]=useState([]),[selected,setSelected]=useState(null),[current,setCurrent]=useState(null),[songs,setSongs]=useState([])
  const [attempt,setAttempt]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false)
@@ -92,6 +92,8 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
  },[picker,lists])
  function refresh(){setAttempt(v=>v+1)}
  async function act(task){if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await task();refresh()}catch(err){setError(err.message);if(err.status===409)refresh()}finally{lock.current=false;setBusy(false)}}
+ // "Yeni liste" butonu araç çubuğunda, Sırala'nın yanındadır.
+ useImperativeHandle(actions,()=>({newList:()=>openEditor(null)}))
  function openEditor(p){setError('');setName(p?.name||'');setDescription(p?.description||'');setEditor(p||{});setChoosingSongs(false);setDeleting(false);setNewCover(null)}
  function openPicker(item){setError('');setPickerWarning('');setPickerSongs(Object.fromEntries(lists.filter(p=>!p.song_count).map(p=>[p.id,[]])));setPicker(item)}
  async function save(e){e.preventDefault();await act(async()=>{const data=await write(editor.id?'edit':'create',{...(editor.id?{id:editor.id,revision:current?.revision||editor.revision}:{}),name,description})
@@ -114,7 +116,7 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
  return <section className="independent-playlists" aria-label={t('Müzik koleksiyonu')}>
   {error&&!editor&&!picker&&<p role="alert" className="auth-error">{error} <button type="button" className="btn-cancel" onClick={refresh}>{t('Yenile')}</button></p>}
   {own&&!selected&&<>
-   <div className="playlist-section-head"><h2 className="library-section-title">{t('Çalma listeleri')}</h2><button type="button" className="playlist-create" onClick={()=>openEditor(null)}><Plus aria-hidden="true"/>{t('Yeni liste')}</button></div>
+   <h2 className="library-section-title">{t('Çalma listeleri')}</h2>
    {!loading&&!lists.length&&<p className="playlist-hint">{t('Şarkılarını listelerde toplayabilirsin.')}</p>}
    <div className="playlist-row">
     {loading&&!lists.length&&<p role="status">{t('Listeler yükleniyor…')}</p>}

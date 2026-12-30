@@ -88,7 +88,7 @@ function CollectionApp() {
   const [updating, setUpdating] = useState(null)
   const [playing,setPlaying] = useState(null)
   const favoriteLock=useRef(false)
-  const [favoriteBusy,setFavoriteBusy]=useState(false),[notice,setNotice]=useState(null),[listOpen,setListOpen]=useState(false)
+  const [favoriteBusy,setFavoriteBusy]=useState(false),[notice,setNotice]=useState(null),[listOpen,setListOpen]=useState(false),musicLibrary=useRef(null)
   // Sonuç bulunulan ekranda kısa bildirimle söylenir. Favori seçme penceresi (quiet) hatayı kendi içinde gösterir.
   async function favorite(item,enabled,quiet=false){
     if(favoriteLock.current)return {ok:false,message:''}
@@ -267,13 +267,14 @@ function CollectionApp() {
     <section className="workspace-library" hidden={page !== 'collection'} aria-label={t('Koleksiyonum')} data-type={tab.type}>
     {/* Çalma listesi açıkken araç çubuğu gizlenir; ekranda yalnızca liste kalır. */}
     {!(category === 'muzik' && listOpen) && <FilterBar category={category} counts={statusCounts} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort}
+      onNewList={!loading && !error ? () => musicLibrary.current?.newList() : undefined}
       onNew={!loading && !error ? () => setEditor({ category, item: null }) : undefined}
       tabs={<div className="type-tabs" role="group" aria-label={t('İçerik türü')}>{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} data-type={value.type} className="type-tab" aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>
         <span>{TAB_NAMES[key]}</span><span className="type-tab-count">{items.filter(item => item.category === key).length}</span>
       </button>)}</div>} />}
     <div className="main">
     {loading ? <p role="status">{t('Koleksiyon yükleniyor…')}</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>{t('Tekrar dene')}</button>}</div>
-    : category === 'muzik' ? <MusicLibrary onListOpen={setListOpen} onNotice={setNotice} ownItems={items} songs={visible} search={search} focusItem={ownFocus?.id} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
+    : category === 'muzik' ? <MusicLibrary actions={musicLibrary} onListOpen={setListOpen} onNotice={setNotice} ownItems={items} songs={visible} search={search} focusItem={ownFocus?.id} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
     : <>
       <div className="items-grid">{shown.map(item => <CollectionCard key={item.id} item={item} sort={sort} engagement={engagement}
         menu={{ onFavorite: favorite, favoriteBusy, onFinish: () => setFinishing(item), onEdit: () => setEditor({ category: item.category, item }), onDelete: () => setDeleting(item) }}

@@ -1,6 +1,8 @@
 // Giriş yapmadan açılan sayfalar: Hakkında, Sık sorulan sorular, Gizlilik; ayrıca site haritası ve robots.txt.
 // Metinler sayfayla birlikte sunucudan gelir (arama motorları okuyabilsin). İngilizcesi aynı adreste ?dil=en ile açılır.
+// Giriş yapmış kişi aynı metni üye görünümüyle görür: üstte "Ana sayfaya dön", altta ana sayfadaki sade alt bilgi.
 // Alt bilgi (footer) karşılama sayfasında da kullanılır: auth.html içindeki __FOOTER__ yerine konur.
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { noteError } from './errorLog.js'
 
@@ -11,11 +13,19 @@ const mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`
 
 const FOOT = {
   tr: { about: 'Kitaplarını, filmlerini, dizilerini ve müziklerini kaydettiğin, puanladığın ve arkadaşlarınla paylaştığın ücretsiz koleksiyon sitesi.',
-    site: 'Koleksiyonum', features: 'Neler yapabilirsin?', join: 'Hesap oluştur', login: 'Giriş yap', help: 'Yardım', aboutLink: 'Hakkında', faq: 'Sık sorulan sorular',
+    site: 'Koleksiyonum', features: 'Neler yapabilirsin?', join: 'Hesap oluştur', login: 'Giriş yap', back: 'Ana sayfaya dön', privacyShort: 'Gizlilik', help: 'Yardım', aboutLink: 'Hakkında', faq: 'Sık sorulan sorular',
     contact: 'İletişim', legal: 'Yasal', privacy: 'Gizlilik politikası', sources: 'Kaynaklar', tmdb: 'Film ve dizi bilgileri TMDB’den sağlanır.', music: 'Müzik bilgileri:', covers: 'Kapaklar:', video: 'Video araması ve oynatma: YouTube.' },
   en: { about: 'A free site where you save and rate your books, films, series and music, and share them with friends.',
-    site: 'Koleksiyonum', features: 'What can you do?', join: 'Create account', login: 'Sign in', help: 'Help', aboutLink: 'About', faq: 'Frequently asked questions',
+    site: 'Koleksiyonum', features: 'What can you do?', join: 'Create account', login: 'Sign in', back: 'Back to home', privacyShort: 'Privacy', help: 'Help', aboutLink: 'About', faq: 'Frequently asked questions',
     contact: 'Contact', legal: 'Legal', privacy: 'Privacy policy', sources: 'Sources', tmdb: 'Film and series information comes from TMDB.', music: 'Music information:', covers: 'Covers:', video: 'Video search and playback: YouTube.' },
+}
+
+const sourcesBox = x => `<details class="sources"><summary>${x.sources}${icon('<path d="m6 9 6 6 6-6"/>')}</summary><div class="sources-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src="/collection-app/assets/tmdb.svg" alt="TMDB" width="80" height="32"></a><p>${x.tmdb}</p><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p><span>${x.music}</span> <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a></p><p><span>${x.covers}</span> <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a></p><p>${x.video}</p></div></details>`
+
+/** Giriş yapmış kişinin alt bilgisi: uygulamanın ana sayfasındakiyle aynı bağlantılar. */
+function memberFooter(lang) {
+  const x = FOOT[lang], query = lang === 'en' ? '?dil=en' : ''
+  return `<footer class="wrap"><div class="site-foot is-member"><div class="site-foot-end"><span>© ${new Date().getFullYear()} koleksiyonum</span><nav class="foot-links" aria-label="${x.help}"><a href="/hakkinda${query}">${x.aboutLink}</a><a href="/sik-sorulan-sorular${query}">${x.help}</a><a href="/gizlilik${query}">${x.privacyShort}</a>${sourcesBox(x)}</nav></div></div></footer>`
 }
 
 /** path boşsa karşılama sayfasının alt bilgisidir: dil düğmesini auth.js çalıştırır. */
@@ -32,7 +42,7 @@ export function siteFooter(lang = 'tr', path = '') {
 <div class="site-foot-links">
 ${list(x.site, [`<a href="${home}#ozellikler">${x.features}</a>`, `<a href="${home}#kayit">${x.join}</a>`, `<a href="${home}#giris">${x.login}</a>`])}
 ${list(x.help, [page('/hakkinda', x.aboutLink), page('/sik-sorulan-sorular', x.faq), page('/hakkinda', x.contact, '#iletisim')])}
-${list(x.legal, [page('/gizlilik', x.privacy), `<details class="sources"><summary>${x.sources}${icon('<path d="m6 9 6 6 6-6"/>')}</summary><div class="sources-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src="/collection-app/assets/tmdb.svg" alt="TMDB" width="80" height="32"></a><p>${x.tmdb}</p><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p><span>${x.music}</span> <a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a></p><p><span>${x.covers}</span> <a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a></p><p>${x.video}</p></div></details>`])}
+${list(x.legal, [page('/gizlilik', x.privacy), sourcesBox(x)])}
 </div></div>
 <div class="site-foot-end"><span>© ${new Date().getFullYear()} koleksiyonum</span>${other}</div>
 </div></footer>`
@@ -99,6 +109,15 @@ let style
 const pageFile = name => readFile(new URL('../pages/' + name, import.meta.url), 'utf8')
 
 export function createPublicPages(pool, { origin }) {
+  const cookieName = new URL(origin).protocol === 'https:' ? '__Host-koleksiyonum_session' : 'koleksiyonum_dev_session'
+  // Oturum sorgusu başarısız olsa da sayfa açılır; yalnızca ziyaretçi görünümüyle.
+  async function signedIn(req) {
+    const cookies = (req.headers.cookie || '').split(';').map(part => part.trim()).filter(part => part.startsWith(cookieName + '='))
+    const token = cookies.length === 1 ? cookies[0].slice(cookieName.length + 1) : ''
+    if (!/^[a-f0-9]{64}$/.test(token)) return false
+    try { return (await pool.query('SELECT * FROM accounts.session_user($1)', [createHash('sha256').update(token).digest('hex')])).rows.length > 0 }
+    catch (error) { noteError(error); return false }
+  }
   async function content(path, lang) {
     const page = PAGES[path][lang]
     if (page.faq) return { html: page.faq.map(([question, answer]) => `<section class="faq"><h2>${question}</h2><p>${answer}</p></section>`).join('\n') }
@@ -122,7 +141,7 @@ export function createPublicPages(pool, { origin }) {
     try {
       const lang = new URL(req.url, origin).searchParams.get('dil') === 'en' ? 'en' : 'tr', page = PAGES[path][lang], x = FOOT[lang]
       style ??= (await pageFile('auth.html')).match(/<style>[\s\S]*?<\/style>/)[0]
-      const { html, card, lang: textLang } = await content(path, lang), url = `${origin}${path}${lang === 'en' ? '?dil=en' : ''}`
+      const [{ html, card, lang: textLang }, member] = await Promise.all([content(path, lang), signedIn(req)]), url = `${origin}${path}${lang === 'en' ? '?dil=en' : ''}`
       res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
       send('text/html', `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${page.title} · Koleksiyonum</title>
@@ -133,11 +152,11 @@ export function createPublicPages(pool, { origin }) {
 <script src="/site.js"></script>
 ${style}</head>
 <body>
-<header class="wrap landing-head"><a class="brand" href="/auth">koleksiyonum<span>.</span></a><nav aria-label="${lang === 'en' ? 'Account' : 'Hesap'}"><a class="button" href="/auth#giris">${x.login}</a></nav></header>
+<header class="wrap landing-head"><a class="brand" href="${member ? '/collection-app/' : '/auth'}">koleksiyonum<span>.</span></a><nav aria-label="${lang === 'en' ? 'Account' : 'Hesap'}">${member ? `<a class="button" href="/collection-app/">${icon('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>')}${x.back}</a>` : `<a class="button" href="/auth#giris">${x.login}</a>`}</nav></header>
 <main class="page"><h1>${page.title}</h1>
 ${card ? `<div class="page-card"${textLang ? ` lang="${textLang}"` : ''}>${html}</div>` : html}
 </main>
-${siteFooter(lang, path)}
+${member ? memberFooter(lang) : siteFooter(lang, path)}
 </body></html>`)
     } catch (error) {
       noteError(error)

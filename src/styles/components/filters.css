@@ -1,10 +1,9 @@
 /* Koleksiyonum araç çubuğu: solda tür sekmeleri ve altında arama; sağda Durum + Sırala, altında Yeni ekle.
-   Sağ blok her sekmede aynı genişlikte; Müzikte Durum'un yeri boş kalır, Sırala ve Yeni ekle kaymaz. */
+   Sağ blok her sekmede aynı genişlikte; Müzikte Durum'un yerinde Yeni liste durur, Sırala ve Yeni ekle kaymaz. */
 .library-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tabs . controls" "search . add"; align-items: start; gap: var(--space-3); margin-bottom: var(--space-5); }
 .library-toolbar > .type-tabs { grid-area: tabs; justify-self: start; }
 .library-search { grid-area: search; min-width: 0; }
 .library-controls { grid-area: controls; display: grid; grid-template-columns: repeat(2, 196px); gap: var(--space-3); }
-.library-controls.is-single > .menu-select { grid-column: 2; }
 :is(.library-search, .toolbar-search, .friend-search, .workspace-search) input { height: var(--control-h); border-color: transparent; background: var(--surface); }
 .toolbar .select-field select { border-color: transparent; background: var(--surface); }
 .library-add { grid-area: add; justify-self: end; justify-content: center; min-width: 196px; height: var(--control-h); }
@@ -22,6 +21,9 @@
 .menu-select-button:hover { background: var(--surface-2); }
 .menu-select-button strong { font-weight: 600; }
 .menu-select-button .lucide { width: 14px; height: 14px; margin-left: auto; transition: transform var(--dur) var(--ease); }
+/* Müzikte Sırala'nın yanındaki "Yeni liste" */
+.library-new-list { justify-content: center; padding: 0 var(--space-4); font-weight: 600; }
+.library-new-list .lucide { width: 16px; height: 16px; margin: 0; }
 .menu-select-button[aria-expanded="true"] .lucide { transform: rotate(180deg); }
 .menu-select-label { color: var(--text-muted); }
 .menu-select-panel { position: absolute; z-index: 8; top: calc(100% + var(--space-2)); left: 0; display: grid; min-width: 100%; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: var(--space-1); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); animation: rise-in var(--dur) var(--ease); }
@@ -54,8 +56,6 @@
   .library-toolbar > .type-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
   .library-toolbar .type-tab { justify-content: center; gap: var(--space-1); min-width: 0; padding: 0 var(--space-1); }
   .library-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .library-controls.is-single { grid-template-columns: auto; justify-self: start; }
-  .library-controls.is-single > .menu-select { grid-column: auto; }
 }
 /* Çok dar ekranda sekme adları sığsın diye sayılar gizlenir */
 @media (max-width: 360px) { .library-toolbar .type-tab-count { display: none; } }

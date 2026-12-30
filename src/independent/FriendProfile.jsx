@@ -132,10 +132,11 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
           {relationship === 'none' && <button type="button" className="btn-add" disabled={busy} onClick={() => act('request')}><UserPlus aria-hidden="true" />{t('Arkadaş ekle')}</button>}
           {relationship === 'outgoing' && <button type="button" className="btn-cancel" disabled={busy} onClick={() => act('remove')}><Clock aria-hidden="true" />{t('İsteği geri çek')}</button>}
           {relationship === 'incoming' && <button type="button" className="btn-add" disabled={busy} onClick={() => act('accept')}><Check aria-hidden="true" />{t('İsteği kabul et')}</button>}
-          <button type="button" className="icon-button friend-more" disabled={busy} aria-label={t('{name} için seçenekler', { name })} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreHorizontal aria-hidden="true" /></button>
-          {menu && <div className="friend-menu" role="menu">
-              <button type="button" role="menuitem" onClick={() => { setMenu(false); setInfo(true) }}><Info aria-hidden="true" />{t('Bilgi')}</button>
-              {removeText && <button type="button" role="menuitem" className="discover-remove" onClick={() => { setMenu(false); setActionError(''); setConfirm(removeText) }}><UserMinus aria-hidden="true" />{removeText[0]}</button>}
+          {removeText && <button type="button" className="icon-button friend-more" disabled={busy} aria-label={t('{name} için seçenekler', { name })} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreHorizontal aria-hidden="true" /></button>}
+          {menu && removeText && <div className="friend-menu" role="menu">
+              {/* Bilgi yalnızca arkadaşlarda */}
+              {relationship === 'accepted' && <button type="button" role="menuitem" onClick={() => { setMenu(false); setInfo(true) }}><Info aria-hidden="true" />{t('Bilgi')}</button>}
+              <button type="button" role="menuitem" className="discover-remove" onClick={() => { setMenu(false); setActionError(''); setConfirm(removeText) }}><UserMinus aria-hidden="true" />{removeText[0]}</button>
           </div>}
         </div>
       </div>

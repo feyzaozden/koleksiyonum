@@ -33,6 +33,10 @@ test('public pages open without signing in, in both languages, and are listed in
     if (appStatus === 200) assert.ok(appPage.includes(`property="og:image" content="${origin}/collection-app/assets/paylasim.png"`) && appPage.includes('property="og:title"') && appPage.includes('id="root"'))
     assert.equal((await get('/hakkinda', { method: 'POST' }))[0], 405)
     assert.equal((await get('/hakkinda', { method: 'HEAD' }))[0], 200)
+    // Giriş yapmış kişi üye görünümünü görür; geçersiz çerez ziyaretçi sayılır.
+    const member = (await get('/hakkinda', { headers: { cookie: '__Host-koleksiyonum_session=' + 'a'.repeat(64) } }))[1]
+    assert.ok(member.includes('Ana sayfaya dön') && member.includes('href="/collection-app/"') && !member.includes('Giriş yap<') && !member.includes('Hesap oluştur'))
+    assert.ok((await get('/hakkinda', { headers: { cookie: '__Host-koleksiyonum_session=x' } }))[1].includes('Giriş yap<'))
     down = true
     assert.equal((await get('/gizlilik'))[0], 503); assert.equal((await get('/hakkinda'))[0], 200)
   } finally { await new Promise(resolve => app.close(resolve)) }
