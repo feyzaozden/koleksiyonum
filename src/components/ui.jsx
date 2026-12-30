@@ -1,6 +1,6 @@
 // Ortak arayüz parçaları: tüm sayfalar aynı çip, rozet, arama, seçim kutusu ve kapak görünümünü kullanır.
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, CircleCheck, Search, Star, X } from 'lucide-react'
+import { ChevronDown, CircleAlert, CircleCheck, Search, Star, X } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { formatDate, formatFullDate, formatRating } from '../utils/format'
 import { coverTone } from '../utils/cover'
@@ -73,6 +73,23 @@ export function ItemCover({ item, className = '', alt = '' }) {
       ? <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
       : <span className="item-cover-text" aria-hidden="true"><strong>{item.title}</strong>{item.creator && <small>{item.creator}</small>}</span>}
   </span>
+}
+
+/** Kısa bildirim: bulunduğun ekranın altında çıkar, birkaç saniye sonra kendiliğinden kapanır. notice: { text, error }. */
+export function Toast({ notice, onClose }) {
+  const close = useRef(onClose)
+  close.current = onClose
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => close.current(), notice.error ? 6000 : 3500)
+    return () => clearTimeout(timer)
+  }, [notice])
+  if (!notice) return null
+  return <div className="toast" role={notice.error ? 'alert' : 'status'}>
+    {notice.error ? <CircleAlert aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}
+    <span>{notice.text}</span>
+    <button type="button" className="toast-close" aria-label={t('Bildirimi kapat')} onClick={onClose}><X aria-hidden="true" /></button>
+  </div>
 }
 
 /** Fotoğraf yoksa baş harfli daire. */

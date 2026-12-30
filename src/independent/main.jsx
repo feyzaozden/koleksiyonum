@@ -14,7 +14,7 @@ import UpNext from './UpNext'
 import CollectionCard from '../components/CollectionCard'
 import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
-import { Avatar, LoadMore } from '../components/ui'
+import { Avatar, LoadMore, Toast } from '../components/ui'
 import { ArrowLeft, ChevronDown, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
 import { focusCard } from '../utils/focusCard'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem, linkCatalogItem, setBookCover } from './client'
@@ -88,12 +88,13 @@ function CollectionApp() {
   const [updating, setUpdating] = useState(null)
   const [playing,setPlaying] = useState(null)
   const favoriteLock=useRef(false)
-  const [favoriteBusy,setFavoriteBusy]=useState(false),[favoriteError,setFavoriteError]=useState('')
-  async function favorite(item,enabled){
-    if(favoriteLock.current)return false
-    favoriteLock.current=true;setFavoriteBusy(true);setFavoriteError('')
-    try{const data=await request('/api/collection/favorites/'+(enabled?'add':'remove'),undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item_id:String(item.id)})});setItems(previous=>previous.map(entry=>String(entry.id)===String(data.item.id)?data.item:entry));return true}
-    catch(err){setFavoriteError(err.message);return false}
+  const [favoriteBusy,setFavoriteBusy]=useState(false),[notice,setNotice]=useState(null),[listOpen,setListOpen]=useState(false)
+  // Sonuç bulunulan ekranda kısa bildirimle söylenir. Favori seçme penceresi (quiet) hatayı kendi içinde gösterir.
+  async function favorite(item,enabled,quiet=false){
+    if(favoriteLock.current)return {ok:false,message:''}
+    favoriteLock.current=true;setFavoriteBusy(true);setNotice(null)
+    try{const data=await request('/api/collection/favorites/'+(enabled?'add':'remove'),undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item_id:String(item.id)})});setItems(previous=>previous.map(entry=>String(entry.id)===String(data.item.id)?data.item:entry));setNotice({text:t(enabled?'“{title}” favorilerine eklendi.':'“{title}” favorilerinden çıkarıldı.',{title:item.title})});return {ok:true}}
+    catch(err){if(!quiet)setNotice({text:err.message,error:true});return {ok:false,message:err.message}}
     finally{favoriteLock.current=false;setFavoriteBusy(false)}
   }
   const notifications = useNotificationCount(Boolean(user))
@@ -227,7 +228,7 @@ function CollectionApp() {
           location.hash = 'koleksiyonum'
         }}>
           <Search aria-hidden="true" className="search-field-icon" />
-          <input type="search" aria-label={t('Koleksiyonunda ara')} placeholder={t('Koleksiyonunda ara…')} value={topSearch} onChange={event => setTopSearch(event.target.value)} />
+          <input type="search" aria-label={t('Koleksiyonunda ara')} placeholder={window.matchMedia('(max-width: 760px)').matches ? t('Ara…') : t('Koleksiyonunda ara…')} value={topSearch} onChange={event => setTopSearch(event.target.value)} />
           {topSearch && <button type="button" className="search-field-clear" aria-label={t('Aramayı temizle')} onClick={event => {
             setTopSearch('')
             setSearch('')
@@ -256,7 +257,7 @@ function CollectionApp() {
         setSearch(item.title)
         location.hash = 'koleksiyonum'
       }} />}
-      {user && !loading && !error && <Favorites items={items} onItemSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} onFavorite={favorite} busy={favoriteBusy} error={favoriteError} />}
+      {user && !loading && !error && <Favorites items={items} onItemSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} onFavorite={favorite} busy={favoriteBusy} />}
       {!loading && !error && <div className="home-row">
         <MonthlyActivity collectionItems={items.filter(item => item.category !== 'muzik')} />
         {user && <FriendsTile onOpenPanel={() => setFriendsOpen(true)} onFriend={openFriend} />}
@@ -264,14 +265,15 @@ function CollectionApp() {
       {user && !loading && !error && <UpNext items={items} primary={!latestLetter || Boolean(latestLetter.opened_at)} onOpen={item => { location.hash = 'koleksiyonum/' + item.id }} onContinue={setUpdating} />}
     </section>}
     <section className="workspace-library" hidden={page !== 'collection'} aria-label={t('Koleksiyonum')} data-type={tab.type}>
-    <FilterBar category={category} counts={statusCounts} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort}
+    {/* Çalma listesi açıkken araç çubuğu gizlenir; ekranda yalnızca liste kalır. */}
+    {!(category === 'muzik' && listOpen) && <FilterBar category={category} counts={statusCounts} search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} sort={sort} onSortChange={setSort}
       onNew={!loading && !error ? () => setEditor({ category, item: null }) : undefined}
       tabs={<div className="type-tabs" role="group" aria-label={t('İçerik türü')}>{Object.entries(TABS).map(([key, value]) => <button type="button" key={key} data-type={value.type} className="type-tab" aria-pressed={category === key} onClick={() => { setCategory(key); setStatusFilter('tumu') }}>
         <span>{TAB_NAMES[key]}</span><span className="type-tab-count">{items.filter(item => item.category === key).length}</span>
-      </button>)}</div>} />
+      </button>)}</div>} />}
     <div className="main">
     {loading ? <p role="status">{t('Koleksiyon yükleniyor…')}</p> : error ? <div role="alert"><p>{error.message}</p>{error.status === 401 ? <a href="/auth#giris">{t('Giriş yap')}</a> : <button type="button" className="btn-cancel" onClick={() => setAttempt(value => value + 1)}>{t('Tekrar dene')}</button>}</div>
-    : category === 'muzik' ? <MusicLibrary ownItems={items} songs={visible} search={search} focusItem={ownFocus?.id} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
+    : category === 'muzik' ? <MusicLibrary onListOpen={setListOpen} onNotice={setNotice} ownItems={items} songs={visible} search={search} focusItem={ownFocus?.id} onFavorite={favorite} favoriteBusy={favoriteBusy} onEdit={item => setEditor({ category: 'muzik', item })} onDelete={setDeleting} onSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} />
     : <>
       <div className="items-grid">{shown.map(item => <CollectionCard key={item.id} item={item} sort={sort} engagement={engagement}
         menu={{ onFavorite: favorite, favoriteBusy, onFinish: () => setFinishing(item), onEdit: () => setEditor({ category: item.category, item }), onDelete: () => setDeleting(item) }}
@@ -299,6 +301,7 @@ function CollectionApp() {
     {playing&&<MusicPlayer item={playing} onClose={()=>setPlaying(null)} onSaved={saved=>setItems(previous=>previous.map(item=>item.id===saved.id?saved:item))}/>}
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
     {updating && <ProgressDialog item={updating} onClose={() => setUpdating(null)} onSave={(id, patch) => progress(id, patch, updating)} />}
+    <Toast notice={notice} onClose={() => setNotice(null)} />
     {page === 'privacy' && <PolicyPage />}
     {page === 'home' && <footer className="app-footer workspace-footer"><p>© {new Date().getFullYear()} koleksiyonum</p><nav className="workspace-footer-links" aria-label={t('Alt bilgi')}><a className="workspace-footer-policy" href={'/hakkinda' + (lang === 'en' ? '?dil=en' : '')}>{t('Hakkında')}</a><a className="workspace-footer-policy" href={'/sik-sorulan-sorular' + (lang === 'en' ? '?dil=en' : '')}>{t('Yardım')}</a><a className="workspace-footer-policy" href="#gizlilik-politikasi">{t('Gizlilik')}</a><details className="app-footer-credits"><summary>{t('Kaynaklar')}<ChevronDown size={14} aria-hidden="true" /></summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>{t('Film ve dizi bilgileri TMDB’den sağlanır.')}</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>{t('Müzik bilgileri:')}{' '}<a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>{t('. Kapaklar:')}{' '}<a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>{t('. Video araması ve oynatma: YouTube.')}</p></div></details></nav></footer>}
   </main>

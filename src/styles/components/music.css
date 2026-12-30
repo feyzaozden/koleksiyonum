@@ -38,46 +38,53 @@
 .music-player-chooser small { color: var(--text-muted); font-size: var(--text-xs); }
 .independent-music-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 
-/* Çalma listesi sayfası araç satırı */
-.independent-music-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
-.independent-music-toolbar .btn-cancel { background: var(--surface); }
-
-/* Kendi müziğim: yatay liste kutuları + kesik çizgili "oluştur" kutusu */
-.playlist-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: var(--space-3); }
-.playlist-tile { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-radius: var(--radius-lg); background: var(--surface); }
-.playlist-open { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: 0; border: 0; background: none; color: var(--text); text-align: left; }
+/* Çalma listeleri: kare kapaklı kutular. Telefonda yana kayan tek sıra; altındaki şarkı kartlarından biçimiyle ayrılır. */
+.playlist-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.playlist-section-head .library-section-title { margin: 0; }
+.playlist-create { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--pill-h); padding: 0 var(--space-3) 0 var(--space-2); border: 0; border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: var(--text-sm); font-weight: 600; transition: background var(--dur) var(--ease); }
+.playlist-create:hover { background: var(--accent-soft); }
+.playlist-create .lucide { width: 16px; height: 16px; }
+.playlist-hint { color: var(--text-muted); font-size: var(--text-sm); }
+.playlist-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4) var(--space-3); }
+.playlist-tile { position: relative; min-width: 0; max-width: 220px; }
+.playlist-open { display: grid; gap: var(--space-2); width: 100%; min-width: 0; padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); text-align: left; }
 .playlist-open:hover strong { text-decoration: underline; }
-.playlist-tile .playlist-cover { flex: none; width: 56px; aspect-ratio: 1; border-radius: var(--radius-md); }
 .playlist-text { display: grid; min-width: 0; }
 .playlist-text strong { font-size: var(--text-sm); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .playlist-text small { color: var(--text-muted); font-size: var(--text-xs); }
-.playlist-play { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--text-on-accent); }
-.playlist-play:hover:not(:disabled) { background: var(--accent-hover); }
-.playlist-play:disabled { opacity: .35; }
+/* Dinle: kapağın sağ üst köşesinde */
+.playlist-play { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); box-shadow: var(--shadow-soft); transition: transform var(--dur) var(--ease); }
+.playlist-play:hover { transform: scale(1.06); }
 .playlist-play .lucide { width: 14px; height: 14px; fill: currentColor; }
-.playlist-create { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 72px; border: 1.5px dashed var(--line-dashed); border-radius: var(--radius-lg); background: transparent; color: var(--text); font-size: var(--text-sm); font-weight: 600; }
-.playlist-create:hover { background: var(--surface); }
-.playlist-create .lucide { width: 16px; height: 16px; }
-
-/* Arkadaş profilindeki liste kartları */
-.playlist-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: var(--space-3); }
-.playlist-card { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3); border: 0; border-radius: var(--radius-lg); background: var(--surface); text-align: left; }
-.playlist-card:hover strong { text-decoration: underline; }
 .playlist-cover { display: grid; place-items: center; aspect-ratio: 1; width: 100%; overflow: hidden; border-radius: var(--radius-md); background: var(--cover-4); color: var(--text-on-dark); }
 .playlist-cover .lucide { width: 40%; height: 40%; }
 .playlist-cover img { width: 100%; height: 100%; object-fit: cover; }
-.playlist-card strong { overflow-wrap: anywhere; }
-.playlist-card small, .playlist-card p { color: var(--text-muted); font-size: var(--text-sm); }
-.playlist-card p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.independent-playlist-description { margin: calc(var(--space-2) * -1) 0 var(--space-3); color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
-.independent-playlist-search { max-width: 320px; margin-bottom: var(--space-4); }
+.independent-playlist-description { color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .playlist-empty { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
-.playlist-header { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface); }
-.playlist-header .playlist-cover { flex: none; width: 72px; height: 72px; border-radius: var(--radius-md); }
-.playlist-header-info { display: grid; gap: var(--space-1); min-width: 0; }
-.playlist-header-info h2 { margin: 0; font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.playlist-header-info small { color: var(--text-muted); font-size: var(--text-xs); }
-.playlist-header-info .independent-playlist-description { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
+.playlist-empty > p + .btn-cancel { margin-top: var(--space-3); }
+
+/* Açık çalma listesi: geri, kapak + ad + Dinle, altında tek kutuda şarkı satırları */
+.playlist-back { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--pill-h); margin-bottom: var(--space-2); padding: 0; border: 0; background: none; color: var(--text-muted); font-size: var(--text-sm); font-weight: 600; }
+.playlist-back:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.playlist-back .lucide { width: 16px; height: 16px; }
+.playlist-header { display: flex; align-items: center; gap: var(--space-5); margin-bottom: var(--space-5); }
+.playlist-header .playlist-cover { flex: none; width: 128px; border-radius: var(--radius-lg); }
+.playlist-header-info { flex: 1; display: grid; gap: var(--space-1); min-width: 0; }
+.playlist-header-info h2 { margin: 0; font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.playlist-header-info small, .playlist-header-info .independent-playlist-description { color: var(--text-muted); font-size: var(--text-sm); }
+.playlist-header-actions { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+.playlist-header-actions .btn-add .lucide { fill: currentColor; }
+.playlist-header-actions .icon-button { background: var(--surface); }
+.playlist-songs { display: grid; margin: 0; padding: var(--space-2); border-radius: var(--radius-lg); background: var(--surface); list-style: none; }
+.playlist-songs > li { display: flex; align-items: center; min-width: 0; padding-right: var(--space-2); border-radius: var(--radius-md); }
+.playlist-songs > li:hover { background: var(--surface-2); }
+.playlist-song { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: none; color: var(--text); text-align: left; }
+.playlist-song .playlist-song-info { flex: 1; }
+.playlist-song .rating { flex: none; font-size: var(--text-xs); }
+.playlist-song-cover { position: relative; display: grid; flex: none; }
+.playlist-song-cover .music-cover { width: 48px; height: 48px; border-radius: var(--radius-sm); }
+.playlist-song-cover > .lucide { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; padding: 5px; border-radius: 50%; background: var(--surface); color: var(--text); fill: currentColor; box-shadow: var(--shadow-soft); }
+.playlist-songs .item-overflow-toggle { margin: 0; }
 
 /* Listeyi düzenle ve Çalma listesine ekle pencereleri */
 .playlist-cover-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--surface-2); }
@@ -130,6 +137,13 @@
 .playlist-picker-empty .btn-cancel:hover:not(:disabled) { background: var(--accent-soft); }
 
 @media (max-width: 760px) {
+  .playlist-row { display: flex; gap: var(--space-3); margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
+  .playlist-row::-webkit-scrollbar { display: none; }
+  .playlist-tile { flex: none; width: 128px; scroll-snap-align: start; }
+  .playlist-header { flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4); }
+  .playlist-header .playlist-cover { width: 96px; }
+  .playlist-header-actions { width: 100%; }
+  .playlist-header-actions .btn-add { flex: 1; }
   .music-player { inset: auto var(--space-3) var(--space-3); }
 }
 @media (max-width: 600px) {

@@ -37,6 +37,7 @@ test('privacy, friendship direction, revocation and visitor access are enforced 
     const people=(await (await call('search',{q:'SOCIAL'})).json()).people
     assert.equal(people.length,2); assert.ok(!('email' in people[0])); assert.ok(!('bio' in people[0]))
     const hidden=await (await call('profile',{user_id:ids[1]})).json()
+    assert.ok(hidden.joined_at); assert.equal(hidden.friends_since,null)
     assert.equal(hidden.can_view,false); assert.equal(hidden.bio,null); assert.equal(hidden.has_photo,false)
     assert.equal((await call('items',{user_id:ids[1]})).status,403)
     assert.equal((await call('photo',{user_id:ids[1]})).status,403)
@@ -47,6 +48,7 @@ test('privacy, friendship direction, revocation and visitor access are enforced 
     assert.equal((await call('accept',{user_id:ids[0]},2)).status,409)
     assert.equal((await call('accept',{user_id:ids[0]},1)).status,200)
     assert.equal(await relation(0,1),'accepted'); assert.equal(await relation(1,0),'accepted')
+    assert.ok((await (await call('profile',{user_id:ids[1]})).json()).friends_since)
     assert.equal((await (await call('items',{user_id:ids[1]})).json()).items[0].title,'Private book')
     assert.equal((await call('photo',{user_id:ids[1]})).status,200)
     assert.equal((await call('items',{user_id:ids[1]},2)).status,403)

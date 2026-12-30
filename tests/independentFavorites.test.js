@@ -62,6 +62,14 @@ test('favorites enforce four per owner, idempotence, session/CSRF, ownership and
   assert.equal((await db.query('SELECT count(*)::int AS n FROM collection.items WHERE user_id=$1',[ids[0]])).rows[0].n,5)
   await db.query('DELETE FROM collection.items WHERE id=$1',[(await call('list')).items[0].id])
   await db.exec('SET ROLE collection_app');assert.equal((await call('list')).items.length,3)
+  // Aynı film iki dildeki adıyla kayıtlıysa, yer varken bile iki kez favori olamaz.
+  await db.exec('RESET ROLE')
+  const shown=(await db.query('SELECT id,category,title,year FROM collection.items WHERE user_id=$1 AND featured_at IS NOT NULL LIMIT 1',[ids[0]])).rows[0]
+  const twin=(await db.query("INSERT INTO collection.items(user_id,category,title,status) VALUES($1,$2,'Other language title','bitti') RETURNING id,category,title,year",[ids[0],shown.category])).rows[0]
+  for(const i of [shown,twin]) await db.query('INSERT INTO collection.catalog_matches(item_id,category,title,year,tmdb) VALUES($1,$2,$3,$4,603)',[i.id,i.category,i.title,i.year])
+  await db.exec('SET ROLE collection_app')
+  const duplicate=await call('add',{item_id:String(twin.id)})
+  assert.equal(duplicate.status,409);assert.match(duplicate.error,/zaten favorilerinde/)
   await db.exec('RESET ROLE');await db.query('UPDATE accounts.users SET disabled_at=now() WHERE id=$1',[ids[0]]);await db.exec('SET ROLE collection_app')
   assert.equal((await call('list')).status,401)
  }finally{if(app){app.closeAllConnections();await new Promise(resolve=>app.close(resolve))}await db.close()}

@@ -77,13 +77,13 @@ export function resolveSortFor(category, sort) {
 export default function FilterBar({ tabs, search, onSearchChange, statusFilter, onStatusFilterChange, sort, onSortChange, category, counts, onNew }) {
   const music = category === 'muzik'
   const statuses = [['tumu', t('Tümü')], ...Object.entries(TABS[category].statusLabels)].map(([value, label]) => ({ value, label, count: counts?.[value] }))
-  return <div className="library-toolbar" role="group" aria-label={t('Koleksiyon arama ve filtreleri')}>
+  return <div className={'library-toolbar' + (music ? ' is-music' : '')} role="group" aria-label={t('Koleksiyon arama ve filtreleri')}>
     {tabs}
     <SearchField className="library-search" value={search} onChange={onSearchChange} label={SEARCH_LABELS[category]} placeholder={SEARCH_LABELS[category]} />
     <div className={'library-controls' + (music ? ' is-single' : '')}>
       {!music && <MenuSelect label={t('Durum')} value={statusFilter} options={statuses} onChange={onStatusFilterChange} />}
       <MenuSelect label={t('Sırala')} value={resolveSortFor(category, sort)} options={sortOptionsFor(category)} onChange={onSortChange} />
     </div>
-    {onNew && <button type="button" className="btn-add library-add" onClick={onNew}><Plus aria-hidden="true" />{t('Yeni ekle')}</button>}
+    {onNew && <button type="button" className="btn-add library-add" onClick={onNew}><Plus aria-hidden="true" /><span>{t('Yeni ekle')}</span></button>}
   </div>
 }

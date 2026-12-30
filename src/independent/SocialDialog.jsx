@@ -90,7 +90,7 @@ export default function SocialDialog() {
         <span className="discover-identity"><strong>{person.display_name || person.username}</strong><span>@{person.username}</span></span>
       </button>
       <div className="social-actions" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setMenu(null) }}>
-        {person.relationship==='accepted' ? <span className="friend-badge"><Check aria-hidden="true" />{t('Arkadaş')}</span>
+        {person.relationship==='accepted' ? null
           : person.relationship==='outgoing' ? <span className="status-badge is-bekliyor">{t('İstek gönderildi')}</span>
           : <button type="button" className="btn-cancel" disabled={busy} onClick={() => act(person.relationship==='incoming'?'accept':'request',person)}>{person.relationship==='incoming' ? <><Check aria-hidden="true" />{t('İsteği kabul et')}</> : <><UserPlus aria-hidden="true" />{t('Arkadaş ekle')}</>}</button>}
         {person.relationship!=='none' && <>

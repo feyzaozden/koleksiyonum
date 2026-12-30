@@ -12,7 +12,8 @@ export function ProgressDialog({ item, finish, onClose, onSave }) {
   const [draft, setDraft] = useState(() => structuredClone(item.progress || {}))
   const [endDate, setEndDate] = useState(displayDate(localToday()))
   const isSeries = item.category === 'dizi'
-  const validation = progressError(draft, item.category)
+  // Bitirirken yalnızca tarih sorulur; kalınan yer "İlerleme ekle" penceresindedir.
+  const validation = finish ? '' : progressError(draft, item.category)
   useEffect(() => {
     const previous = document.activeElement
     const element = dialog.current
@@ -30,11 +31,12 @@ export function ProgressDialog({ item, finish, onClose, onSave }) {
     if (locked.current) return
     locked.current = true; setBusy(true); setError('')
     try {
-      let patch = progressPatch(item, draft)
-      if (finish) {
+      let patch
+      if (!finish) patch = progressPatch(item, draft)
+      else {
         if (!endDate) throw new Error(t('Bitiş tarihini gir.'))
         const dates = datesFromForm({ start_date: displayDate(item.start_date), end_date: endDate })
-        patch = { ...patch, status: 'bitti', end_date: dates.end_date, progress: !isSeries && draft.total ? { ...draft, position: draft.total } : draft }
+        patch = { status: 'bitti', end_date: dates.end_date, ...(!isSeries && draft.total ? { progress: { ...draft, position: draft.total } } : {}) }
       }
       await onSave(item.id, patch)
       onClose()
@@ -46,7 +48,7 @@ export function ProgressDialog({ item, finish, onClose, onSave }) {
       <h2 id="progress-title">{finish ? t('Bitti olarak işaretle') : t('İlerlemeyi güncelle')}</h2>
       <p>{item.title}</p>
       <fieldset disabled={busy}>
-        {isSeries ? (!finish && <>
+        {finish ? null : isSeries ? <>
           <div className="progress-fields">{number('season', t('Bulunduğun sezon'))}{number('position', t('Bulunduğun bölüm'))}</div>
           {number('seasons', t('Toplam sezon'), true)}
           <label className="progress-field">{t('Bu sezonun toplam bölüm sayısı (isteğe bağlı)')}
@@ -61,7 +63,7 @@ export function ProgressDialog({ item, finish, onClose, onSave }) {
           </label>
           <button className="btn-cancel" type="button" disabled={!draft.season || (draft.seasons != null && draft.season >= draft.seasons)}
             onClick={() => setDraft({ ...draft, season: draft.season + 1, position: 1 })}>{t('Sonraki sezona geç')}</button>
-        </>) : <div className="progress-fields">
+        </> : <div className="progress-fields">
           {number('position', item.category === 'kitap' ? t('Kaldığın sayfa') : t('Kaldığın dakika'))}
           {number('total', item.category === 'kitap' ? t('Toplam sayfa') : t('Toplam dakika'), true)}
         </div>}

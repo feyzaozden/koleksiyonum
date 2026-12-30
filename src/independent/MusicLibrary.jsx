@@ -1,8 +1,9 @@
 import { useEffect,useRef,useState } from 'react'
-import { ArrowLeft, Check, ChevronDown, ImageUp, ListMusic, Pencil, Play, Plus, Trash2, X } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, ImageUp, ListMusic, Pause, Pencil, Play, Plus, Trash2, X } from 'lucide-react'
 import CollectionCard from '../components/CollectionCard'
 import DeleteConfirm from '../components/DeleteConfirm'
-import { LoadMore, SearchField } from '../components/ui'
+import { LoadMore, Rating } from '../components/ui'
+import ItemMenu from './ItemMenu'
 import { filterAndSortItems } from '../utils/filterSort'
 import { request } from './client'
 import MusicPlayer from './MusicPlayer'
@@ -15,8 +16,10 @@ const normalize=items=>items.map(item=>({...item,id:item.id_text||String(item.id
 // Sunucu /api/collection/playlists/cover uç noktasında yalnızca id ve revision parametrelerini kabul eder.
 const coverUrl=p=>'/api/collection/playlists/cover?id='+encodeURIComponent(p.id)+'&revision='+encodeURIComponent(p.revision)
 
-function PlaylistCover({playlist}){
- const src=playlist?.has_cover?coverUrl(playlist):null
+// Seçilen kapak kaydedilmeden önce de görünsün diye data adresi olarak okunur (sayfa blob: adreslerine izin vermez).
+const preview=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error(t('Görsel okunamadı. Başka bir dosya seç.')));reader.readAsDataURL(file)})
+function PlaylistCover({playlist,image=null}){
+ const src=image||(playlist?.has_cover?coverUrl(playlist):null)
  const [failed,setFailed]=useState(null)
  return <span className="playlist-cover">{src&&failed!==src?<img src={src} alt="" loading="lazy" onError={()=>setFailed(src)}/>:<ListMusic aria-hidden="true"/>}</span>
 }
@@ -31,25 +34,37 @@ function Dialog({title,onClose,children,busy=false}){
  useEffect(()=>{const el=ref.current,opener=document.activeElement;el.showModal();return()=>{el.close();if(opener?.isConnected)opener.focus({preventScroll:true})}},[])
  return <dialog ref={ref} className="add-item-dialog" onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose()}} onCancel={e=>{e.preventDefault();if(!busy)onClose()}}><div className="add-item-dialog-heading"><h2>{title}</h2><button type="button" className="icon-button" disabled={busy} aria-label={t('Kapat')} onClick={onClose}><X aria-hidden="true"/></button></div>{children}</dialog>
 }
+/** Liste kutusu: kare kapak, altında ad ve şarkı sayısı. Şarkı kartlarından ayırt edilsin diye biçimi farklıdır. */
+function PlaylistTile({playlist,onOpen,onPlay}){
+ return <div className="playlist-tile">
+  <button type="button" className="playlist-open" onClick={onOpen}><PlaylistCover playlist={playlist}/><span className="playlist-text"><strong>{playlist.name}</strong><small>{tn(playlist.song_count,'{n} şarkı',{n:playlist.song_count})}</small></span></button>
+  {playlist.song_count>0&&<button type="button" className="playlist-play" aria-label={t('{name} listesini dinle', { name: playlist.name })} onClick={onPlay}><Play aria-hidden="true"/></button>}
+ </div>
+}
 const PAGE=12
 // Kendi koleksiyonunda: üstte çalma listeleri, altta eklenen şarkılar (arama ve sıralama sayfanın araç çubuğundan gelir).
 // Arkadaş profilinde: liste kartları; birine basınca şarkıları açılır.
-export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:pageSearch='',sort='added_newest',focusItem=null,onEdit,onDelete,onSaved,onFavorite,favoriteBusy=false}){
+export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:pageSearch='',sort='added_newest',focusItem=null,onListOpen,onNotice,onEdit,onDelete,onSaved,onFavorite,favoriteBusy=false}){
  const own=!userId,lock=useRef(false),coverInput=useRef(null)
  const [lists,setLists]=useState([]),[selected,setSelected]=useState(null),[current,setCurrent]=useState(null),[songs,setSongs]=useState([])
  const [attempt,setAttempt]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [editor,setEditor]=useState(null),[name,setName]=useState(''),[description,setDescription]=useState(''),[deleting,setDeleting]=useState(false)
  const [picker,setPicker]=useState(null),[pickerSongs,setPickerSongs]=useState({}),[pickerWarning,setPickerWarning]=useState('')
- const [playing,setPlaying]=useState(null),[search,setSearch]=useState(''),[notice,setNotice]=useState(''),[choosingSongs,setChoosingSongs]=useState(false)
+ const [playing,setPlaying]=useState(null)
+ ,[newCover,setNewCover]=useState(null),[choosingSongs,setChoosingSongs]=useState(false)
  const [pagination,setPagination]=useState({key:'',limit:PAGE})
- const query=(own||!selected?pageSearch:search).trim().toLocaleLowerCase('tr')
- const displayed=own&&!selected?(ownSongs||[]):!selected?filterAndSortItems(songs.map(item=>({...item,category:'muzik'})),{category:'muzik',statusFilter:'tumu',search:pageSearch,sort}):songs.filter(item=>[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(query))
+ const query=(selected?'':pageSearch).trim().toLocaleLowerCase('tr')
+ const displayed=own&&!selected?(ownSongs||[]):!selected?filterAndSortItems(songs.map(item=>({...item,category:'muzik'})),{category:'muzik',statusFilter:'tumu',search:pageSearch,sort}):songs
  const pageKey=`${userId||''}|${selected||''}|${query}|${sort}`
  const baseLimit=pagination.key===pageKey?pagination.limit:PAGE
  const focusIndex=focusItem?displayed.findIndex(item=>String(item.id)===String(focusItem)):-1
  const limit=Math.max(baseLimit,focusIndex>=0?Math.ceil((focusIndex+1)/PAGE)*PAGE:PAGE)
  const shown=displayed.slice(0,limit)
- const engagement=useEngagement(shown)
+ const engagement=useEngagement(selected?[]:shown)
+ const listOpen=useRef(onListOpen);listOpen.current=onListOpen
+ useEffect(()=>{listOpen.current?.(Boolean(selected));return()=>listOpen.current?.(false)},[selected])
+ // Bildirimden ya da yorumdan bir şarkıya gelindiyse açık liste kapanır; şarkı ana listede bulunur.
+ useEffect(()=>{if(focusItem)setSelected(null)},[focusItem])
  useEffect(()=>{
   const controller=new AbortController();setLoading(true);setError('')
   async function load(){try{
@@ -76,27 +91,34 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
   return()=>controller.abort()
  },[picker,lists])
  function refresh(){setAttempt(v=>v+1)}
- async function act(task){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await task();refresh()}catch(err){setError(err.message);if(err.status===409)refresh()}finally{lock.current=false;setBusy(false)}}
- function openEditor(p){setError('');setName(p?.name||'');setDescription(p?.description||'');setEditor(p||{});setChoosingSongs(false);setDeleting(false)}
+ async function act(task){if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await task();refresh()}catch(err){setError(err.message);if(err.status===409)refresh()}finally{lock.current=false;setBusy(false)}}
+ function openEditor(p){setError('');setName(p?.name||'');setDescription(p?.description||'');setEditor(p||{});setChoosingSongs(false);setDeleting(false);setNewCover(null)}
  function openPicker(item){setError('');setPickerWarning('');setPickerSongs(Object.fromEntries(lists.filter(p=>!p.song_count).map(p=>[p.id,[]])));setPicker(item)}
- async function save(e){e.preventDefault();await act(async()=>{const data=await write(editor.id?'edit':'create',{...(editor.id?{id:editor.id,revision:current?.revision||editor.revision}:{}),name,description});setSelected(data.playlist.id);setEditor(null)})}
+ async function save(e){e.preventDefault();await act(async()=>{const data=await write(editor.id?'edit':'create',{...(editor.id?{id:editor.id,revision:current?.revision||editor.revision}:{}),name,description})
+  // Yeni listede seçilen kapak, liste oluşunca yüklenir. Yüklenemezse liste yine de kalır; kapak sonradan eklenebilir.
+  if(!editor.id&&newCover)try{await sendCover(data.playlist,newCover.file)}catch(err){onNotice?.({text:t('Liste oluşturuldu ama kapak eklenemedi: ')+err.message,error:true})}
+  setSelected(data.playlist.id);setEditor(null)})}
+ const sendCover=(playlist,file)=>request(coverUrl(playlist),undefined,{method:'PUT',headers:{'Content-Type':file.type},body:file})
+ function checkCover(file){if(file.size>5242880)throw new Error(t('Kapak en fazla 5 MB olabilir.'));if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error(t('JPG, PNG veya WebP bir görsel seç.'))}
+ async function pickCover(file){
+  if(editor.id)return act(async()=>{checkCover(file);await sendCover(current,file)})
+  setError('');try{checkCover(file);setNewCover({file,url:await preview(file)})}catch(err){setError(err.message)}
+ }
  const membership=(op,item)=>act(()=>write(op,{id:current.id,revision:current.revision,item_id:String(item.id)}))
- async function playList(p){setError('');try{const detail=await read('get',{id:p.id});const queue=normalize(detail.items);if(queue.length)setPlaying({queue});else setNotice(t('Bu listede henüz şarkı yok.'))}catch(err){setError(err.message)}}
+ async function playList(p){setError('');try{const detail=await read('get',{id:p.id});const queue=normalize(detail.items);if(queue.length)setPlaying({queue});}catch(err){setError(err.message)}}
+ const menuFor=item=>({onFavorite,favoriteBusy,onEdit:()=>onEdit(item),onDelete:()=>onDelete(item),onPlaylist:()=>openPicker(item),onRemoveFromPlaylist:current?()=>membership('remove',item):undefined})
  const card=item=><CollectionCard key={item.id} item={item} engagement={engagement} playing={playing?.item?.id===item.id} onPlay={()=>setPlaying({item})}
-  menu={own?{onFavorite,favoriteBusy,onEdit:()=>onEdit(item),onDelete:()=>onDelete(item),onPlaylist:()=>openPicker(item),onRemoveFromPlaylist:current?()=>membership('remove',item):undefined}:undefined}/>
+  menu={own?menuFor(item):undefined}/>
  const allOwnSongs=(ownItems||[]).filter(i=>i.category==='muzik')
  const pickerReady=lists.every(p=>!p.song_count||Array.isArray(pickerSongs[p.id]))
  return <section className="independent-playlists" aria-label={t('Müzik koleksiyonu')}>
-  {error&&!editor&&!picker&&<p role="alert" className="auth-error">{error} <button type="button" className="btn-cancel" onClick={refresh}>{t('Yenile')}</button></p>}{notice&&<p role="status" className="notice">{notice}</p>}
+  {error&&!editor&&!picker&&<p role="alert" className="auth-error">{error} <button type="button" className="btn-cancel" onClick={refresh}>{t('Yenile')}</button></p>}
   {own&&!selected&&<>
-   <h2 className="library-section-title">{t('Çalma listeleri')}</h2>
+   <div className="playlist-section-head"><h2 className="library-section-title">{t('Çalma listeleri')}</h2><button type="button" className="playlist-create" onClick={()=>openEditor(null)}><Plus aria-hidden="true"/>{t('Yeni liste')}</button></div>
+   {!loading&&!lists.length&&<p className="playlist-hint">{t('Şarkılarını listelerde toplayabilirsin.')}</p>}
    <div className="playlist-row">
     {loading&&!lists.length&&<p role="status">{t('Listeler yükleniyor…')}</p>}
-    {lists.map(p=><div className="playlist-tile" key={p.id}>
-     <button type="button" className="playlist-open" onClick={()=>setSelected(p.id)}><PlaylistCover playlist={p}/><span className="playlist-text"><strong>{p.name}</strong><small>{p.song_count} şarkı</small></span></button>
-     <button type="button" className="playlist-play" aria-label={t('{name} listesini dinle', { name: p.name })} disabled={!p.song_count} onClick={()=>playList(p)}><Play aria-hidden="true"/></button>
-    </div>)}
-    <button type="button" className="playlist-create" onClick={()=>openEditor(null)}><Plus aria-hidden="true"/>{t('Çalma listesi oluştur')}</button>
+    {lists.map(p=><PlaylistTile key={p.id} playlist={p} onOpen={()=>setSelected(p.id)} onPlay={()=>playList(p)}/>)}
    </div>
    <h2 className="library-section-title">{t('Eklediğim şarkılar')}</h2>
    <div className="items-grid">{shown.map(card)}</div>
@@ -106,45 +128,48 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
   {!own&&!selected&&<>
    {loading&&<p role="status">{t('Şarkılar yükleniyor…')}</p>}
    {!loading&&lists.length>0&&<><h2 className="library-section-title">{t('Çalma listeleri')}</h2>
-   <div className="playlist-row">{lists.map(p=><div className="playlist-tile" key={p.id}>
-    <button type="button" className="playlist-open" onClick={()=>setSelected(p.id)}><PlaylistCover playlist={p}/><span className="playlist-text"><strong>{p.name}</strong><small>{p.song_count} şarkı</small></span></button>
-    <button type="button" className="playlist-play" aria-label={t('{name} listesini dinle', { name: p.name })} disabled={!p.song_count} onClick={()=>playList(p)}><Play aria-hidden="true"/></button>
-   </div>)}</div></>}
+   <div className="playlist-row">{lists.map(p=><PlaylistTile key={p.id} playlist={p} onOpen={()=>setSelected(p.id)} onPlay={()=>playList(p)}/>)}</div></>}
    {!loading&&(displayed.length?<><h2 className="library-section-title">{t('Eklediği şarkılar')}</h2>
    <div className="items-grid">{shown.map(card)}</div>
    <LoadMore hasMore={shown.length<displayed.length} count={shown.length} onMore={()=>setPagination({key:pageKey,limit:limit+PAGE})}/></>:<p className="friend-empty">{query?t('Aramana uygun şarkı yok.'):t('Henüz şarkı eklememiş.')}</p>)}
   </>}
   {selected&&<>
-   <div className="independent-music-toolbar">
-    <button type="button" className="btn-cancel" onClick={()=>{setSelected(null);setSearch('')}}><ArrowLeft aria-hidden="true"/>{t('Çalma listeleri')}</button>
-    <button type="button" className="btn-cancel" disabled={loading||!songs.length} onClick={()=>setPlaying({queue:songs})}><Play aria-hidden="true"/>{t('Listeyi dinle')}</button>
-    {own&&current&&<button type="button" className="btn-cancel" disabled={busy||loading} onClick={()=>openEditor(current)}><Pencil aria-hidden="true"/>{t('Listeyi düzenle')}</button>}
-   </div>
-   {loading?<p role="status">{t('Liste yükleniyor…')}</p>:<>
-    {current?<div className="playlist-header">
+   <button type="button" className="playlist-back" onClick={()=>setSelected(null)}><ArrowLeft aria-hidden="true"/>{t('Müziğe dön')}</button>
+   {loading&&!current?<p role="status">{t('Liste yükleniyor…')}</p>:current&&<>
+    <div className="playlist-header">
      <PlaylistCover playlist={current}/>
      <div className="playlist-header-info">
       <h2>{current.name}</h2>
-      <small>{tn(songs.length, '{n} şarkı', { n: songs.length })}</small>
+      <small>{t('Çalma listesi')} · {tn(songs.length, '{n} şarkı', { n: songs.length })}</small>
       {current.description&&<p className="independent-playlist-description">{current.description}</p>}
      </div>
-    </div>:<h2 className="library-section-title">{t('Eklediği şarkılar')}</h2>}
-    {!own&&<SearchField className="independent-playlist-search" label={t('Listede şarkı ara')} placeholder={t('Listede ara…')} value={search} onChange={setSearch}/>}
-    <div className="items-grid">{shown.map(card)}</div>
+     <div className="playlist-header-actions">
+      {songs.length>0&&<button type="button" className="btn-add" disabled={loading} onClick={()=>setPlaying({queue:songs})}><Play aria-hidden="true"/>{t('Dinle')}</button>}
+      {own&&<button type="button" className="icon-button" aria-label={t('Listeyi düzenle')} title={t('Listeyi düzenle')} disabled={busy||loading} onClick={()=>openEditor(current)}><Pencil aria-hidden="true"/></button>}
+     </div>
+    </div>
+    {shown.length>0&&<ol className="playlist-songs">{shown.map(item=>{const active=playing?.item?.id===item.id;return <li key={item.id}>
+     <button type="button" className="playlist-song" aria-label={(active?t('Çalıyor: '):t('Dinle: '))+item.title} onClick={()=>setPlaying({item})}>
+      <span className="playlist-song-cover"><MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/>{active?<Pause aria-hidden="true"/>:<Play aria-hidden="true"/>}</span>
+      <span className="playlist-song-info"><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</span>
+      <Rating value={item.rating}/>
+     </button>
+     {own&&<ItemMenu item={{...item,category:'muzik'}} {...menuFor(item)}/>}
+    </li>})}</ol>}
     <LoadMore hasMore={shown.length<displayed.length} count={shown.length} onMore={()=>setPagination({key:pageKey,limit:limit+PAGE})}/>
-    {!songs.length&&<p className="playlist-empty">{own&&current?t('Henüz şarkı yok. Eklediğim şarkılar bölümündeki üç noktadan bu listeye şarkı ekleyebilirsin.'):t('Henüz şarkı yok.')}</p>}
-    {songs.length>0&&!displayed.length&&<p className="playlist-empty">{t('Aramaya uygun şarkı yok.')}</p>}
+    {!songs.length&&!loading&&<div className="playlist-empty"><p>{t('Bu listede henüz şarkı yok.')}</p>{own&&<button type="button" className="btn-cancel" onClick={()=>{openEditor(current);setChoosingSongs(true)}}><Plus aria-hidden="true"/>{t('Şarkı ekle')}</button>}</div>}
    </>}
   </>}
   {editor&&<Dialog title={editor.id?t('Listeyi düzenle'):t('Çalma listesi oluştur')} busy={busy} onClose={()=>{setEditor(null);setError('')}}>
    {error&&<p role="alert" className="auth-error">{error}</p>}
-   {editor.id&&current&&<div className="playlist-cover-controls">
-    <PlaylistCover playlist={current}/>
+   {(!editor.id||current)&&<div className="playlist-cover-controls">
+    <PlaylistCover playlist={editor.id?current:null} image={newCover?.url}/>
     <div className="playlist-cover-actions">
-     <input ref={coverInput} hidden type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||loading} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)act(async()=>{if(file.size>5242880)throw new Error(t('Kapak en fazla 5 MB olabilir.'));await request('/api/collection/playlists/cover?id='+current.id+'&revision='+current.revision,undefined,{method:'PUT',headers:{'Content-Type':file.type},body:file})})}}/>
+     <input ref={coverInput} hidden type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||loading} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)pickCover(file)}}/>
      <div className="playlist-cover-buttons">
-      <button type="button" className="btn-cancel" disabled={busy||loading} onClick={()=>coverInput.current?.click()}><ImageUp aria-hidden="true"/>{current.has_cover?t('Kapağı değiştir'):t('Kapak yükle')}</button>
-      {current.has_cover&&<button type="button" className="btn-cancel playlist-danger-btn" disabled={busy||loading} onClick={()=>act(()=>request('/api/collection/playlists/cover?id='+current.id+'&revision='+current.revision,undefined,{method:'DELETE'}))}><Trash2 aria-hidden="true"/>{t('Kapağı kaldır')}</button>}
+      <button type="button" className="btn-cancel" disabled={busy||loading} onClick={()=>coverInput.current?.click()}><ImageUp aria-hidden="true"/>{(editor.id?current.has_cover:newCover)?t('Kapağı değiştir'):t('Kapak yükle')}</button>
+      {!editor.id&&newCover&&<button type="button" className="btn-cancel playlist-danger-btn" disabled={busy} onClick={()=>setNewCover(null)}><Trash2 aria-hidden="true"/>{t('Kapağı kaldır')}</button>}
+      {editor.id&&current.has_cover&&<button type="button" className="btn-cancel playlist-danger-btn" disabled={busy||loading} onClick={()=>act(()=>request('/api/collection/playlists/cover?id='+current.id+'&revision='+current.revision,undefined,{method:'DELETE'}))}><Trash2 aria-hidden="true"/>{t('Kapağı kaldır')}</button>}
      </div>
      <small>{t('JPG, PNG veya WebP, en fazla 5 MB')}</small>
     </div>
@@ -183,7 +208,7 @@ export default function MusicLibrary({userId,ownItems,songs:ownSongs,search:page
       if(alreadyAdded){setPickerWarning(t('“{song}” zaten “{list}” çalma listesinde ekli.', { song: picker.title, list: p.name }));return}
       setPickerWarning('')
       const songTitle=picker.title,listName=p.name
-      act(async()=>{await write('add',{id:p.id,revision:p.revision,item_id:String(picker.id)});setPicker(null);setNotice(t('“{song}”, “{list}” listesine eklendi.', { song: songTitle, list: listName }))})
+      act(async()=>{await write('add',{id:p.id,revision:p.revision,item_id:String(picker.id)});setPicker(null);onNotice?.({text:t('“{song}”, “{list}” listesine eklendi.', { song: songTitle, list: listName })})})
      }}><PlaylistCover playlist={p}/><span className="playlist-text"><strong>{p.name}</strong><small>{summarizeSongs(listItems,p.song_count)}</small></span>{alreadyAdded?<span className="playlist-added-badge"><Check aria-hidden="true"/>{t('Eklendi')}</span>:<Plus aria-hidden="true" className="playlist-picker-plus"/>}</button>
     })}</div>:<div className="playlist-picker-empty"><p>{t('Önce bir çalma listesi oluştur.')}</p><button type="button" className="btn-cancel" onClick={()=>{setPicker(null);openEditor(null)}}><Plus aria-hidden="true"/>{t('Çalma listesi oluştur')}</button></div>}
    </div>

@@ -1,10 +1,10 @@
-// Arkadaş profilindeki küçük satır: zevk uyumu, ortak içerik sayısı ve arkadaş olunan tarih.
-// "Ortak içerikler" ikisinde de olan bütün içerikleri açar: sevilenler, farklı puanlananlar ve diğerleri. Yalnızca arkadaşlarda görünür.
-import { useEffect, useId, useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+// Arkadaş profilinde "Arkadaşlar" düğmesinin yanındaki küçük düğme: "%89 uyum · 3 ortak içerik".
+// Basınca pencerede ikisinde de olan bütün içerikler açılır: sevilenler, farklı puanlananlar ve diğerleri. Yalnızca arkadaşlarda görünür.
+import { useEffect, useId, useRef, useState } from 'react'
+import { HeartHandshake, X } from 'lucide-react'
 import { request } from './client'
 import { TABS } from '../constants/tabs'
-import { DateText, ItemCover, Rating } from '../components/ui'
+import { ItemCover, Rating } from '../components/ui'
 import { t, tn } from '../i18n/index.js'
 
 const FIRST = 3, NEEDED = 3, CLEAR = 5
@@ -33,7 +33,13 @@ function MatchGroup({ title, list, name }) {
 }
 
 export default function FriendMatch({ userId, name, items }) {
-  const [match, setMatch] = useState(null), [open, setOpen] = useState(false), panelId = useId()
+  const [match, setMatch] = useState(null), [open, setOpen] = useState(false), headingId = useId(), dialog = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const element = dialog.current, opener = document.activeElement
+    element.showModal()
+    return () => { element.close(); if (opener?.isConnected) opener.focus({ preventScroll: true }) }
+  }, [open])
   useEffect(() => {
     const controller = new AbortController()
     // Ek bilgi olduğu için yüklenemezse satır görünmez; profil çalışmaya devam eder.
@@ -50,22 +56,23 @@ export default function FriendMatch({ userId, name, items }) {
   const waiting = list.filter(entry => entry.waiting)
   const rest = list.filter(entry => !loved.includes(entry) && !apart.includes(entry) && !entry.waiting)
   const groups = [[t('İkiniz de sevdiniz'), loved], [t('Farklı düşündünüz'), apart], [loved.length || apart.length ? t('Diğer ortak içerikler') : t('İkinizde de var'), rest], [t('Listede bekleyenler'), waiting]].filter(([, group]) => group.length)
-  return <section className="friend-match" aria-label={t('{name} ile ortak noktaların', { name })}>
-    <div className="friend-match-row">
-      <dl className="friend-match-facts">
-        <div><dt>{t('zevk uyumu')}</dt><dd>{match.percent != null ? t('%{n}', { n: match.percent }) : '—'}</dd></div>
-        <div><dt>{tn(match.shared, 'ortak içerik')}</dt><dd>{match.shared}</dd></div>
-        {match.since && <div><dt>{t('arkadaş oldunuz')}</dt><dd><DateText value={match.since} /></dd></div>}
-      </dl>
-      {groups.length > 0 && <button type="button" className="btn-cancel friend-match-toggle" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen(value => !value)}>
-        {t('Ortak içerikler')}{open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
-      </button>}
-    </div>
-    {match.percent == null && <p className="friend-match-note">{t('Zevk uyumunun çıkması için ikinizin de puan verdiği en az {needed} içerik gerekiyor. Şu an: {n}.', { needed: NEEDED, n: match.rated })}</p>}
-    {match.percent != null && match.rated < CLEAR && <p className="friend-match-note">{t('Şimdilik {n} ortak puana göre; puan verdikçe netleşir.', { n: match.rated })}</p>}
-    {open && <div id={panelId} className="friend-match-panel">
-      <div className="friend-match-groups">{groups.map(([title, group]) => <MatchGroup key={title} title={title} list={group} name={name} />)}</div>
-      {match.rated >= CLEAR && <p>{t('Uyum, ikinizin de puan verdiği {n} içeriğe göre hesaplanır.', { n: match.rated })}</p>}
-    </div>}
-  </section>
+  if (!list.length) return null
+  const summary = [match.percent != null && t('%{n} uyum', { n: match.percent }), tn(match.shared, '{n} ortak içerik', { n: match.shared })].filter(Boolean).join(' · ')
+  return <>
+    <button type="button" className="friend-badge is-outline profile-friends-button" aria-haspopup="dialog" onClick={() => setOpen(true)}><HeartHandshake aria-hidden="true" />{summary}</button>
+    {open && <dialog ref={dialog} className="profile-friends-dialog" aria-labelledby={headingId}
+      onCancel={event => { event.preventDefault(); setOpen(false) }}
+      onClick={event => { if (event.target === event.currentTarget) setOpen(false) }}>
+      <div className="profile-friends-head">
+        <div className="profile-friends-heading"><h2 id={headingId}>{t('Ortak içerikler')}</h2><p title={name}>{name} · {summary}</p></div>
+        <button type="button" className="icon-button" onClick={() => setOpen(false)} aria-label={t('Kapat')}><X aria-hidden="true" /></button>
+      </div>
+      <div className="profile-friends-scroll">
+        <p className="friend-match-note">{match.percent == null ? t('Zevk uyumunun çıkması için ikinizin de puan verdiği en az {needed} içerik gerekiyor. Şu an: {n}.', { needed: NEEDED, n: match.rated })
+          : match.rated < CLEAR ? t('Şimdilik {n} ortak puana göre; puan verdikçe netleşir.', { n: match.rated })
+          : t('Uyum, ikinizin de puan verdiği {n} içeriğe göre hesaplanır.', { n: match.rated })}</p>
+        <div className="friend-match-groups">{groups.map(([title, group]) => <MatchGroup key={title} title={title} list={group} name={name} />)}</div>
+      </div>
+    </dialog>}
+  </>
 }

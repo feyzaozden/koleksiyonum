@@ -1,7 +1,7 @@
 // Profil kutusundaki "Arkadaşlar" düğmesi: kişinin arkadaş sayısını gösterir, basınca listeyi pencerede açar.
 // Liste 30'arlı sayfalarla gelir; bir kişiye basınca pencere kapanır ve onun profili açılır (kendine basınca Profilim).
 import { useEffect, useId, useRef, useState } from 'react'
-import { Check, Users, X } from 'lucide-react'
+import { Users, X } from 'lucide-react'
 import { request } from './client'
 import { Avatar } from '../components/ui'
 import { t } from '../i18n/index.js'
@@ -63,7 +63,6 @@ export default function ProfileFriends({ userId, name }) {
                 <Avatar className="profile-friend-avatar" name={label} src={person.has_photo ? '/api/collection/social/photo?user_id=' + encodeURIComponent(person.id) : null} />
                 <span className="profile-friend-identity"><strong>{label}</strong><span>@{person.username}</span></span>
                 {person.relationship === 'me' && <span className="friend-badge">{t('Sen')}</span>}
-                {person.relationship === 'accepted' && <span className="friend-badge"><Check aria-hidden="true" />{t('Arkadaşın')}</span>}
               </a>
             </li>
           })}</ul>}

@@ -22,10 +22,10 @@ function FavoriteDialog({title,onClose,busy,children,className=''}){
  return <dialog ref={ref} className={'add-item-dialog'+(className?' '+className:'')} aria-label={title} onClick={event=>{if(event.target===event.currentTarget&&!busy)onClose()}} onCancel={event=>{event.preventDefault();if(!busy)onClose()}}><div className="add-item-dialog-heading"><h2>{title}</h2><button type="button" className="icon-button" aria-label={t('Kapat')} disabled={busy} onClick={onClose}><X aria-hidden="true"/></button></div>{children}</dialog>
 }
 // compact: başka birinin profilinde; favori yoksa bölüm hiç görünmez, boş kutular çizilmez.
-export default function Favorites({userId,items,onFavorite,onItemSaved,busy=false,error='',compact=false}){
+export default function Favorites({userId,items,onFavorite,onItemSaved,busy=false,compact=false}){
  const own=Boolean(items)
  const [remote,setRemote]=useState([]),[loading,setLoading]=useState(false),[loadError,setLoadError]=useState(''),[attempt,setAttempt]=useState(0)
- const [picker,setPicker]=useState(false),[query,setQuery]=useState(''),[pickType,setPickType]=useState(null),[active,setActive]=useState(null),[playing,setPlaying]=useState(false)
+ const [picker,setPicker]=useState(false),[query,setQuery]=useState(''),[pickType,setPickType]=useState(null),[active,setActive]=useState(null),[playing,setPlaying]=useState(false),[error,setError]=useState('')
  useEffect(()=>{
   if(own)return
   const controller=new AbortController();setLoading(true);setRemote([]);setLoadError('');setActive(null)
@@ -42,15 +42,14 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
  const pickLabel=lang==='en'?PLURAL[pickCategory].toLowerCase():PLURAL[pickCategory]
  const needle=query.trim().toLocaleLowerCase('tr')
  const choices=available.filter(item=>item.category===pickCategory&&[item.title,item.creator].join(' ').toLocaleLowerCase('tr').includes(needle))
- function closePicker(){setPicker(false);setQuery('');setPickType(null)}
- async function choose(item){if(await onFavorite(item,true))closePicker()}
+ function closePicker(){setError('');setPicker(false);setQuery('');setPickType(null)}
+ async function choose(item){setError('');const result=await onFavorite(item,true,true);if(result.ok)closePicker();else setError(result.message)}
  if(compact&&!own&&!loading&&!loadError&&!favorites.length)return null
  const selectedMeta=selected?[TABS[selected.category]?.label,selected.creator,selected.year].filter(Boolean).join(' · '):''
  return <section className={'independent-favorites'+(compact?' is-compact':'')} aria-label={own?t('Favorilerim'):t('Favorileri')}>
   <h2>{own?t('Favorilerim'):compact?t('Favorileri'):t('Favoriler')}</h2>
   {loading&&<p role="status">{t('Favoriler yükleniyor…')}</p>}
   {loadError&&<p role="alert" className="auth-error">{loadError} <button type="button" className="btn-cancel" onClick={()=>setAttempt(value=>value+1)}>{t('Tekrar dene')}</button></p>}
-  {error&&!picker&&<p role="alert" className="auth-error">{error}</p>}
   {!loading&&!loadError&&<div className="independent-favorite-grid">{Array.from({length:compact&&!own?favorites.length:4},(_,index)=>{
    const item=favorites[index]
    return item?<article className="independent-favorite-card" key={item.id}><button type="button" className="independent-favorite-open" onClick={()=>setActive(item.id)}><FavoriteCover item={item}/><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</button>{own&&<button type="button" className="independent-favorite-remove" aria-label={t('{title} favorilerden çıkar', { title: item.title })} disabled={busy} onClick={()=>onFavorite(item,false)}><X aria-hidden="true"/></button>}</article>:own?<button type="button" className="independent-favorite-card independent-favorite-empty" key={'empty'+index} disabled={busy} onClick={()=>{setQuery('');setPicker(true)}}><Plus aria-hidden="true"/>{t('Favori ekle')}</button>:<div className="independent-favorite-card independent-favorite-empty" key={'empty'+index} aria-label={t('Boş favori alanı')}><Heart aria-hidden="true"/></div>

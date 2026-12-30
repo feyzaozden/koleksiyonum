@@ -130,6 +130,7 @@ export default {
   'Geçersiz içerik.': 'Invalid item.',
   'Geçersiz kullanıcı.': 'Invalid user.',
   'Favoriler güncellenemedi. Tekrar dene.': 'Favourites could not be updated. Try again.',
+  'Bu içerik zaten favorilerinde.': 'This item is already in your favourites.',
   'En fazla dört favori seçebilirsin. Önce birini favorilerden çıkar.': 'You can choose up to four favourites. Remove one first.',
 
   // Müzik ve listeler

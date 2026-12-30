@@ -1,8 +1,8 @@
-// Başka bir kişinin profili: üstte kimlik kutusu (rozetler, arkadaşlık eylemi, tür sayıları),
-// altında favorileri ve Koleksiyonum sayfasıyla aynı sekmeli koleksiyonu. Gizli ve arkadaş olunmayan hesapta
+// Başka bir kişinin profili: üstte kimlik kutusu (arkadaşları, zevk uyumu, arkadaşlık eylemi, ⋯ içinde Bilgi),
+// altında favorileri, onun altında tür sekmeleri ve koleksiyonu. Gizli ve arkadaş olunmayan hesapta
 // yalnızca kimlik kutusu ve "Bu hesap gizli" kutusu görünür.
 import { useEffect, useRef, useState } from 'react'
-import { Check, Clock, Lock, MoreHorizontal, UserMinus, UserPlus } from 'lucide-react'
+import { Check, Clock, Info, Lock, MoreHorizontal, UserMinus, UserPlus } from 'lucide-react'
 import { request } from './client'
 import { TABS } from '../constants/tabs'
 import { Avatar, LoadMore, SearchField } from '../components/ui'
@@ -12,6 +12,7 @@ import CollectionCard from '../components/CollectionCard'
 import Favorites from './Favorites'
 import ProfileFriends from './ProfileFriends'
 import FriendMatch from './FriendMatch'
+import ProfileInfo from './ProfileInfo'
 import MusicLibrary from './MusicLibrary'
 import useEngagement from './useEngagement'
 import { focusCard } from '../utils/focusCard'
@@ -44,6 +45,7 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
   const [profile, setProfile] = useState(null), [relationship, setRelationship] = useState('none'), [items, setItems] = useState([])
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [attempt, setAttempt] = useState(0)
   const [category, setCategory] = useState('kitap'), [status, setStatus] = useState('tumu'), [sort, setSort] = useState('added_newest'), [limit, setLimit] = useState(PAGE), [search, setSearch] = useState('')
+  const [info, setInfo] = useState(false), [listOpen, setListOpen] = useState(false)
   const [menu, setMenu] = useState(false), [confirm, setConfirm] = useState(null), [busy, setBusy] = useState(false), [actionError, setActionError] = useState('')
   const locked = useRef(false), menuRoot = useRef(null), dialog = useRef(null), cancelButton = useRef(null)
 
@@ -121,31 +123,23 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
           <h2>{name}</h2>
           <p className="friend-username">@{profile.username}</p>
           {profile.bio && <p className="friend-bio">{profile.bio}</p>}
-          {(relationship === 'accepted' || !profile.is_public || profile.can_view) && <div className="friend-badges">
-            {relationship === 'accepted' && <span className="friend-badge is-friend"><Check aria-hidden="true" />{t('Arkadaşsınız')}</span>}
-            {!profile.is_public && <span className="friend-badge is-outline"><Lock aria-hidden="true" />{t('Gizli hesap')}</span>}
-            {profile.can_view && <ProfileFriends key={'friends-' + profile.id} userId={profile.id} name={name} />}
+          {profile.can_view && <div className="friend-badges">
+            <ProfileFriends key={'friends-' + profile.id} userId={profile.id} name={name} />
+            {relationship === 'accepted' && <FriendMatch key={'match-' + profile.id} userId={profile.id} name={name} items={items} />}
           </div>}
         </div>
         <div className="friend-actions" ref={menuRoot}>
           {relationship === 'none' && <button type="button" className="btn-add" disabled={busy} onClick={() => act('request')}><UserPlus aria-hidden="true" />{t('Arkadaş ekle')}</button>}
           {relationship === 'outgoing' && <button type="button" className="btn-cancel" disabled={busy} onClick={() => act('remove')}><Clock aria-hidden="true" />{t('İsteği geri çek')}</button>}
           {relationship === 'incoming' && <button type="button" className="btn-add" disabled={busy} onClick={() => act('accept')}><Check aria-hidden="true" />{t('İsteği kabul et')}</button>}
-          {removeText && <>
-            <button type="button" className="icon-button friend-more" disabled={busy} aria-label={t('{name} için arkadaşlık seçenekleri', { name })} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreHorizontal aria-hidden="true" /></button>
-            {menu && <div className="friend-menu" role="menu">
-              <button type="button" role="menuitem" className="discover-remove" onClick={() => { setMenu(false); setActionError(''); setConfirm(removeText) }}><UserMinus aria-hidden="true" />{removeText[0]}</button>
-            </div>}
-          </>}
+          <button type="button" className="icon-button friend-more" disabled={busy} aria-label={t('{name} için seçenekler', { name })} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(value => !value)}><MoreHorizontal aria-hidden="true" /></button>
+          {menu && <div className="friend-menu" role="menu">
+              <button type="button" role="menuitem" onClick={() => { setMenu(false); setInfo(true) }}><Info aria-hidden="true" />{t('Bilgi')}</button>
+              {removeText && <button type="button" role="menuitem" className="discover-remove" onClick={() => { setMenu(false); setActionError(''); setConfirm(removeText) }}><UserMinus aria-hidden="true" />{removeText[0]}</button>}
+          </div>}
         </div>
       </div>
       {actionError && !confirm && <p role="alert" className="auth-error">{actionError}</p>}
-      {relationship === 'accepted' && <FriendMatch key={'match-' + profile.id} userId={profile.id} name={name} items={items} />}
-      {profile.can_view && <div className="friend-stats" role="group" aria-label={t('Koleksiyon özeti')}>
-        {Object.keys(NAMES).map(key => <button type="button" key={key} className="friend-stat" aria-pressed={category === key} onClick={() => pick(key)}>
-          <strong>{counts[key]}</strong><span>{UNITS[key]}</span>
-        </button>)}
-      </div>}
     </div>
 
     {!profile.can_view ? <div className="friend-locked">
@@ -155,13 +149,15 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
     </div> : <>
       <Favorites key={'favorites-' + profile.id} userId={profile.id} compact />
       <section className="friend-collection" aria-label={NAMES[category]}>
-        <div className="friend-collection-head">
-          <h2>{NAMES[category]}</h2>
+        <div className="type-tabs friend-tabs" role="group" aria-label={t('İçerik türü')}>{Object.keys(NAMES).map(key => <button type="button" key={key} className="type-tab" aria-pressed={category === key} onClick={() => pick(key)}>
+          <span>{NAMES[key]}</span><span className="type-tab-count">{counts[key]}</span>
+        </button>)}</div>
+        {!(music && listOpen) && <div className="friend-collection-head">
           <SearchField className="friend-search" label={SEARCH[category]} placeholder={SEARCH[category] + '…'} value={search} onChange={value => { setSearch(value); setLimit(PAGE) }} inputProps={{ maxLength: 60 }} />
           {!music && <MenuSelect label={t('Durum')} value={status} options={statuses} onChange={value => { setStatus(value); setLimit(PAGE) }} />}
           <MenuSelect label={t('Sırala')} value={resolveSortFor(category, sort)} options={sortOptionsFor(category)} onChange={value => { setSort(value); setLimit(PAGE) }} />
-        </div>
-        {music ? <MusicLibrary key={'music-' + profile.id} userId={profile.id} search={search} sort={resolveSortFor('muzik', sort)} focusItem={focusItem} /> : <>
+        </div>}
+        {music ? <MusicLibrary key={'music-' + profile.id} onListOpen={setListOpen} userId={profile.id} search={search} sort={resolveSortFor('muzik', sort)} focusItem={focusItem} /> : <>
           <div className="items-grid">{visible.map(item => <CollectionCard key={item.id} item={item} sort={sort} engagement={engagement} />)}</div>
           {!filtered.length && <p className="friend-empty">{query ? t('Aramana uygun içerik yok.') : ofCategory.length ? t('Bu durumda içerik yok.') : t('Henüz {unit} eklememiş.', { unit: UNITS[category] })}</p>}
           <LoadMore hasMore={filtered.length > limit} count={visible.length} onMore={() => setLimit(value => value + PAGE)} />
@@ -169,6 +165,7 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
       </section>
     </>}
 
+    {info && <ProfileInfo profile={profile} name={name} onClose={() => setInfo(false)} />}
     {confirm && <dialog ref={dialog} className="delete-dialog" aria-labelledby="friend-confirm-title" aria-describedby="friend-confirm-text" onCancel={event => { event.preventDefault(); if (!busy) setConfirm(null) }}>
       <span className="delete-dialog-symbol" aria-hidden="true"><UserMinus /></span>
       <h2 id="friend-confirm-title">{confirm[1]}</h2>
