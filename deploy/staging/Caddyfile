@@ -22,7 +22,7 @@ test.koleksiyonum.com.tr {
         }
     }
     @auth {
-        path /auth /auth.js /auth-test /auth-test.js /auth/register /auth/login /auth/logout /auth/session /auth/request-verification /auth/forgot-password /auth/verify-email /auth/reset-password
+        path /auth /auth.js /auth-test /auth-test.js /auth/register /auth/login /auth/logout /auth/session /auth/request-verification /auth/forgot-password /auth/verify-email /auth/reset-password /site.js /hakkinda /sik-sorulan-sorular /gizlilik /sitemap.xml /robots.txt
     }
     handle @auth {
         reverse_proxy koleksiyonum-staging-backend:3000 {
@@ -42,7 +42,10 @@ test.koleksiyonum.com.tr {
         path /
     }
     handle @home {
-        redir / /auth-test 302
+        rewrite * /auth
+        reverse_proxy koleksiyonum-staging-backend:3000 {
+            header_up X-Koleksiyonum-Client-IP {client_ip}
+        }
     }
     handle {
         respond "Not found" 404

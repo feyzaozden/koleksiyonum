@@ -21,7 +21,7 @@ import { loadCollection, request, saveItem, saveCatalogItem, removeItem, linkCat
 import { ProgressDialog } from '../components/ItemProgress'
 import ItemFormDialog from './ItemFormDialog'
 import DeleteConfirm from '../components/DeleteConfirm'
-import tmdbLogo from '../../public/tmdb.svg?inline'
+import tmdbLogo from '../../public/assets/tmdb.svg?inline'
 import ProfileDialog from './ProfileDialog'
 import SocialDialog from './SocialDialog'
 import FriendProfile from './FriendProfile'
@@ -153,8 +153,8 @@ function CollectionApp() {
       } catch (err) {
         if (controller.signal.aborted) return
         // Giriş yapmamış kişi boş bir "Giriş yap" ekranı yerine karşılama sayfasına gider.
-        // Gizlilik politikası giriş yapmadan da okunur: aynı metin karşılama sayfasında açılır. Doğrulanmamış hesabı karşılama sayfası doğrulama ekranında tutar; döngü olmaz.
-        if (err.status === 401) { leaving = true; location.replace('/auth' + (location.hash === '#gizlilik-politikasi' ? '#gizlilik' : '')); return }
+        // Gizlilik politikası giriş yapmadan da okunur: aynı metin /gizlilik adresinde açılır. Doğrulanmamış hesabı karşılama sayfası doğrulama ekranında tutar; döngü olmaz.
+        if (err.status === 401) { leaving = true; location.replace(location.hash === '#gizlilik-politikasi' ? '/gizlilik' : '/auth'); return }
         setError(err); if (err.status === 401) setUser(null)
       } finally { if (!controller.signal.aborted && !leaving) setLoading(false) }
     }

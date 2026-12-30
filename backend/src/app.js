@@ -18,6 +18,8 @@ import { createAccountControls } from './accountControls.js'
 import { createLetters } from './letters.js'
 import { createYearSummary, createYearSummaryMusic } from './year-summary.js'
 
+import { createPublicPages, PUBLIC_PATHS, siteFooter } from './public-pages.js'
+
 export function createApp(pool, options = {}) {
   const auth = options.origin ? createAuth(pool, options) : null
   const items = options.origin ? createItems(pool,options) : null
@@ -35,6 +37,7 @@ export function createApp(pool, options = {}) {
   const accountControls = options.origin ? createAccountControls(pool, options) : null
   const letters = options.origin ? createLetters(pool, options) : null
   const yearSummary = options.origin ? createYearSummary(pool, options) : null
+  const publicPages = options.origin ? createPublicPages(pool, options) : null
   const yearSummaryMusic = options.origin ? createYearSummaryMusic(pool, options) : null
   // HSTS: tarayıcı bu adrese 30 gün boyunca yalnızca güvenli (https) bağlanır. Sorunsuz geçerse süre uzatılabilir.
   const secure = options.origin?.startsWith('https:')
@@ -67,12 +70,12 @@ export function createApp(pool, options = {}) {
       if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return }
       const asset = path.slice('/collection-app/'.length)
       const entry = path === '/collection-app' || path === '/collection-app/'
-      if (!entry && !/^assets\/[a-zA-Z0-9_-]+\.(js|css|woff2|webp|png)$/.test(asset)) { res.writeHead(404); res.end(); return }
+      if (!entry && !/^assets\/[a-zA-Z0-9_-]+\.(js|css|woff2|webp|png|svg)$/.test(asset)) { res.writeHead(404); res.end(); return }
       try {
         const data = await readFile(new URL('../pages/collection-ui/' + (entry ? 'collection-app.html' : asset), import.meta.url))
-        res.setHeader('Content-Type', entry ? 'text/html; charset=utf-8' : asset.endsWith('.css') ? 'text/css; charset=utf-8' : asset.endsWith('.woff2') ? 'font/woff2' : asset.endsWith('.webp') ? 'image/webp' : asset.endsWith('.png') ? 'image/png' : 'text/javascript; charset=utf-8')
+        res.setHeader('Content-Type', entry ? 'text/html; charset=utf-8' : asset.endsWith('.css') ? 'text/css; charset=utf-8' : asset.endsWith('.woff2') ? 'font/woff2' : asset.endsWith('.webp') ? 'image/webp' : asset.endsWith('.png') ? 'image/png' : asset.endsWith('.svg') ? 'image/svg+xml' : 'text/javascript; charset=utf-8')
         // Adında özet (hash) olan dosyalar hiç değişmez; yazı tiplerinin ve görsellerin adı sabittir, bir hafta saklanır. Sayfanın kendisi saklanmaz.
-        if (!entry) res.setHeader('Cache-Control', /\.(woff2|webp|png)$/.test(asset) ? 'public, max-age=604800' : 'public, max-age=31536000, immutable')
+        if (!entry) res.setHeader('Cache-Control', /\.(woff2|webp|png|svg)$/.test(asset) ? 'public, max-age=604800' : 'public, max-age=31536000, immutable')
         res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: https://image.tmdb.org https://i.ytimg.com https://coverartarchive.org https://archive.org https://*.archive.org https://covers.openlibrary.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         res.end(req.method === 'HEAD' ? undefined : data)
       } catch { res.writeHead(404); res.end() }
@@ -88,15 +91,16 @@ export function createApp(pool, options = {}) {
       '/auth':'../pages/auth.html',
       '/auth.js':'../pages/auth.js',
     }
-    if ((options.realMail || options.localRehearsal === true) && req.method === 'GET' && authPageAssets[path]) {
+    if ((options.realMail || options.localRehearsal === true) && publicPages && PUBLIC_PATHS.includes(path)) return publicPages(req, res, path)
+    if ((options.realMail || options.localRehearsal === true) && ['GET', 'HEAD'].includes(req.method) && authPageAssets[path]) {
       try {
         const html = path === '/auth-test' || path === '/auth'
         let contents = await readFile(new URL(authPageAssets[path],import.meta.url))
         // Paylaşım önizlemesi tam adres ister; test ve canlı sitenin adresi farklıdır.
-        if (path === '/auth') contents = contents.toString('utf8').replaceAll('__ORIGIN__', options.origin || '')
+        if (path === '/auth') contents = contents.toString('utf8').replaceAll('__ORIGIN__', options.origin || '').replace('__FOOTER__', () => siteFooter())
         res.setHeader('Content-Type',html ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8')
         res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
-        res.end(contents)
+        res.end(req.method === 'HEAD' ? undefined : contents)
       } catch { res.writeHead(503); res.end('{"error":"page_unavailable"}') }
       return
     }
