@@ -444,6 +444,8 @@ export default {
   'Müzik bilgileri:': 'Music data:',
   '. Kapaklar:': '. Covers:',
   '. Video araması ve oynatma: YouTube.': '. Video search and playback: YouTube.',
+  'Hakkında': 'About',
+  'Sık sorulan sorular': 'Frequently asked questions',
   'Gizlilik politikası': 'Privacy policy',
   'Dil': 'Language',
   'Türkçe': 'Türkçe',
