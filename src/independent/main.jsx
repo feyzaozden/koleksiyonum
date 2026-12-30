@@ -15,7 +15,7 @@ import CollectionCard from '../components/CollectionCard'
 import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
 import { Avatar, LoadMore } from '../components/ui'
-import { ArrowLeft, ChevronDown, Languages, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
 import { focusCard } from '../utils/focusCard'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem, linkCatalogItem, setBookCover } from './client'
 import { ProgressDialog } from '../components/ItemProgress'
@@ -36,7 +36,7 @@ import useSiteVisit from './useSiteVisit'
 import { LetterCard, LetterDialog } from './Letter'
 import { readLetter, writeLetter } from './letterClient'
 import YearSummaryHost from '../yearSummary/YearSummaryHost'
-import { lang, setLang, t } from '../i18n/index.js'
+import { lang, t } from '../i18n/index.js'
 
 function CollectionApp() {
   const [user, setUser] = useState(null)
@@ -300,7 +300,7 @@ function CollectionApp() {
     {finishing && <ProgressDialog item={finishing} finish onClose={() => setFinishing(null)} onSave={(id, patch) => progress(id, patch, finishing)} />}
     {updating && <ProgressDialog item={updating} onClose={() => setUpdating(null)} onSave={(id, patch) => progress(id, patch, updating)} />}
     {page === 'privacy' && <PolicyPage />}
-    {page === 'home' && <footer className="app-footer workspace-footer"><p className="workspace-footer-brand"><strong>koleksiyonum<span aria-hidden="true">.</span></strong> © {new Date().getFullYear()}</p><nav className="workspace-footer-links" aria-label={t('Alt bilgi')}><details className="app-footer-credits"><summary>{t('Kaynaklar')}<ChevronDown size={14} aria-hidden="true" /></summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>{t('Film ve dizi bilgileri TMDB’den sağlanır.')}</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>{t('Müzik bilgileri:')}{' '}<a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>{t('. Kapaklar:')}{' '}<a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>{t('. Video araması ve oynatma: YouTube.')}</p></div></details><a className="workspace-footer-policy" href={'/hakkinda' + (lang === 'en' ? '?dil=en' : '')}>{t('Hakkında')}</a><a className="workspace-footer-policy" href={'/sik-sorulan-sorular' + (lang === 'en' ? '?dil=en' : '')}>{t('Sık sorulan sorular')}</a><a className="workspace-footer-policy" href="#gizlilik-politikasi">{t('Gizlilik politikası')}</a><button type="button" className="workspace-footer-policy workspace-footer-lang" lang={lang === 'en' ? 'tr' : 'en'} onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}><Languages size={14} aria-hidden="true" />{lang === 'en' ? 'Türkçe' : 'English'}</button></nav></footer>}
+    {page === 'home' && <footer className="app-footer workspace-footer"><p>© {new Date().getFullYear()} koleksiyonum</p><nav className="workspace-footer-links" aria-label={t('Alt bilgi')}><a className="workspace-footer-policy" href={'/hakkinda' + (lang === 'en' ? '?dil=en' : '')}>{t('Hakkında')}</a><a className="workspace-footer-policy" href={'/sik-sorulan-sorular' + (lang === 'en' ? '?dil=en' : '')}>{t('Yardım')}</a><a className="workspace-footer-policy" href="#gizlilik-politikasi">{t('Gizlilik')}</a><details className="app-footer-credits"><summary>{t('Kaynaklar')}<ChevronDown size={14} aria-hidden="true" /></summary><div className="workspace-source-panel"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={tmdbLogo} alt="TMDB" width="80" height="32" /></a><p>{t('Film ve dizi bilgileri TMDB’den sağlanır.')}</p><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>{t('Müzik bilgileri:')}{' '}<a href="https://musicbrainz.org" target="_blank" rel="noreferrer">MusicBrainz</a>{t('. Kapaklar:')}{' '}<a href="https://coverartarchive.org" target="_blank" rel="noreferrer">Cover Art Archive</a>{t('. Video araması ve oynatma: YouTube.')}</p></div></details></nav></footer>}
   </main>
   {friendsOpen && user && <FriendsPanel onClose={() => setFriendsOpen(false)} onFriend={(person, item) => { setFriendsOpen(false); openFriend(person, item) }} />}
   </div>

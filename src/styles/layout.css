@@ -87,12 +87,9 @@
 
 /* Alt bilgi */
 .workspace-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-5); margin: auto var(--space-6) 0 var(--space-4); padding: var(--space-5) 0; border-top: 1px solid var(--line-strong); color: var(--text-muted); font-size: var(--text-sm); }
-.workspace-footer-brand strong { margin-right: var(--space-2); color: var(--text); font-weight: 700; letter-spacing: -0.03em; }
-.workspace-footer-brand strong span { color: var(--accent); }
 .workspace-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
-.workspace-footer-policy, .workspace-footer-links summary { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--pill-h); color: var(--text-muted); text-decoration: none; cursor: pointer; list-style: none; }
+.workspace-footer-policy, .workspace-footer-links summary { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--pill-h); color: inherit; text-decoration: none; cursor: pointer; list-style: none; }
 .workspace-footer-links summary::-webkit-details-marker { display: none; }
-button.workspace-footer-lang { padding: 0; border: 0; background: none; font: inherit; }
 .workspace-footer-links summary .lucide { transition: transform var(--dur) var(--ease); }
 .app-footer-credits[open] summary .lucide { transform: rotate(180deg); }
 .workspace-footer-policy:hover, .workspace-footer-links summary:hover, .app-footer-credits[open] summary { color: var(--text); }
@@ -121,6 +118,8 @@ button.workspace-footer-lang { padding: 0; border: 0; background: none; font: in
   .workspace-top-actions > .top-button:first-of-type { margin-left: auto; }
   .workspace-search { order: 1; flex: 1 1 100%; width: auto; }
     .workspace-home, .workspace-library, .workspace-subpage { padding: var(--space-3) var(--space-4) var(--space-5); }
-  .workspace-footer { margin: auto var(--space-4) 0; padding: var(--space-4) 0; }
+  /* Kaynak kutusu telefonda bağlantıya değil alt bilginin tamamına göre hizalanır; ekrandan taşmaz. */
+  .workspace-footer { position: relative; margin: auto var(--space-4) 0; padding: var(--space-4) 0; }
+  .app-footer-credits { position: static; }
   .workspace-source-panel { right: auto; left: 0; }
 }
