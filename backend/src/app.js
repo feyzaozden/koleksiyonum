@@ -20,6 +20,13 @@ import { createYearSummary, createYearSummaryMusic } from './year-summary.js'
 
 import { createPublicPages, PUBLIC_PATHS, siteFooter } from './public-pages.js'
 
+// Paylaşım önizlemesinin tek kaynağı auth.html'dir.
+let shareTagLines
+async function shareTags(origin) {
+  shareTagLines ??= (await readFile(new URL('../pages/auth.html', import.meta.url), 'utf8')).match(/<meta (?:name="description"|property="og:|name="twitter:)[^>]*>/g).join('\n')
+  return shareTagLines.replaceAll('__ORIGIN__', origin)
+}
+
 export function createApp(pool, options = {}) {
   const auth = options.origin ? createAuth(pool, options) : null
   const items = options.origin ? createItems(pool,options) : null
@@ -72,7 +79,12 @@ export function createApp(pool, options = {}) {
       const entry = path === '/collection-app' || path === '/collection-app/'
       if (!entry && !/^assets\/[a-zA-Z0-9_-]+\.(js|css|woff2|webp|png|svg)$/.test(asset)) { res.writeHead(404); res.end(); return }
       try {
-        const data = await readFile(new URL('../pages/collection-ui/' + (entry ? 'collection-app.html' : asset), import.meta.url))
+        let data = await readFile(new URL('../pages/collection-ui/' + (entry ? 'collection-app.html' : asset), import.meta.url))
+        // Uygulama bağlantısı paylaşılınca da giriş sayfasıyla aynı önizleme (başlık, açıklama, resim) çıksın.
+        if (entry && options.origin) {
+          const tags = await shareTags(options.origin)
+          data = data.toString('utf8').replace('</head>', () => tags + '</head>')
+        }
         res.setHeader('Content-Type', entry ? 'text/html; charset=utf-8' : asset.endsWith('.css') ? 'text/css; charset=utf-8' : asset.endsWith('.woff2') ? 'font/woff2' : asset.endsWith('.webp') ? 'image/webp' : asset.endsWith('.png') ? 'image/png' : asset.endsWith('.svg') ? 'image/svg+xml' : 'text/javascript; charset=utf-8')
         // Adında özet (hash) olan dosyalar hiç değişmez; yazı tiplerinin ve görsellerin adı sabittir, bir hafta saklanır. Sayfanın kendisi saklanmaz.
         if (!entry) res.setHeader('Cache-Control', /\.(woff2|webp|png|svg)$/.test(asset) ? 'public, max-age=604800' : 'public, max-age=31536000, immutable')

@@ -28,6 +28,9 @@ test('public pages open without signing in, in both languages, and are listed in
     assert.ok((await get('/robots.txt'))[1].includes(`Sitemap: ${origin}/sitemap.xml`))
     const [, landing] = await get('/auth')
     assert.ok(landing.includes('class="site-foot"') && landing.includes('class="sources"') && !/__[A-Z]+__/.test(landing))
+    // Uygulama derlenmemişse (yalnızca sunucu testi) sayfa yoktur; derlenmişse önizleme bilgileri olmalı.
+    const [appStatus, appPage] = await get('/collection-app/')
+    if (appStatus === 200) assert.ok(appPage.includes(`property="og:image" content="${origin}/collection-app/assets/paylasim.png"`) && appPage.includes('property="og:title"') && appPage.includes('id="root"'))
     assert.equal((await get('/hakkinda', { method: 'POST' }))[0], 405)
     assert.equal((await get('/hakkinda', { method: 'HEAD' }))[0], 200)
     down = true
