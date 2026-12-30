@@ -39,14 +39,14 @@ test('taste match is only for friends, matches items like the shared list and ne
     const first = await (await call(0, 1)).json()
     assert.equal(first.shared, 5); assert.equal(first.rated, 4); assert.equal(first.percent, null)
     assert.equal(new Date(first.since).toISOString(), '2026-11-19T10:00:00.000Z')
-    assert.deepEqual(first.loved.map(x => [x.mine, x.theirs]), [[9, 10], [8, 8]])
-    assert.deepEqual(first.apart.map(x => [x.mine, x.theirs]), [[9, 5]])
+    // Listede bütün ortak içerikler vardır; puanı eksik olan sonda.
+    assert.deepEqual(first.items.map(x => [x.mine, x.theirs]), [[9, 10], [8, 8], [9, 5], [6, 6], [null, 4]])
 
     // Beşinci ortak puanla yüzde çıkar: farklar 1, 4, 0, 0, 0 → ortalama 1 → 100 - 11,1 = 89. Diğer taraftan da aynı yüzde.
     await db.exec('RESET ROLE'); await add(0, 'Beş', 7); await add(1, 'Beş', 7); await db.exec('SET ROLE collection_app')
     assert.equal((await (await call(0, 1)).json()).percent, 89)
     const other = await (await call(1, 0)).json()
-    assert.equal(other.percent, 89); assert.deepEqual(other.apart.map(x => [x.mine, x.theirs]), [[5, 9]])
+    assert.equal(other.percent, 89); assert.equal(other.items.length, 6); assert.ok(other.items.some(x => x.mine === 5 && x.theirs === 9))
   } finally {
     await new Promise(resolve => app ? app.close(resolve) : resolve())
     await db.close()

@@ -668,4 +668,8 @@ export default {
   'arkadaş oldunuz': 'friends since',
   'Ortak içerikler': 'In common',
   'Uyum, ikinizin de puan verdiği {n} içeriğe göre hesaplanır.': 'The match is based on {n} items you both rated.',
+  'Diğer ortak içerikler': 'Other items in common',
+  'İkinizde de var': 'You both have',
+  'Daha fazla gör': 'Show more',
+  'Zevk uyumunun çıkması için ikinizin de puan verdiği en az {needed} içerik gerekiyor. Şu an: {n}.': 'You need at least {needed} items you both rated to see your taste match. So far: {n}.',
 }

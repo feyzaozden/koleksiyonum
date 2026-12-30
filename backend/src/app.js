@@ -67,12 +67,12 @@ export function createApp(pool, options = {}) {
       if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return }
       const asset = path.slice('/collection-app/'.length)
       const entry = path === '/collection-app' || path === '/collection-app/'
-      if (!entry && !/^assets\/[a-zA-Z0-9_-]+\.(js|css|woff2)$/.test(asset)) { res.writeHead(404); res.end(); return }
+      if (!entry && !/^assets\/[a-zA-Z0-9_-]+\.(js|css|woff2|webp|png)$/.test(asset)) { res.writeHead(404); res.end(); return }
       try {
         const data = await readFile(new URL('../pages/collection-ui/' + (entry ? 'collection-app.html' : asset), import.meta.url))
-        res.setHeader('Content-Type', entry ? 'text/html; charset=utf-8' : asset.endsWith('.css') ? 'text/css; charset=utf-8' : asset.endsWith('.woff2') ? 'font/woff2' : 'text/javascript; charset=utf-8')
-        // Adında özet (hash) olan dosyalar hiç değişmez; yazı tiplerinin adı sabittir, bir hafta saklanır. Sayfanın kendisi saklanmaz.
-        if (!entry) res.setHeader('Cache-Control', asset.endsWith('.woff2') ? 'public, max-age=604800' : 'public, max-age=31536000, immutable')
+        res.setHeader('Content-Type', entry ? 'text/html; charset=utf-8' : asset.endsWith('.css') ? 'text/css; charset=utf-8' : asset.endsWith('.woff2') ? 'font/woff2' : asset.endsWith('.webp') ? 'image/webp' : asset.endsWith('.png') ? 'image/png' : 'text/javascript; charset=utf-8')
+        // Adında özet (hash) olan dosyalar hiç değişmez; yazı tiplerinin ve görsellerin adı sabittir, bir hafta saklanır. Sayfanın kendisi saklanmaz.
+        if (!entry) res.setHeader('Cache-Control', /\.(woff2|webp|png)$/.test(asset) ? 'public, max-age=604800' : 'public, max-age=31536000, immutable')
         res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: https://image.tmdb.org https://i.ytimg.com https://coverartarchive.org https://archive.org https://*.archive.org https://covers.openlibrary.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         res.end(req.method === 'HEAD' ? undefined : data)
       } catch { res.writeHead(404); res.end() }
@@ -91,9 +91,11 @@ export function createApp(pool, options = {}) {
     if ((options.realMail || options.localRehearsal === true) && req.method === 'GET' && authPageAssets[path]) {
       try {
         const html = path === '/auth-test' || path === '/auth'
-        const contents = await readFile(new URL(authPageAssets[path],import.meta.url))
+        let contents = await readFile(new URL(authPageAssets[path],import.meta.url))
+        // Paylaşım önizlemesi tam adres ister; test ve canlı sitenin adresi farklıdır.
+        if (path === '/auth') contents = contents.toString('utf8').replaceAll('__ORIGIN__', options.origin || '')
         res.setHeader('Content-Type',html ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8')
-        res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+        res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         res.end(contents)
       } catch { res.writeHead(503); res.end('{"error":"page_unavailable"}') }
       return

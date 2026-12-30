@@ -42,7 +42,7 @@ const EN = {
   'Arkadaşların ne okuyor, ne izliyor?': 'What are your friends reading and watching?',
   'Arkadaşlarının koleksiyonuna göz at; yeni bir kitap, film ya da şarkı keşfet.': 'Browse your friends’ collections and discover a new book, film or song.',
   'Beğen': 'Like',
-  'Sevdiğin eklemeleri kalple işaretle': 'Mark the additions you love',
+  'Sevdiğin içerikleri beğen': 'Like the items you love',
   'Yorum yap': 'Comment',
   'Bir film hakkında birlikte konuş': 'Talk about a film together',
   'İstersen gizli kal': 'Stay private if you like',
@@ -69,6 +69,27 @@ const EN = {
   'Ece beğendi': 'Ece liked it',
   'Arkadaşlarınla paylaş': 'Share with friends',
   'Arkadaşlarının neler eklediğini gör, beğen ve yorum yap. İstersen hesabını gizli tut.': 'See what your friends add, like it and comment. Keep your account private if you like.',
+  'Başka öner': 'Suggest another',
+  'Bugün ne izlesem?': 'What should I watch today?',
+  'Karar veremediğinde listende bekleyenlerden birini önerelim. Yarım kalanların da yanında dursun.': 'Can’t decide? We’ll suggest something waiting on your list, next to the things you left halfway.',
+  '%82 zevk uyumu': '82% taste match',
+  'Zevkiniz ne kadar uyuyor?': 'How well do your tastes match?',
+  'Arkadaşının profilinde ortak içeriklerinizi ve puanlarınızın ne kadar yakın olduğunu gör.': 'On a friend’s profile, see what you have in common and how close your ratings are.',
+  'Aralık mektubu': 'December letter',
+  'Ayda bir mektup al': 'Get a letter every month',
+  'Her ayın son günü o ay neler okuyup izlediğini anlatan bir mektup gelsin.': 'On the last day of each month, a letter tells you what you read and watched.',
+  'Yılın özeti': 'Year summary',
+  'Yılını sayfa sayfa çevir': 'Flip through your year',
+  '1 Ocak’ta bütün yılın bir ajandaya dönüşsün; bitirdiklerin, puanların ve anıların içinde.': 'On 1 January your whole year turns into a notebook, with what you finished and rated (in Turkish).',
+  'İçeride seni bu sayfa karşılar.': 'This is what you see inside.',
+  'Koleksiyonum ana sayfası, bilgisayarda': 'Koleksiyonum home page on a computer',
+  'Koleksiyonum ana sayfası, telefonda': 'Koleksiyonum home page on a phone',
+  'Gizlilik politikası': 'Privacy policy',
+  'Verilerini nasıl kullandığımızı buradan okuyabilirsin:': 'You can read how we use your data here:',
+  'Yükleniyor…': 'Loading…',
+  'Metin yüklenemedi. Sayfayı yenileyip tekrar dene.': 'The text could not be loaded. Refresh the page and try again.',
+  'Henüz metin yayımlanmadı.': 'No text has been published yet.',
+  'Koleksiyonum: kitap, film, dizi ve müzik koleksiyonun': 'Koleksiyonum: your books, films, series and music',
   'Rafını bugün kurmaya başla.': 'Start building your shelf today.',
   'Hesabını aç, ilk kitabını, filmini ya da şarkını ekle.': 'Open your account and add your first book, film or song.',
   'Geri dön': 'Go back',
@@ -180,7 +201,9 @@ function translatePage() {
     button.lang = next
     button.addEventListener('click', () => { try { localStorage.setItem(LANG_KEY, next) } catch { /* saklanamazsa değişmez */ } location.reload() })
   })
+  document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear() })
   if (LANG !== 'en') return
+  document.querySelectorAll('[data-shot]').forEach(img => { img.src = '/collection-app/assets/' + img.dataset.shot + '-en.webp'; img.alt = T(img.alt) })
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   const nodes = []
   while (walker.nextNode()) nodes.push(walker.currentNode)
@@ -212,7 +235,7 @@ for (const type of ['input', 'change']) document.addEventListener(type, event =>
 document.addEventListener('click', event => { if (event.target.closest?.('button')) [...markedFields].forEach(clearField) }, true)
 
 const message = document.getElementById('message')
-const VIEWS = { giris: 'login', kayit: 'register', sifre: 'request' }
+const VIEWS = { giris: 'login', kayit: 'register', sifre: 'request', gizlilik: 'policy' }
 const TEXT = {
   login: [T('Tekrar hoş geldin'), '', T('Hesabın yok mu?'), T('Kayıt ol'), '#kayit'],
   register: [T('Hesap oluştur'), '', T('Zaten hesabın var mı?'), T('Giriş yap'), '#giris'],
@@ -249,12 +272,39 @@ function resetPasswordToggles(root = document) {
     button.setAttribute('aria-label', T('Şifreyi göster'))
   })
 }
+// Gizlilik politikası: uygulamadakiyle aynı metin ve aynı biçim (src/components/PrivacyContent.jsx). İngilizcesi yoksa Türkçesi gösterilir.
+let policyLoaded = false
+async function loadPolicy() {
+  if (policyLoaded) return
+  policyLoaded = true
+  const box = document.getElementById('policy-body')
+  const line = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el }
+  box.replaceChildren(line('p', T('Yükleniyor…')))
+  try {
+    const response = await fetch('/api/collection/content/privacy')
+    if (!response.ok) throw new Error('policy')
+    const { policy } = await response.json()
+    const english = LANG === 'en' && Boolean(policy?.body_en?.trim()), text = english ? policy.body_en : policy?.body
+    box.lang = english ? 'en' : 'tr'
+    if (!text?.trim()) { box.lang = LANG; box.replaceChildren(line('p', T('Henüz metin yayımlanmadı.'))); return }
+    box.replaceChildren(...text.split(/\n\s*\n/).map(part => {
+      if (part.startsWith('## ')) return line('h2', part.slice(3))
+      const p = document.createElement('p')
+      for (const piece of part.split(/([\w.+-]+@[\w.-]+\.[a-zA-Z]{2,})/g)) {
+        if (/^[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}$/.test(piece)) { const a = line('a', piece); a.href = 'mailto:' + piece; p.append(a) } else p.append(piece)
+      }
+      return p
+    }))
+  } catch { policyLoaded = false; box.replaceChildren(line('p', T('Metin yüklenemedi. Sayfayı yenileyip tekrar dene.'))) }
+}
 function render() {
   const active = token ? 'action' : pendingEmail ? 'pending' : view
   if (active !== lastActive) { resetPasswordToggles(); lastActive = active }
   if (active !== 'login') setLoginVerify('')
   document.getElementById('landing').hidden = active !== 'landing'
-  document.getElementById('auth').hidden = active === 'landing'
+  document.getElementById('policy').hidden = active !== 'policy'
+  document.getElementById('auth').hidden = active === 'landing' || active === 'policy'
+  if (active === 'policy') loadPolicy()
   for (const name of ['login', 'register', 'request', 'pending', 'action']) {
     document.getElementById(name + '-panel').hidden = active !== name
   }
@@ -293,7 +343,7 @@ function render() {
     switchLine.append(link)
   }
   switchLine.hidden = !switchLink
-  document.title = active === 'landing' ? T('Koleksiyonum') : title + ' · Koleksiyonum'
+  document.title = active === 'landing' ? T('Koleksiyonum: kitap, film, dizi ve müzik koleksiyonun') : (active === 'policy' ? T('Gizlilik politikası') : title) + ' · Koleksiyonum'
 }
 // Uygulama yalnızca e-postası doğrulanmış hesabın verisini açar. Doğrulanmamış bir oturumla
 // uygulamaya geçilirse uygulama "Giriş yap" der, bu sayfa da geri yollar; döngü olmasın diye burada durulur.
@@ -301,7 +351,7 @@ async function refresh(afterLogin = false) {
   const response = await fetch('/auth/session')
   if (response.ok) {
     const { user } = await response.json()
-    if (user.email_verified) { if (!token) location[afterLogin ? 'assign' : 'replace']('/collection-app/'); return }
+    if (user.email_verified) { if (!token) location[afterLogin ? 'assign' : 'replace']('/collection-app/' + (view === 'policy' ? '#gizlilik-politikasi' : '')); return }
     pendingEmail = user.email
     render()
   } else if (response.status !== 401) say(T('Oturum kontrol edilemedi.'), true)
