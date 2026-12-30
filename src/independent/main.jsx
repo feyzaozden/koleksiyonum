@@ -1,6 +1,7 @@
 import '@fontsource-variable/onest'
 import '../styles/index.css'
 import '../utils/theme'
+import '../i18n/validation'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import FriendsPanel from './FriendsPanel'

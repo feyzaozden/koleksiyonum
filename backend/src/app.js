@@ -36,11 +36,14 @@ export function createApp(pool, options = {}) {
   const letters = options.origin ? createLetters(pool, options) : null
   const yearSummary = options.origin ? createYearSummary(pool, options) : null
   const yearSummaryMusic = options.origin ? createYearSummaryMusic(pool, options) : null
+  // HSTS: tarayıcı bu adrese 30 gün boyunca yalnızca güvenli (https) bağlanır. Sorunsuz geçerse süre uzatılabilir.
+  const secure = options.origin?.startsWith('https:')
   return createServer(withErrorLog(pool, async (req, res, path) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'no-referrer')
+    if (secure) res.setHeader('Strict-Transport-Security', 'max-age=2592000')
     if (path.startsWith('/api/collection/activity/') && activity) return activity(req,res,path)
     if (path.startsWith('/api/collection/accounts/') && accountControls) return accountControls(req,res,path)
     if (path.startsWith('/api/collection/content/') && content) return content(req,res,path)

@@ -77,7 +77,7 @@ function Manager({privacy,onBusyChange}){
  function edit(entry){setDraft(entry?{...entry}:{title:'',body:''});setPreview(false);setDeleting(null);setNotice('');setError('')}
  function change(key,value){setDraft(d=>({...d,[key]:value}));setPreview(false)}
  async function publish(){await perform(async()=>{
-  const data=await writeContent(privacy?'privacy-save':draft.id?'edit':'create',{title:draft.title,body:draft.body,...(privacy?{revision:draft.revision}:{...(draft.icon!==undefined?{icon:draft.icon}:{}),...(draft.id?{id:draft.id,revision:draft.revision}:{})})})
+  const data=await writeContent(privacy?'privacy-save':draft.id?'edit':'create',{title:draft.title,body:draft.body,...(privacy?{revision:draft.revision,title_en:draft.title_en,body_en:draft.body_en}:{...(draft.icon!==undefined?{icon:draft.icon}:{}),...(draft.id?{id:draft.id,revision:draft.revision}:{})})})
   setPreview(false);setDraft(privacy?data.policy:null);setNotice(privacy?'Gizlilik politikası yayımlandı.':'Duyuru kaydedildi.');if(!privacy)setAttempt(v=>v+1)
  })}
  const closeDelete=()=>{if(!busy){setDeleting(null);setDeleteError('')}}
@@ -91,6 +91,11 @@ function Manager({privacy,onBusyChange}){
   {draft&&<form className="auth-form admin-form" onSubmit={e=>{e.preventDefault();setPreview(true)}}>
    <label>Başlık<input required maxLength={200} disabled={busy} value={draft.title} onChange={e=>change('title',e.target.value)}/></label>
    <label>Metin<textarea required rows={privacy?12:5} maxLength={privacy?50000:10000} disabled={busy} value={draft.body} onChange={e=>change('body',e.target.value)}/></label>
+   {privacy&&<>
+    <label>İngilizce başlık<input maxLength={200} disabled={busy} value={draft.title_en??''} onChange={e=>change('title_en',e.target.value)}/></label>
+    <label>İngilizce metin<textarea rows={12} maxLength={50000} disabled={busy} value={draft.body_en??''} onChange={e=>change('body_en',e.target.value)}/></label>
+    <small className="admin-hint">İngilizce metin boşsa siteyi İngilizce kullananlar da Türkçe metni görür. Türkçe metni değiştirince İngilizcesini de güncelle.</small>
+   </>}
    {privacy&&<small className="admin-hint">Paragrafları boş satırla ayır. Alt başlık için ## ve boşluk kullan. E-posta adresleri tıklanabilir gösterilir.</small>}
    <div className="admin-form-actions">
     {!privacy&&<button type="button" className="btn-cancel" disabled={busy} onClick={()=>setDraft(null)}>Vazgeç</button>}
@@ -98,7 +103,7 @@ function Manager({privacy,onBusyChange}){
    </div>
    {preview&&<article className="announcement-card admin-preview" aria-label="Önizleme">
     <span className="admin-preview-label">Önizleme</span>
-    {privacy?<><h3>{draft.title}</h3><div className="privacy-content"><PrivacyContent body={draft.body}/></div></>:<>
+    {privacy?<><h3>{draft.title}</h3><div className="privacy-content"><PrivacyContent body={draft.body}/></div>{draft.body_en?.trim()&&<><h3>{draft.title_en||'İngilizce metin'}</h3><div className="privacy-content" lang="en"><PrivacyContent body={draft.body_en}/></div></>}</>:<>
      <div className="announcement-head"><span className="notification-icon announcement-icon" aria-hidden="true"><Megaphone/></span><div className="announcement-meta"><h3>{draft.title}</h3></div></div>
      <p className="discussion-body">{draft.body}</p>
     </>}

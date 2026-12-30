@@ -139,6 +139,9 @@ const EN = {
   'Çıkış yapılıyor…': 'Signing out…',
   'Bağlantı geçersiz.': 'The link is invalid.',
   'Sunucuya ulaşılamadı.': 'Could not reach the server.',
+  'Bu alanı doldur.': 'Fill in this field.',
+  'En az {n} karakter yaz.': 'Enter at least {n} characters.',
+  'Geçerli bir değer gir.': 'Enter a valid value.',
   // Sunucu mesajları
   'Geçersiz istek.': 'Invalid request.',
   'İstek çok büyük.': 'The request is too large.',
@@ -195,6 +198,18 @@ function translatePage() {
   if (description) description.content = T(description.content)
 }
 translatePage()
+
+// "Bu alanı doldurun" gibi kutuları tarayıcı kendi dilinde yazar; burada sitenin diline çevrilir (src/i18n/validation.js ile aynı kural).
+const markedFields = new Set()
+const clearField = el => { if (markedFields.delete(el)) el.setCustomValidity('') }
+document.addEventListener('invalid', event => {
+  const el = event.target, v = el.validity
+  if (v.customError) return
+  el.setCustomValidity(v.valueMissing ? T('Bu alanı doldur.') : v.typeMismatch ? T('Geçerli bir e-posta adresi gir.') : v.tooShort ? T('En az {n} karakter yaz.', { n: el.minLength }) : T('Geçerli bir değer gir.'))
+  markedFields.add(el)
+}, true)
+for (const type of ['input', 'change']) document.addEventListener(type, event => clearField(event.target), true)
+document.addEventListener('click', event => { if (event.target.closest?.('button')) [...markedFields].forEach(clearField) }, true)
 
 const message = document.getElementById('message')
 const VIEWS = { giris: 'login', kayit: 'register', sifre: 'request' }

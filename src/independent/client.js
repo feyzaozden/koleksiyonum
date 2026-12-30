@@ -1,6 +1,11 @@
 import { t, tMessage } from '../i18n/index.js'
 export async function request(path, signal, options = {}) {
-  const response = await fetch(path, { ...options, credentials: 'same-origin', signal })
+  let response
+  try { response = await fetch(path, { ...options, credentials: 'same-origin', signal }) } catch (error) {
+    // Bağlantı kopunca tarayıcının kendi (İngilizce) mesajı yerine sitenin dilinde bir açıklama verilir.
+    if (signal?.aborted || error.name === 'AbortError') throw error
+    throw new Error(t('Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'))
+  }
   if (response.status === 401) {
     const error = new Error(t('Oturumun sona erdi. Lütfen tekrar giriş yap.'))
     error.status = 401

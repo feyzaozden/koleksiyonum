@@ -645,4 +645,17 @@ export default {
   'Reklam veya spam': 'Advertising or spam',
   'Diğer': 'Other',
   'Gönderiliyor…': 'Sending…',
+  // Tarayıcı doğrulama kutuları, bağlantı hatası, gizlilik sayfası
+  'Tür': 'Type',
+  'Son güncelleme:': 'Last updated:',
+  'Henüz metin yayımlanmadı.': 'No text has been published yet.',
+  'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.': 'Could not reach the server. Check your internet connection and try again.',
+  'Devam etmek için bu kutuyu işaretle.': 'Tick this box to continue.',
+  'Bu alanı doldur.': 'Fill in this field.',
+  'Geçerli bir bağlantı gir.': 'Enter a valid link.',
+  'En az {n} karakter yaz.': 'Enter at least {n} characters.',
+  'En fazla {n} karakter yazabilirsin.': 'You can enter at most {n} characters.',
+  'En az {n} olabilir.': 'It must be at least {n}.',
+  'En fazla {n} olabilir.': 'It can be at most {n}.',
+  'Geçerli bir değer gir.': 'Enter a valid value.',
 }
