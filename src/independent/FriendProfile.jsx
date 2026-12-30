@@ -11,6 +11,7 @@ import { filterAndSortItems } from '../utils/filterSort'
 import CollectionCard from '../components/CollectionCard'
 import Favorites from './Favorites'
 import ProfileFriends from './ProfileFriends'
+import FriendMatch from './FriendMatch'
 import MusicLibrary from './MusicLibrary'
 import useEngagement from './useEngagement'
 import { focusCard } from '../utils/focusCard'
@@ -139,6 +140,7 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
         </div>
       </div>
       {actionError && !confirm && <p role="alert" className="auth-error">{actionError}</p>}
+      {relationship === 'accepted' && <FriendMatch key={'match-' + profile.id} userId={profile.id} name={name} items={items} />}
       {profile.can_view && <div className="friend-stats" role="group" aria-label={t('Koleksiyon özeti')}>
         {Object.keys(NAMES).map(key => <button type="button" key={key} className="friend-stat" aria-pressed={category === key} onClick={() => pick(key)}>
           <strong>{counts[key]}</strong><span>{UNITS[key]}</span>

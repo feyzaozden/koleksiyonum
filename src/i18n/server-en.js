@@ -233,4 +233,5 @@ export default {
   'MP3 dosyası seç.': 'Choose an MP3 file.',
   'Bu dosya MP3 değil. MP3 dosyası seç.': 'This file is not an MP3. Choose an MP3 file.',
   'Yılın özeti henüz hazır değil.': 'The year summary is not ready yet.',
+  'Bu bilgi yalnızca arkadaşlara açık.': 'Only friends can see this.',
 }

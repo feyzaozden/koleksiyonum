@@ -78,7 +78,7 @@ function ProgressLine({ item }) {
   const percent = progressPercent(item), summary = progressSummary(item)
   if (percent == null && !summary) return null
   return <>
-    <span className="story-progress-text"><span>{summary}</span>{percent != null && <span>%{percent}</span>}</span>
+    <span className="story-progress-text"><span>{summary}</span>{percent != null && <span>{t('%{n}', { n: percent })}</span>}</span>
     {percent != null && <span className="story-bar"><span className="story-bar-fill" style={{ width: percent + '%' }} /></span>}
   </>
 }
@@ -115,7 +115,7 @@ function Ongoing({ scene }) {
         <span className="story-ring">
           <svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" className="story-ring-track" />
             {percent != null && <circle cx="46" cy="46" r="38" className="story-ring-fill" strokeDasharray={RING} style={{ '--c': RING, strokeDashoffset: RING * (1 - percent / 100) }} />}</svg>
-          {percent != null ? <strong>%{percent}</strong> : <TypeIcon item={item} />}
+          {percent != null ? <strong>{t('%{n}', { n: percent })}</strong> : <TypeIcon item={item} />}
         </span>
         <span className="story-ring-title">{item.title}</span>
         <span className="story-ring-meta">{progressSummary(item) || item.meta}</span>

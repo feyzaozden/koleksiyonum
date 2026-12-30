@@ -36,7 +36,7 @@ export default function StatsBar({ items, collectionItems = items, labels, loadi
             <h2>{t('Genel koleksiyon')}</h2>
             <p>{completionLabel}</p>
           </div>
-          <strong>{completion.percentage == null || loading || error ? '—' : `%${completion.percentage}`}</strong>
+          <strong>{completion.percentage == null || loading || error ? '—' : t('%{n}', { n: completion.percentage })}</strong>
         </div>
         <div
           className="collection-completion-track"
@@ -45,7 +45,7 @@ export default function StatsBar({ items, collectionItems = items, labels, loadi
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={completion.percentage ?? 0}
-          aria-valuetext={completion.percentage == null ? completionLabel : `%${completion.percentage}, ${completionLabel}`}
+          aria-valuetext={completion.percentage == null ? completionLabel : `${t('%{n}', { n: completion.percentage })}, ${completionLabel}`}
         >
           <span style={{ width: `${completion.percentage ?? 0}%` }} />
         </div>
