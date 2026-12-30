@@ -663,9 +663,9 @@ export default {
   'Farklı düşündünüz': 'You disagreed',
   '{name} ile ortak noktaların': 'What you and {name} have in common',
   'zevk uyumu': 'taste match',
-  'ortak içerik': 'items in common',
-  'ortak içerik|1': 'item in common',
-  'arkadaş oldunuz': 'you became friends',
+  'ortak içerik': 'in common',
+  'ortak içerik|1': 'in common',
+  'arkadaş oldunuz': 'friends since',
   'Ortak içerikler': 'In common',
   'Uyum, ikinizin de puan verdiği {n} içeriğe göre hesaplanır.': 'The match is based on {n} items you both rated.',
 }
