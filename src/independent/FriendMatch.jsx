@@ -7,19 +7,25 @@ import { TABS } from '../constants/tabs'
 import { DateText, ItemCover, Rating } from '../components/ui'
 import { t, tn } from '../i18n/index.js'
 
-const FIRST = 3, NEEDED = 5
+const FIRST = 3, NEEDED = 3, CLEAR = 5
+
+/** Puan; puan yoksa ve içerik bitmediyse durumu (İzlenecek, İzleniyor…). */
+function Score({ value, status, category }) {
+  if (value != null) return <Rating value={value} />
+  return <em>{(status !== 'bitti' && TABS[category]?.statusLabels?.[status]) || t('Puan yok')}</em>
+}
 
 /** Bir başlık altındaki içerikler: önce 3 tanesi, gerisi "Daha fazla gör" ile. */
 function MatchGroup({ title, list, name }) {
   const [all, setAll] = useState(false)
   return <div>
     <h3>{title} <span>{list.length}</span></h3>
-    <ul>{(all ? list : list.slice(0, FIRST)).map(({ item, mine, theirs }) => <li key={item.id}>
+    <ul>{(all ? list : list.slice(0, FIRST)).map(({ item, mine, theirs, my_status, their_status }) => <li key={item.id}>
       <ItemCover item={item} className="friend-match-cover" />
       <span className="friend-match-title"><strong title={item.title}>{item.title}</strong><span>{TABS[item.category]?.label}</span></span>
       <span className="friend-match-scores">
-        <span>{t('Sen')}</span>{mine != null ? <Rating value={mine} /> : <em>{t('Puan yok')}</em>}
-        <span title={name}>{name}</span>{theirs != null ? <Rating value={theirs} /> : <em>{t('Puan yok')}</em>}
+        <span>{t('Sen')}</span><Score value={mine} status={my_status} category={item.category} />
+        <span title={name}>{name}</span><Score value={theirs} status={their_status} category={item.category} />
       </span>
     </li>)}</ul>
     {!all && list.length > FIRST && <button type="button" className="btn-cancel friend-match-more" onClick={() => setAll(true)}>{t('Daha fazla gör')}</button>}
@@ -41,8 +47,9 @@ export default function FriendMatch({ userId, name, items }) {
   const both = entry => entry.mine != null && entry.theirs != null
   const loved = list.filter(entry => both(entry) && entry.mine >= 8 && entry.theirs >= 8)
   const apart = list.filter(entry => both(entry) && Math.abs(entry.mine - entry.theirs) >= 3)
-  const rest = list.filter(entry => !loved.includes(entry) && !apart.includes(entry))
-  const groups = [[t('İkiniz de sevdiniz'), loved], [t('Farklı düşündünüz'), apart], [loved.length || apart.length ? t('Diğer ortak içerikler') : t('İkinizde de var'), rest]].filter(([, group]) => group.length)
+  const waiting = list.filter(entry => entry.waiting)
+  const rest = list.filter(entry => !loved.includes(entry) && !apart.includes(entry) && !entry.waiting)
+  const groups = [[t('İkiniz de sevdiniz'), loved], [t('Farklı düşündünüz'), apart], [loved.length || apart.length ? t('Diğer ortak içerikler') : t('İkinizde de var'), rest], [t('Listede bekleyenler'), waiting]].filter(([, group]) => group.length)
   return <section className="friend-match" aria-label={t('{name} ile ortak noktaların', { name })}>
     <div className="friend-match-row">
       <dl className="friend-match-facts">
@@ -55,9 +62,10 @@ export default function FriendMatch({ userId, name, items }) {
       </button>}
     </div>
     {match.percent == null && <p className="friend-match-note">{t('Zevk uyumunun çıkması için ikinizin de puan verdiği en az {needed} içerik gerekiyor. Şu an: {n}.', { needed: NEEDED, n: match.rated })}</p>}
+    {match.percent != null && match.rated < CLEAR && <p className="friend-match-note">{t('Şimdilik {n} ortak puana göre; puan verdikçe netleşir.', { n: match.rated })}</p>}
     {open && <div id={panelId} className="friend-match-panel">
       <div className="friend-match-groups">{groups.map(([title, group]) => <MatchGroup key={title} title={title} list={group} name={name} />)}</div>
-      {match.percent != null && <p>{t('Uyum, ikinizin de puan verdiği {n} içeriğe göre hesaplanır.', { n: match.rated })}</p>}
+      {match.rated >= CLEAR && <p>{t('Uyum, ikinizin de puan verdiği {n} içeriğe göre hesaplanır.', { n: match.rated })}</p>}
     </div>}
   </section>
 }
