@@ -16,6 +16,7 @@ Otomatik çalışanlar:
 
 - **Sunucu, her gece 03:30:** canlı veritabanı yedeklenir. Sunucuda en yeni 21 yedek tutulur (`/var/backups/koleksiyonum`).
 - **Sunucu, her pazar 04:30:** en yeni yedek geçici bir veritabanına geri yüklenerek denenir.
+- **Sunucu, her gece 05:00:** eski site sürümleri silinir (`koleksiyonum-cleanup`). Canlıdaki, testteki, geri dönüş için saklanan ve en yeni 5 sürüm kalır. Veritabanına ve yedeklere dokunmaz.
 - **Bilgisayar, her gün 20:00** (o saatte kapalıysa açıldığında): yeni yedekler indirilir; yedek 36 saatten eskiyse,
   bir yedek veya prova başarısızsa ya da sunucuda yer azaldıysa ekranda uyarı penceresi açılır.
   Bilgisayarda en yeni 60 yedek tutulur. Sorun yoksa hiçbir şey görünmez. Geçmiş: yedek klasöründeki `kontrol.log`.
@@ -47,7 +48,7 @@ Farklıysa devam etme; çıktıyı (şifre içermez) Claude'a göster.
 Bilgisayarda, proje klasöründe PowerShell:
 
 ```powershell
-scp -i "$env:USERPROFILE\.ssh\koleksiyonum_ed25519" deploy\production\backup.sh deploy\production\restore-test.sh deploy\production\release.sh deploy\production\ops-status.sh deploy\production\install-ops.sh ubuntu@15.235.94.106:~/koleksiyonum-staging/deploy/production/
+scp -i "$env:USERPROFILE\.ssh\koleksiyonum_ed25519" deploy\production\backup.sh deploy\production\restore-test.sh deploy\production\release.sh deploy\production\ops-status.sh deploy\production\cleanup.sh deploy\production\install-ops.sh ubuntu@15.235.94.106:~/koleksiyonum-staging/deploy/production/
 ```
 
 Sunucu terminalinde:
