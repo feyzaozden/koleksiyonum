@@ -111,7 +111,7 @@ export function createApp(pool, options = {}) {
         // Paylaşım önizlemesi tam adres ister; test ve canlı sitenin adresi farklıdır.
         if (path === '/auth') contents = contents.toString('utf8').replaceAll('__ORIGIN__', options.origin || '').replace('__FOOTER__', () => siteFooter())
         res.setHeader('Content-Type',html ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8')
-        res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+        res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' https://image.tmdb.org https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         res.end(req.method === 'HEAD' ? undefined : contents)
       } catch { res.writeHead(503); res.end('{"error":"page_unavailable"}') }
       return
