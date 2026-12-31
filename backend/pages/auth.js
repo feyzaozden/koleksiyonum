@@ -205,7 +205,7 @@ function translatePage() {
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear() })
   if (LANG !== 'en') return
   document.querySelectorAll('a[data-page]').forEach(link => { const url = new URL(link.href); url.searchParams.set('dil', 'en'); link.href = url.pathname + url.search + url.hash })
-  document.querySelectorAll('[data-shot]').forEach(img => { img.src = '/collection-app/assets/' + img.dataset.shot + '-en.webp'; img.alt = T(img.alt) })
+  document.querySelectorAll('[data-shot]').forEach(img => { img.src = img.dataset.shot; img.alt = T(img.alt) })
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   const nodes = []
   while (walker.nextNode()) nodes.push(walker.currentNode)

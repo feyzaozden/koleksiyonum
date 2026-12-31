@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import { withErrorLog } from './errorLog.js'
 import { createAuth } from './auth.js'
@@ -20,6 +21,16 @@ import { createYearSummary, createYearSummaryMusic } from './year-summary.js'
 
 import { createPublicPages, PUBLIC_PATHS, siteFooter } from './public-pages.js'
 
+// Ekran görüntülerinin adı sabittir ve bir hafta saklanır; adrese içeriğin özeti eklenir ki resim değişince yenisi hemen görünsün.
+const stampShots = async html => {
+  const stamps = new Map()
+  for (const [url, name] of html.matchAll(/\/collection-app\/assets\/([a-z-]+\.webp)/g)) {
+    if (stamps.has(url)) continue
+    const data = await readFile(new URL('../pages/collection-ui/assets/' + name, import.meta.url)).catch(() => null)
+    stamps.set(url, data ? url + '?v=' + createHash('sha256').update(data).digest('hex').slice(0, 10) : url)
+  }
+  return html.replace(/\/collection-app\/assets\/[a-z-]+\.webp/g, url => stamps.get(url))
+}
 // Paylaşım önizlemesinin tek kaynağı auth.html'dir.
 let shareTagLines
 async function shareTags(origin) {
@@ -109,7 +120,7 @@ export function createApp(pool, options = {}) {
         const html = path === '/auth-test' || path === '/auth'
         let contents = await readFile(new URL(authPageAssets[path],import.meta.url))
         // Paylaşım önizlemesi tam adres ister; test ve canlı sitenin adresi farklıdır.
-        if (path === '/auth') contents = contents.toString('utf8').replaceAll('__ORIGIN__', options.origin || '').replace('__FOOTER__', () => siteFooter())
+        if (path === '/auth') contents = await stampShots(contents.toString('utf8').replaceAll('__ORIGIN__', options.origin || '').replace('__FOOTER__', () => siteFooter()))
         res.setHeader('Content-Type',html ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8')
         res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' https://image.tmdb.org https://covers.openlibrary.org https://coverartarchive.org https://archive.org https://*.archive.org; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         res.end(req.method === 'HEAD' ? undefined : contents)
