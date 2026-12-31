@@ -1,4 +1,4 @@
-// Hakkında, Sık sorulan sorular ve Gizlilik sayfaları: seçili görünüm (Açık / Koyu) ve dil uygulamayla aynı tarayıcı kaydından gelir.
+// Hakkında, Sık sorulan sorular, İletişim ve Gizlilik sayfaları: seçili görünüm (Açık / Koyu) ve dil uygulamayla aynı tarayıcı kaydından gelir.
 (() => {
   const read = key => { try { return localStorage.getItem(key) } catch { return null } }
   const write = value => { try { localStorage.setItem('koleksiyonum-lang', value) } catch { /* saklanamazsa yalnızca bu sayfada geçerli */ } }

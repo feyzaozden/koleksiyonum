@@ -82,6 +82,8 @@ test('year summary: 1 January delivery, counts, league, empty accounts, bell, e-
     await db.exec('RESET ROLE')
 
     // E-posta: aylık mektup e-postası açık olanlara (c 'site' seçmiş), bir kez.
+    // E-posta yalnızca özet açıldıktan sonraki 3 gün gider; test yılın hangi günü çalışırsa çalışsın o günlerdeymiş gibi olsun.
+    await db.exec("CREATE OR REPLACE FUNCTION collection.year_summary_due(p_year integer) RETURNS timestamptz LANGUAGE sql STABLE SET search_path='' AS $$ SELECT greatest(collection.year_start(p_year+1),now()-interval '1 hour') $$")
     const sent = []
     const mail = { sendMessage: async message => { sent.push(message); return true } }
     assert.equal(await sendYearSummaryEmails(db, mail, 'https://test.example', { error() {} }), 3)

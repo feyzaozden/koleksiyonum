@@ -77,6 +77,8 @@ test('monthly letters: 12:00 cutoff, counts, once per user, opt-out, bell and AP
   await assert.rejects(db.query("SELECT collection.deliver_letters_at(now())"),/permission denied/)
   await assert.rejects(db.query("SELECT collection.letter_data($1,'2024-12-01')",[a]),/permission denied/)
   assert.equal((await db.query('SELECT collection.deliver_due_letters() AS n')).rows[0].n>=0,true)
+  // Test bir ayın son günü 12:00'den sonra çalışırsa o ayın gerçek mektubu da oluşur; aşağıdaki kontroller 2024 mektubuna bakar.
+  await db.exec("RESET ROLE; DELETE FROM collection.letters WHERE period>='2026-01-01'; SET ROLE collection_app")
   app=createApp({query:(...args)=>db.query(...args)},{origin:'https://test.example'})
   await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve))
   const base=`http://127.0.0.1:${app.address().port}/api/collection/`

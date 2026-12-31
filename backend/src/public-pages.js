@@ -1,4 +1,5 @@
-// Giriş yapmadan açılan sayfalar: Hakkında, Sık sorulan sorular, Gizlilik; ayrıca site haritası ve robots.txt.
+// Giriş yapmadan açılan sayfalar: Hakkında, Sık sorulan sorular, İletişim, Gizlilik; ayrıca site haritası ve robots.txt.
+// Sorular üzerine basınca açılır (<details>); cevaplar kapalıyken de sayfanın içindedir.
 // Metinler sayfayla birlikte sunucudan gelir (arama motorları okuyabilsin). İngilizcesi aynı adreste ?dil=en ile açılır.
 // Giriş yapmış kişi aynı metni üye görünümüyle görür: üstte "Ana sayfaya dön", altta ana sayfadaki sade alt bilgi.
 // Alt bilgi (footer) karşılama sayfasında da kullanılır: auth.html içindeki __FOOTER__ yerine konur.
@@ -13,10 +14,10 @@ const mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`
 
 const FOOT = {
   tr: { about: 'Kitaplarını, filmlerini, dizilerini ve müziklerini kaydettiğin, puanladığın ve arkadaşlarınla paylaştığın ücretsiz koleksiyon sitesi.',
-    site: 'Koleksiyonum', features: 'Neler yapabilirsin?', join: 'Hesap oluştur', login: 'Giriş yap', back: 'Ana sayfaya dön', privacyShort: 'Gizlilik', help: 'Yardım', aboutLink: 'Hakkında', faq: 'Sık sorulan sorular',
+    site: 'Koleksiyonum', features: 'Neler yapabilirsin?', join: 'Hesap oluştur', login: 'Giriş yap', back: 'Ana sayfaya dön', help: 'Yardım', aboutLink: 'Hakkında', faq: 'Sık sorulan sorular',
     contact: 'İletişim', legal: 'Yasal', privacy: 'Gizlilik politikası', sources: 'Kaynaklar', tmdb: 'Film ve dizi bilgileri TMDB’den sağlanır.', music: 'Müzik bilgileri:', covers: 'Kapaklar:', video: 'Video araması ve oynatma: YouTube.' },
   en: { about: 'A free site where you save and rate your books, films, series and music, and share them with friends.',
-    site: 'Koleksiyonum', features: 'What can you do?', join: 'Create account', login: 'Sign in', back: 'Back to home', privacyShort: 'Privacy', help: 'Help', aboutLink: 'About', faq: 'Frequently asked questions',
+    site: 'Koleksiyonum', features: 'What can you do?', join: 'Create account', login: 'Sign in', back: 'Back to home', help: 'Help', aboutLink: 'About', faq: 'Frequently asked questions',
     contact: 'Contact', legal: 'Legal', privacy: 'Privacy policy', sources: 'Sources', tmdb: 'Film and series information comes from TMDB.', music: 'Music information:', covers: 'Covers:', video: 'Video search and playback: YouTube.' },
 }
 
@@ -25,14 +26,14 @@ const sourcesBox = x => `<details class="sources"><summary>${x.sources}${icon('<
 /** Giriş yapmış kişinin alt bilgisi: uygulamanın ana sayfasındakiyle aynı bağlantılar. */
 function memberFooter(lang) {
   const x = FOOT[lang], query = lang === 'en' ? '?dil=en' : ''
-  return `<footer class="wrap"><div class="site-foot is-member"><div class="site-foot-end"><span>© ${new Date().getFullYear()} koleksiyonum</span><nav class="foot-links" aria-label="${x.help}"><a href="/hakkinda${query}">${x.aboutLink}</a><a href="/sik-sorulan-sorular${query}">${x.help}</a><a href="/gizlilik${query}">${x.privacyShort}</a>${sourcesBox(x)}</nav></div></div></footer>`
+  return `<footer class="wrap"><div class="site-foot is-member"><div class="site-foot-end"><span>© ${new Date().getFullYear()} koleksiyonum</span><nav class="foot-links" aria-label="${x.help}"><a href="/hakkinda${query}">${x.aboutLink}</a><a href="/sik-sorulan-sorular${query}">${x.help}</a><a href="/gizlilik${query}">${x.privacy}</a>${sourcesBox(x)}</nav></div></div></footer>`
 }
 
 /** path boşsa karşılama sayfasının alt bilgisidir: dil düğmesini auth.js çalıştırır. */
 export function siteFooter(lang = 'tr', path = '') {
   const x = FOOT[lang], query = lang === 'en' ? '?dil=en' : '', home = path ? '/auth' : ''
   const list = (title, links) => `<nav aria-label="${title}"><h2>${title}</h2><ul>${links.map(link => `<li>${link}</li>`).join('')}</ul></nav>`
-  const page = (to, text, hash = '') => `<a data-page href="${to}${query}${hash}">${text}</a>`
+  const page = (to, text) => `<a data-page href="${to}${query}">${text}</a>`
   const other = path
     ? `<a class="button" data-lang="${lang === 'en' ? 'tr' : 'en'}" lang="${lang === 'en' ? 'tr' : 'en'}" hreflang="${lang === 'en' ? 'tr' : 'en'}" href="${path}${lang === 'en' ? '' : '?dil=en'}">${lang === 'en' ? 'Türkçe' : 'English'}</a>`
     : '<button type="button" class="button" data-lang-switch lang="en">English</button>'
@@ -41,7 +42,7 @@ export function siteFooter(lang = 'tr', path = '') {
 <div class="site-foot-about"><b class="brand">koleksiyonum<span>.</span></b><p>${x.about}</p></div>
 <div class="site-foot-links">
 ${list(x.site, [`<a href="${home}#ozellikler">${x.features}</a>`, `<a href="${home}#kayit">${x.join}</a>`, `<a href="${home}#giris">${x.login}</a>`])}
-${list(x.help, [page('/hakkinda', x.aboutLink), page('/sik-sorulan-sorular', x.faq), page('/hakkinda', x.contact, '#iletisim')])}
+${list(x.help, [page('/hakkinda', x.aboutLink), page('/sik-sorulan-sorular', x.faq), page('/iletisim', x.contact)])}
 ${list(x.legal, [page('/gizlilik', x.privacy), sourcesBox(x)])}
 </div></div>
 <div class="site-foot-end"><span>© ${new Date().getFullYear()} koleksiyonum</span>${other}</div>
@@ -56,16 +57,32 @@ const PAGES = {
 <ul><li>Kitap, film, dizi ve şarkı ekle; durumunu ve kaldığın yeri kaydet.</li><li>10 üzerinden puan ver, kendine not yaz.</li><li>Arkadaşlarının koleksiyonuna bak, beğen ve yorum yap.</li><li>Arkadaşınla zevkinizin ne kadar uyuştuğunu gör.</li><li>Her ayın sonunda aylık mektubunu, yılbaşında yılının özetini aç.</li></ul>
 <h2>Koleksiyonun kime görünür?</h2>
 <p>Yeni hesaplar gizli açılır: koleksiyonunu yalnızca arkadaşların görür. İstersen hesabını herkese açabilirsin.</p>
-<h2 id="iletisim">İletişim</h2>
-<p>Soru, öneri ve sorun bildirimi için: ${mail}</p>` },
+<p>Sorun ya da önerin mi var? <a href="/iletisim">Bize yaz.</a></p>` },
     en: { title: 'About', description: 'What is Koleksiyonum, what can you do with it and how can you reach us?', body: `
 <p>Koleksiyonum is a free site that keeps the books you read, the films and series you watch and the songs you listen to in one place. It is there so you don’t forget what you finished, where you left off and what you thought.</p>
 <h2>What can you do?</h2>
 <ul><li>Add books, films, series and songs; save their status and where you left off.</li><li>Rate them out of 10 and write notes for yourself.</li><li>Browse your friends’ collections, like and comment.</li><li>See how well your taste matches a friend’s.</li><li>Open your monthly letter at the end of each month and your year summary at New Year (the year summary is in Turkish).</li></ul>
 <h2>Who can see your collection?</h2>
 <p>New accounts start as private: only your friends see your collection. You can make your account public if you like.</p>
-<h2 id="iletisim">Contact</h2>
-<p>For questions, ideas and problems: ${mail}</p>` },
+<p>Got a problem or an idea? <a href="/iletisim?dil=en">Write to us.</a></p>` },
+  },
+  '/iletisim': {
+    tr: { title: 'İletişim', description: 'Koleksiyonum’a soru, öneri ve sorun bildirimi için nasıl ulaşırsın?', body: `
+<p>Bize e-postayla ulaşabilirsin:</p>
+<p class="contact-mail">${mail}</p>
+<h2>Ne yazmalısın?</h2>
+<ul><li><b>Bir sorun varsa:</b> ne yaptığını, ne olduğunu ve telefonda mı bilgisayarda mı olduğunu yaz. Ekran görüntüsü eklersen daha çabuk çözeriz.</li><li><b>Bir önerin varsa:</b> sitede ne görmek istediğini anlat.</li><li><b>Hesabın ve kişisel verilerinle ilgiliyse:</b> kayıtlı e-posta adresinden yaz. Ayrıntılar <a href="/gizlilik">Gizlilik politikası</a> sayfasında.</li></ul>
+<p>Şifreni hiçbir zaman yazma; biz de senden istemeyiz.</p>
+<h2>Yazmadan önce</h2>
+<p>Cevabın <a href="/sik-sorulan-sorular">Sık sorulan sorular</a> sayfasında olabilir.</p>` },
+    en: { title: 'Contact', description: 'How to reach Koleksiyonum with questions, ideas and problems.', body: `
+<p>You can reach us by e-mail:</p>
+<p class="contact-mail">${mail}</p>
+<h2>What should you write?</h2>
+<ul><li><b>If something is wrong:</b> tell us what you did, what happened and whether you were on a phone or a computer. A screenshot helps us fix it sooner.</li><li><b>If you have an idea:</b> tell us what you would like to see on the site.</li><li><b>If it is about your account or personal data:</b> write from your registered e-mail address. Details are in the <a href="/gizlilik?dil=en">Privacy policy</a>.</li></ul>
+<p>Never send your password; we will never ask for it.</p>
+<h2>Before you write</h2>
+<p>The answer may be on the <a href="/sik-sorulan-sorular?dil=en">Frequently asked questions</a> page.</p>` },
   },
   '/sik-sorulan-sorular': {
     tr: { title: 'Sık sorulan sorular', description: 'Koleksiyonum ücretli mi, koleksiyonunu kimler görür, hesabını nasıl silersin? Sık sorulan soruların cevapları.', faq: [
@@ -120,7 +137,7 @@ export function createPublicPages(pool, { origin }) {
   }
   async function content(path, lang) {
     const page = PAGES[path][lang]
-    if (page.faq) return { html: page.faq.map(([question, answer]) => `<section class="faq"><h2>${question}</h2><p>${answer}</p></section>`).join('\n') }
+    if (page.faq) return { html: page.faq.map(([question, answer]) => `<details class="faq"><summary><h2>${question}</h2>${icon('<path d="m6 9 6 6 6-6"/>')}</summary><p>${answer}</p></details>`).join('\n') }
     if (page.body) return { html: page.body, card: true }
     const { policy } = (await pool.query('SELECT collection.content($1,$2,$3) AS result', [null, 'privacy', '{}'])).rows[0].result
     const english = lang === 'en' && Boolean(policy?.body_en?.trim()), text = english ? policy.body_en : policy?.body

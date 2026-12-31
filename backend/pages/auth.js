@@ -81,7 +81,7 @@ const EN = {
   'Yılın özeti': 'Year summary',
   'Yılını sayfa sayfa çevir': 'Flip through your year',
   '1 Ocak’ta bütün yılın bir ajandaya dönüşsün; bitirdiklerin, puanların ve anıların içinde.': 'On 1 January your whole year turns into a notebook, with what you finished and rated (in Turkish).',
-  'İçeride seni bu sayfa karşılar.': 'This is what you see inside.',
+  'Koleksiyonun tek bakışta.': 'Your collection at a glance.',
   'Koleksiyonum ana sayfası, bilgisayarda': 'Koleksiyonum home page on a computer',
   'Koleksiyonum ana sayfası, telefonda': 'Koleksiyonum home page on a phone',
   'Gizlilik politikası': 'Privacy policy',

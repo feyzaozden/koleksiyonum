@@ -132,6 +132,7 @@
     .workspace-home, .workspace-library, .workspace-subpage { padding: var(--space-3) var(--space-4) var(--space-5); }
   /* Kaynak kutusu telefonda bağlantıya değil alt bilginin tamamına göre hizalanır; ekrandan taşmaz. */
   .workspace-footer { position: relative; margin: auto var(--space-4) 0; padding: var(--space-4) 0; }
+  .workspace-footer-links { column-gap: var(--space-4); }
   .app-footer-credits { position: static; }
   .workspace-source-panel { right: auto; left: 0; }
 }
