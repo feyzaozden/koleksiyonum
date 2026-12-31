@@ -18,7 +18,7 @@ Otomatik çalışanlar:
 - **Sunucu, her pazar 04:30:** en yeni yedek geçici bir veritabanına geri yüklenerek denenir.
 - **Bilgisayar, her gün 20:00** (o saatte kapalıysa açıldığında): yeni yedekler indirilir; yedek 36 saatten eskiyse,
   bir yedek veya prova başarısızsa ya da sunucuda yer azaldıysa ekranda uyarı penceresi açılır.
-  Sorun yoksa hiçbir şey görünmez. Geçmiş: yedek klasöründeki `kontrol.log`.
+  Bilgisayarda en yeni 60 yedek tutulur. Sorun yoksa hiçbir şey görünmez. Geçmiş: yedek klasöründeki `kontrol.log`.
 
 ## İlk kurulum (bir kez)
 

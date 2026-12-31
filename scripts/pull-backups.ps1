@@ -4,6 +4,7 @@
 #   - son gece yedeği ve son geri yükleme provası başarılı olmalı
 #   - geri yükleme provası en fazla 8 gün önce yapılmış olmalı
 #   - sunucuda en az 5 GB boş yer olmalı
+# Bilgisayarda en yeni 60 yedek tutulur; daha eskileri, yeni yedekler sorunsuz indikten sonra silinir.
 # Kullanım (proje klasöründe): npm run backup:pull
 # Zamanlanmış görev bu betiği -Notify ile çalıştırır: sorun varsa ekranda uyarı penceresi açılır.
 # Hedef klasör: KOLEKSIYONUM_BACKUP_DIR ortam değişkeni ya da kullanıcı klasöründe Koleksiyonum-Yedekler
@@ -16,6 +17,7 @@ $dest = if ($env:KOLEKSIYONUM_BACKUP_DIR) { $env:KOLEKSIYONUM_BACKUP_DIR } else 
 $sshOptions = @('-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-i', $key)
 New-Item -ItemType Directory -Force $dest | Out-Null
 $log = Join-Path $dest 'kontrol.log'
+$keep = 60 # sunucudaki sayıdan (21) büyük olmalı; yoksa silinen yedek yeniden iner
 
 # Runs a native command without PowerShell 5.1 turning its stderr into a terminating error.
 function Invoke-Quiet([scriptblock]$command) {
@@ -61,6 +63,14 @@ try {
     $new++
   }
   Write-Log "İndirildi: $new yeni yedek. Klasör: $dest"
+
+  # Yalnızca bu betiğin indirdiği adlara dokunur; addaki tarih sıralamayı belirler.
+  $old = @(Get-ChildItem -LiteralPath $dest -File | Where-Object { $_.Name -cmatch '^production-[0-9]{8}-[0-9]{6}-[a-z-]+\.dump$' } | Sort-Object Name -Descending | Select-Object -Skip $keep)
+  foreach ($file in $old) {
+    Remove-Item -LiteralPath $file.FullName
+    if (Test-Path -LiteralPath "$($file.FullName).sha256") { Remove-Item -LiteralPath "$($file.FullName).sha256" }
+  }
+  if ($old.Count -gt 0) { Write-Log "Bilgisayardan silindi: $($old.Count) eski yedek (en yeni $keep tutulur)." }
 
   $status = @{}
   Invoke-Quiet { ssh @sshOptions $server 'koleksiyonum-ops-status' } | ForEach-Object {
