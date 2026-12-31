@@ -3,28 +3,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ChevronDown, Plus } from 'lucide-react'
 import { TABS } from '../constants/tabs'
+import { resolveSortFor, sortOptionsFor } from '../utils/filterSort'
 import { SearchField } from './ui'
 import { t } from '../i18n/index.js'
-
-const ITEM_SORTS = [
-  ['added_newest', t('Son eklenen')],
-  ['added_oldest', t('İlk eklenen')],
-  ['newest', t('En yeni tarih')],
-  ['oldest', t('En eski tarih')],
-  ['az', 'A → Z'],
-  ['za', 'Z → A'],
-  ['rating_high', t('Yüksek puan')],
-  ['rating_low', t('Düşük puan')],
-]
-
-const MUSIC_SORTS = [
-  ['added_newest', t('Son eklenen')],
-  ['added_oldest', t('İlk eklenen')],
-  ['az', 'A → Z'],
-  ['za', 'Z → A'],
-  ['rating_high', t('Yüksek puan')],
-  ['rating_low', t('Düşük puan')],
-]
 
 const SEARCH_LABELS = { kitap: t('Kitaplarında ara'), film: t('Filmlerinde ara'), dizi: t('Dizilerinde ara'), muzik: t('Müziklerinde ara') }
 
@@ -61,17 +42,6 @@ export function MenuSelect({ label, value, options, onChange, className = '' }) 
       </button>)}
     </div>}
   </div>
-}
-
-export function sortOptionsFor(category) {
-  const list = category === 'muzik' ? MUSIC_SORTS : ITEM_SORTS
-  return list.map(([value, label]) => ({ value, label }))
-}
-
-export function resolveSortFor(category, sort) {
-  if (category === 'muzik' && sort === 'newest') return 'added_newest'
-  if (category === 'muzik' && sort === 'oldest') return 'added_oldest'
-  return sort
 }
 
 export default function FilterBar({ tabs, search, onSearchChange, statusFilter, onStatusFilterChange, sort, onSortChange, category, counts, onNew, onNewList }) {

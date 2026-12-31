@@ -1,3 +1,36 @@
+import { t } from '../i18n/index.js'
+
+const ITEM_SORTS = [
+  ['added_newest', t('Son eklenen')],
+  ['added_oldest', t('İlk eklenen')],
+  ['newest', t('En yeni tarih')],
+  ['oldest', t('En eski tarih')],
+  ['az', 'A → Z'],
+  ['za', 'Z → A'],
+  ['rating_high', t('Yüksek puan')],
+  ['rating_low', t('Düşük puan')],
+]
+
+const MUSIC_SORTS = [
+  ['added_newest', t('Son eklenen')],
+  ['added_oldest', t('İlk eklenen')],
+  ['az', 'A → Z'],
+  ['za', 'Z → A'],
+  ['rating_high', t('Yüksek puan')],
+  ['rating_low', t('Düşük puan')],
+]
+
+export function sortOptionsFor(category) {
+  const list = category === 'muzik' ? MUSIC_SORTS : ITEM_SORTS
+  return list.map(([value, label]) => ({ value, label }))
+}
+
+export function resolveSortFor(category, sort) {
+  if (category === 'muzik' && sort === 'newest') return 'added_newest'
+  if (category === 'muzik' && sort === 'oldest') return 'added_oldest'
+  return sort
+}
+
 function compareAdded(a, b) {
   const difference = new Date(a.added_at || 0) - new Date(b.added_at || 0)
   if (difference) return difference
