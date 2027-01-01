@@ -50,24 +50,28 @@
 .home-row > .monthly-tile { flex: 3 1 460px; }
 .home-row > .home-friends { flex: 2 1 300px; }
 
-/* Favoriler: 4 yer, satır biçiminde */
+/* Favoriler: afiş duvarı; ad afişin üstünde. Geniş ekranda 4 yan yana, telefonda 2 */
 .independent-favorites { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
 .independent-favorites h2 { margin-bottom: var(--space-3); }
-.independent-favorite-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: var(--space-3); }
-.independent-favorite-card { position: relative; display: flex; align-items: center; min-width: 0; min-height: 76px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface-2); }
-.independent-favorite-open { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-3); align-items: center; align-content: center; width: 100%; padding: 0 var(--space-6) 0 0; border: 0; background: none; text-align: left; }
-.independent-favorite-open > :first-child { grid-row: 1 / 3; }
-.independent-favorite-open strong, .independent-favorite-open small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.independent-favorite-open strong { align-self: end; font-size: var(--text-sm); font-weight: 600; }
-.independent-favorite-open small { align-self: start; color: var(--text-muted); font-size: var(--text-xs); }
-.independent-favorite-open:hover strong { text-decoration: underline; }
-.independent-favorite-image, .independent-favorite-open .item-cover { width: 40px; height: 60px; }
+.independent-favorite-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.independent-favorite-card { position: relative; display: flex; width: 100%; min-width: 0; max-height: 340px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-2); }
+.independent-favorite-open { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.independent-favorite-open > .item-cover { width: 100%; height: 100%; border-radius: inherit; }
+.independent-favorite-open .item-cover img { object-position: 50% 20%; transition: transform calc(2 * var(--dur)) var(--ease); }
+.independent-favorite-open:hover .item-cover img { transform: scale(1.03); }
 .independent-favorite-open .item-cover-text { display: none; }
-.independent-favorite-open .music-cover { width: 60px; height: 60px; border-radius: var(--radius-sm); }
-.independent-favorite-remove { position: absolute; top: var(--space-1); right: var(--space-1); display: grid; place-items: center; width: var(--chip-h); height: var(--chip-h); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
-.independent-favorite-remove .lucide { width: 15px; height: 15px; }
-.independent-favorite-remove:hover:not(:disabled) { background: var(--accent-soft); color: var(--text); }
-.independent-favorite-empty { justify-content: center; gap: var(--space-2); border: 1.5px dashed var(--line-dashed); background: transparent; color: var(--text); font-size: var(--text-sm); font-weight: 600; }
+.independent-favorite-open .item-cover-icon { width: 40px; height: 40px; }
+.independent-favorite-open:focus-visible { outline-offset: -4px; outline-color: var(--text-on-dark); }
+.independent-favorite-text { position: absolute; inset: auto 0 0; padding: 56px var(--space-4) var(--space-4); background: var(--photo-shade); color: var(--text-on-dark); }
+.independent-favorite-text strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--text-base); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.independent-favorite-text small { display: block; margin-top: 2px; overflow: hidden; font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+.independent-favorite-remove { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center; width: var(--chip-h); height: var(--chip-h); padding: 0; border: 0; border-radius: 50%; background: var(--glass); color: var(--text); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+.independent-favorite-remove::after { content: ""; position: absolute; inset: calc(-1 * var(--space-2)); }
+.independent-favorite-remove .lucide { width: 14px; height: 14px; }
+/* Fareyle kullanılan ekranda çarpı yalnızca kartın üstüne gelince görünür; dokunmatikte hep durur. */
+@media (hover: hover) { .independent-favorite-card:not(:hover, :focus-within) .independent-favorite-remove { opacity: 0; } }
+.independent-favorite-remove:hover:not(:disabled) { background: var(--surface); }
+.independent-favorite-empty { flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); border: 1.5px dashed var(--line-dashed); background: transparent; color: var(--text); font-size: var(--text-sm); font-weight: 600; }
 button.independent-favorite-empty:hover:not(:disabled) { background: var(--surface-2); }
 .independent-favorite-empty .lucide { width: 18px; height: 18px; }
 
@@ -186,4 +190,5 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
   .home-tile, .independent-favorites { padding: var(--space-4); }
   .monthly-calendar { flex-basis: 100%; }
   .independent-favorite-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .independent-favorite-text { padding: 48px var(--space-3) var(--space-3); }
 }

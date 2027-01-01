@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Check, ChevronDown, Globe, Lock } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
+import { LockIcon } from '../components/AnimatedIcons'
 import { request } from './client'
 import { t } from '../i18n/index.js'
 
 const OPTIONS = [
-  { value: false, title: t('Gizli hesap'), short: t('Gizli'), text: t('Profilini ve koleksiyonunu yalnızca arkadaşların görebilir.'), Icon: Lock,
+  { value: false, title: t('Gizli hesap'), short: t('Gizli'), text: t('Profilini ve koleksiyonunu yalnızca arkadaşların görebilir.'),
     confirm: t('Hesabın gizli olsun mu?'), detail: t('Arkadaşın olmayan kişiler profilini ve koleksiyonunu artık göremez.'), action: t('Evet, gizli yap') },
-  { value: true, title: t('Açık hesap'), short: t('Açık'), text: t('Herkes profilini ve koleksiyonunu görebilir.'), Icon: Globe,
+  { value: true, title: t('Açık hesap'), short: t('Açık'), text: t('Herkes profilini ve koleksiyonunu görebilir.'),
     confirm: t('Hesabın açık olsun mu?'), detail: t('Arkadaşın olmayan kişiler de profilini ve koleksiyonunu görebilir.'), action: t('Evet, açık yap') },
 ]
 
@@ -58,14 +59,14 @@ export default function PrivacyForm({ profile, disabled, onBusyChange, onSaved }
       <div className="menu-select privacy-menu" ref={menuRoot}>
         <button type="button" ref={menuButton} className="menu-select-button" aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={menuId} aria-describedby="profile-privacy-label" disabled={disabled}
           onClick={() => setMenuOpen(value => !value)}>
-          <current.Icon aria-hidden="true" className="privacy-menu-icon" /><strong>{current.short}</strong><ChevronDown aria-hidden="true" />
+          <span className="privacy-menu-icon"><LockIcon open={current.value} /></span><strong>{current.short}</strong><ChevronDown aria-hidden="true" />
         </button>
         {menuOpen && <div className="menu-select-panel privacy-menu-panel" role="menu" id={menuId} aria-label={t('Hesap gizliliği')}>
           {OPTIONS.map(option => {
             const selected = option.value === current.value
             return <button type="button" role="menuitemradio" key={option.title} aria-checked={selected}
               onClick={() => { setMenuOpen(false); if (selected) { menuButton.current?.focus(); return } setError(''); setPending(option) }}>
-              <option.Icon aria-hidden="true" className="privacy-menu-icon" />
+              <span className="privacy-menu-icon"><LockIcon open={option.value} /></span>
               <span className="privacy-menu-text"><strong>{option.title}</strong><small>{option.text}</small></span>
               {selected && <Check aria-hidden="true" />}
             </button>

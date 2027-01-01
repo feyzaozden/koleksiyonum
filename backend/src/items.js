@@ -34,17 +34,19 @@ export function createItems(pool,{origin, catalog = createCatalog(), books = cre
       const isProfile = path === '/api/collection/profile'
       // link: elle eklenmiş film/diziyi TMDB kaydına bağlar; cover: kitabın Open Library kapağını ekler veya kaldırır.
       const isLink = path === '/api/collection/catalog/link', isCover = path === '/api/collection/cover'
-      const match=isCatalog || isProfile || isLink || isCover ? [path, null] : /^\/api\/collection(?:\/([1-9]\d{0,18}))?$/.exec(path)
+      const isWatchLog = path === '/api/collection/watch-log'
+      const match=isWatchLog || isCatalog || isProfile || isLink || isCover ? [path, null] : /^\/api\/collection(?:\/([1-9]\d{0,18}))?$/.exec(path)
       if(!match)return reply(404,{error:'İçerik bulunamadı.'})
       const id=match[1]||null
       if(id && BigInt(id)>9223372036854775807n)throw fail(400,'Geçersiz içerik numarası.')
-      const methods=isProfile?['GET','PATCH']:isLink||isCover?['POST']:id?['PATCH','DELETE']:['GET','POST']
+      const methods=isWatchLog?['GET']:isProfile?['GET','PATCH']:isLink||isCover?['POST']:id?['PATCH','DELETE']:['GET','POST']
       if(!methods.includes(req.method)){res.setHeader('Allow',methods.join(', '));throw fail(405,'Bu yöntem desteklenmiyor.')}
       if(req.method!=='GET'&&(req.headers.origin!==origin||req.headers['sec-fetch-site']==='cross-site'))throw fail(403,'İstek kaynağına izin verilmiyor.')
       const cookies=(req.headers.cookie||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(name+'='))
       const token=cookies.length===1?cookies[0].slice(name.length+1):''
       if(!/^[a-f0-9]{64}$/.test(token))throw fail(401,'Lütfen giriş yap.')
       const hash=createHash('sha256').update(token).digest('hex')
+      if (isWatchLog) return reply(200, (await pool.query('SELECT collection.list_watch_log($1) AS result', [hash])).rows[0].result)
       if (isProfile) {
         if (req.method === 'GET') {
           const result = await pool.query('SELECT collection.get_own_profile($1) AS profile', [hash])

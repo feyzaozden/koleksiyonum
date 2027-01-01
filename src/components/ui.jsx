@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, CircleAlert, CircleCheck, Search, X } from 'lucide-react'
 import { TABS } from '../constants/tabs'
-import { RatingStar } from './AnimatedIcons'
+import { HeartIcon, RatingStar, SuccessIcon } from './AnimatedIcons'
 import { formatDate, formatFullDate, formatRating } from '../utils/format'
 import { coverTone } from '../utils/cover'
 import { posterUrl } from '../utils/poster'
@@ -65,10 +65,10 @@ export function DateText({ value, prefix = '' }) {
 
 
 /** Kapak görseli; yoksa içeriğin adının ve yaratıcısının yazılı olduğu renkli yer tutucu. Boyut CSS'te sınıfla verilir. */
-export function ItemCover({ item, className = '', alt = '' }) {
+export function ItemCover({ item, className = '', alt = '', large = false }) {
   const [failed, setFailed] = useState(false)
   const tab = TABS[item.category]
-  const src = posterUrl(item), poster = !failed && Boolean(src)
+  const src = posterUrl(item, large), poster = !failed && Boolean(src)
   return <span className={'item-cover' + (poster ? '' : ' is-placeholder') + (className ? ' ' + className : '')} data-type={tab?.type} style={{ '--type': coverTone(item) }}>
     {poster
       ? <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
@@ -76,7 +76,7 @@ export function ItemCover({ item, className = '', alt = '' }) {
   </span>
 }
 
-/** Kısa bildirim: bulunduğun ekranın altında çıkar, birkaç saniye sonra kendiliğinden kapanır. notice: { text, error }. */
+/** Kısa bildirim: bulunduğun ekranın altında çıkar, birkaç saniye sonra kendiliğinden kapanır. notice: { text, error, heart }. */
 export function Toast({ notice, onClose }) {
   const close = useRef(onClose)
   close.current = onClose
@@ -87,7 +87,7 @@ export function Toast({ notice, onClose }) {
   }, [notice])
   if (!notice) return null
   return <div className="toast" role={notice.error ? 'alert' : 'status'}>
-    {notice.error ? <CircleAlert aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}
+    {notice.error ? <CircleAlert aria-hidden="true" /> : notice.heart ? <HeartIcon filled /> : <SuccessIcon />}
     <span>{notice.text}</span>
     <button type="button" className="toast-close" aria-label={t('Bildirimi kapat')} onClick={onClose}><X aria-hidden="true" /></button>
   </div>

@@ -3,7 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { finishedDay, getCompletionStats, getCurrentMonth, getMonthlyCompletionStats, startedDay } from '../utils/collectionStats'
 import { TABS } from '../constants/tabs'
 import { DateText, ItemCover, Rating } from './ui'
-import { lang, locale, t } from '../i18n/index.js'
+import { lang, locale, t, tn } from '../i18n/index.js'
 
 // İngilizcede aylık sayımlar tekil/çoğul yazılır: "1 book", "2 books".
 const EN_UNITS = { kitap: ['book', 'books'], film: ['film', 'films'], dizi: ['series', 'series'], muzik: ['song', 'songs'] }
@@ -59,8 +59,8 @@ export default function StatsBar({ items, collectionItems = items, labels, loadi
 const MONTHS = [t('Oca'), t('Şub'), 'Mar', t('Nis'), 'May', t('Haz'), t('Tem'), t('Ağu'), t('Eyl'), t('Eki'), t('Kas'), t('Ara')]
 const WEEKDAYS = [t('Pt'), t('Sa'), t('Ça'), t('Pe'), t('Cu'), t('Ct'), t('Pz')]
 
-/** Aylık etkinlik: ay/yıl seçimi, küçük takvim ve o ay başlanan ya da bitirilen içeriklerin tarihli listesi. */
-export function MonthlyActivity({ collectionItems, loading = false, error = false }) {
+/** Aylık etkinlik: ay/yıl seçimi, küçük takvim ve o ay başlanan, bitirilen ya da bölüm izlenen içeriklerin tarihli listesi. */
+export function MonthlyActivity({ collectionItems, watchLog = [], loading = false, error = false }) {
   const currentMonth = useMemo(() => getCurrentMonth(), [])
   const [selectedMonth, setSelectedMonth] = useState(currentMonth)
   const [day, setDay] = useState(null)
@@ -70,9 +70,13 @@ export function MonthlyActivity({ collectionItems, loading = false, error = fals
   const monthly = getMonthlyCompletionStats(collectionItems, selectedMonth)
   const [year, month] = selectedMonth.split('-').map(Number)
   const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 15))
-  const datedMonths = collectionItems.flatMap((item) => [startedDay(item), finishedDay(item)]).filter(Boolean).map((date) => date.slice(0, 7))
+  const datedMonths = collectionItems.flatMap((item) => [startedDay(item), finishedDay(item)]).concat(watchLog.map((entry) => entry.day)).filter(Boolean).map((date) => date.slice(0, 7))
   const earliestMonth = datedMonths.length ? datedMonths.reduce((earliest, value) => value < earliest ? value : earliest) : currentMonth
+  const byId = new Map(collectionItems.map((item) => [String(item.id), item]))
+  const watched = watchLog.filter((entry) => entry.day.startsWith(selectedMonth) && byId.has(entry.item_id)).map((entry) => ({ ...entry, item: byId.get(entry.item_id) }))
+  const episodes = watched.reduce((sum, entry) => sum + entry.episodes, 0)
   const events = [
+    ...watched.map((entry) => ({ item: entry.item, date: entry.day, label: tn(entry.episodes, '{n} bölüm', { n: entry.episodes }), started: true })),
     ...monthly.started.map((item) => ({ item, date: startedDay(item), label: t('Başladı'), started: true })),
     ...monthly.completed.map((item) => ({ item, date: finishedDay(item), label: TABS[item.category]?.statusLabels?.bitti || t('Bitti') })),
   ].sort((a, b) => b.date.localeCompare(a.date))
@@ -107,7 +111,7 @@ export function MonthlyActivity({ collectionItems, loading = false, error = fals
         })}</div>
       </div>}
     </div>
-    <p className="monthly-summary">{loading || error ? '—' : [monthly.started.length + t(' başladı'), monthly.completed.length + t(' bitirdi'), ...counts].join(' · ')}</p>
+    <p className="monthly-summary">{loading || error ? '—' : [monthly.started.length + t(' başladı'), monthly.completed.length + t(' bitirdi'), ...counts, ...(episodes ? [tn(episodes, '{n} bölüm', { n: episodes })] : [])].join(' · ')}</p>
     <div className="monthly-body">
       <div className="monthly-calendar" role="group" aria-label={monthLabel + t(' takvimi')}>
         {WEEKDAYS.map((name) => <span key={name} className="monthly-weekday" aria-hidden="true">{name}</span>)}
@@ -124,7 +128,7 @@ export function MonthlyActivity({ collectionItems, loading = false, error = fals
         <div className="monthly-list-head"><strong>{day ? day + ' ' + monthLabel.split(' ')[0] : t('Son hareketler')}</strong>{day && <button type="button" className="home-link-button" onClick={() => setDay(null)}>{t('Tüm ay')}</button>}</div>
         {loading || error ? <p className="home-tile-empty">{error ? t('Veriler alınamadı.') : t('Yükleniyor…')}</p>
           : !events.length ? <p className="home-tile-empty">{t('Bu ay başladığın ya da bitirdiğin içerik yok. Tarih girilmemiş içerikler burada görünmez.')}</p>
-          : <ul>{shown.map((event) => <li key={event.label + event.item.id}>
+          : <ul>{shown.map((event) => <li key={event.label + event.item.id + event.date}>
             <ItemCover item={event.item} className="monthly-cover" />
             <span className="monthly-item"><strong>{event.item.title}</strong><small><DateText value={event.date} /> · {TABS[event.item.category]?.label}</small></span>
             <span className={'monthly-tag' + (event.started ? '' : ' is-done')}>{event.label}{!event.started && event.item.rating != null && <> · <Rating value={event.item.rating} /></>}</span>

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { BellOff, Check, ChevronDown, Eye, Mail, MonitorSmartphone, Send } from 'lucide-react'
+import { BellOff, Check, ChevronDown, Eye, Mail, MonitorSmartphone } from 'lucide-react'
+import { SendIcon } from '../components/AnimatedIcons'
 import { LetterDialog } from './Letter'
 import { readLetter, writeLetter } from './letterClient'
 import { t } from '../i18n/index.js'
@@ -87,7 +88,7 @@ export function LetterAdmin({ disabled, name, onBusyChange }) {
     <p>{t('Bu ayın şimdiye kadarki mektubu. Hiçbir şey kaydedilmez, kimseye gitmez.')}</p>
     <div className="letter-admin-actions">
       <button type="button" className="btn-cancel" disabled={disabled || busy} onClick={showPreview}><Eye aria-hidden="true" />{t('Örnek mektubu gör')}</button>
-      <button type="button" className="btn-cancel" disabled={disabled || busy} onClick={mailPreview}><Send aria-hidden="true" />{t('Bana örnek e-posta gönder')}</button>
+      <button type="button" className="btn-cancel" disabled={disabled || busy} onClick={mailPreview}><SendIcon sent={busy} />{t('Bana örnek e-posta gönder')}</button>
     </div>
     {notice && <p role="status" className="letter-admin-notice">{notice}</p>}
     {error && <p role="alert" className="auth-error">{error}</p>}

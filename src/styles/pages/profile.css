@@ -183,6 +183,8 @@ textarea.workspace-profile-bio { min-height: var(--control-h); padding-top: calc
 .privacy-menu .menu-select-button .lucide.privacy-menu-icon { width: 16px; height: 16px; margin-left: 0; transform: none; color: var(--text-muted); }
 .privacy-menu .privacy-menu-panel { left: auto; right: 0; width: min(320px, calc(100vw - 32px)); max-width: none; }
 .privacy-menu .privacy-menu-panel button { align-items: flex-start; justify-content: flex-start; height: auto; padding: var(--space-2) var(--space-3); gap: var(--space-3); }
+.privacy-menu span.privacy-menu-icon { display: grid; flex: none; width: 16px; height: 16px; color: var(--text-muted); }
+.privacy-menu span.privacy-menu-icon .lucide { width: 16px; height: 16px; margin: 0; transform: none; }
 .privacy-menu-panel .privacy-menu-icon { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--text-muted); }
 .privacy-menu-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .privacy-menu-text strong { font-size: var(--text-sm); font-weight: 600; }

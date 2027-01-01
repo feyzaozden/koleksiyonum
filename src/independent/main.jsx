@@ -15,7 +15,7 @@ import CollectionCard from '../components/CollectionCard'
 import { TABS } from '../constants/tabs'
 import { filterAndSortItems } from '../utils/filterSort'
 import { Avatar, LoadMore, Toast } from '../components/ui'
-import { ArrowLeft, ChevronDown, LogOut, Menu, Search, SearchX, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, LogOut, Search, SearchX, X } from 'lucide-react'
 import { focusCard } from '../utils/focusCard'
 import { loadCollection, request, saveItem, saveCatalogItem, removeItem, linkCatalogItem, setBookCover } from './client'
 import { ProgressDialog } from '../components/ItemProgress'
@@ -31,6 +31,7 @@ import useNotificationCount from './useNotificationCount'
 import MusicPlayer from './MusicPlayer'
 import MusicLibrary from './MusicLibrary'
 import Favorites from './Favorites'
+import { MenuCloseIcon } from '../components/AnimatedIcons'
 import PolicyPage from './PolicyDialog'
 import useSiteVisit from './useSiteVisit'
 import { LetterCard, LetterDialog } from './Letter'
@@ -93,7 +94,7 @@ function CollectionApp() {
   async function favorite(item,enabled,quiet=false){
     if(favoriteLock.current)return {ok:false,message:''}
     favoriteLock.current=true;setFavoriteBusy(true);setNotice(null)
-    try{const data=await request('/api/collection/favorites/'+(enabled?'add':'remove'),undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item_id:String(item.id)})});setItems(previous=>previous.map(entry=>String(entry.id)===String(data.item.id)?data.item:entry));setNotice({text:t(enabled?'“{title}” favorilerine eklendi.':'“{title}” favorilerinden çıkarıldı.',{title:item.title})});return {ok:true}}
+    try{const data=await request('/api/collection/favorites/'+(enabled?'add':'remove'),undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item_id:String(item.id)})});setItems(previous=>previous.map(entry=>String(entry.id)===String(data.item.id)?data.item:entry));setNotice({text:t(enabled?'“{title}” favorilerine eklendi.':'“{title}” favorilerinden çıkarıldı.',{title:item.title}),heart:enabled});return {ok:true}}
     catch(err){if(!quiet)setNotice({text:err.message,error:true});return {ok:false,message:err.message}}
     finally{favoriteLock.current=false;setFavoriteBusy(false)}
   }
@@ -110,6 +111,14 @@ function CollectionApp() {
   }, [user?.id])
   const openLetter = id => readLetter('get', { id }).then(data => setLetterView(data.letter)).catch(() => {})
   useSiteVisit(user?.id)
+  // Gün gün izlenen dizi bölümleri (Aylık etkinlik). İçerikler değişince yeniden okunur; okunamazsa takvim eskisi gibi çalışır.
+  const [watchLog, setWatchLog] = useState([])
+  useEffect(() => {
+    if (!user?.id || loading || page !== 'home') return
+    const controller = new AbortController()
+    request('/api/collection/watch-log', controller.signal).then(data => { if (!controller.signal.aborted) setWatchLog(data.days) }).catch(() => {})
+    return () => controller.abort()
+  }, [user?.id, loading, page, items])
   function reload() { setEditor(null); setDeleting(null); setAttempt(value => value + 1) }
   // cover: kitap formunda seçilen Open Library kapak numarası (null = kapak yok, undefined = dokunulmadı).
   async function save(payload, existing, selected, cover) {
@@ -214,7 +223,7 @@ function CollectionApp() {
       </div>}
     </aside>
     <header className="workspace-top">
-      <button type="button" className="workspace-menu" aria-controls="workspace-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><Menu aria-hidden="true" />{t('Menü')}</button>
+      <button type="button" className="workspace-menu" aria-controls="workspace-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><MenuCloseIcon open={menuOpen} />{t('Menü')}</button>
       {friendId && <a className="top-button top-icon-button workspace-back" href="#kesfet" aria-label={t('Geri dön')} onClick={event => { if (moved.current) { event.preventDefault(); history.back() } }}><ArrowLeft aria-hidden="true" /></a>}
       <h1 className="workspace-title">{title}</h1>
       {user && <div className="workspace-top-actions">
@@ -257,9 +266,9 @@ function CollectionApp() {
         setSearch(item.title)
         location.hash = 'koleksiyonum'
       }} />}
-      {user && !loading && !error && <Favorites items={items} onItemSaved={saved => setItems(previous => previous.map(item => String(item.id) === String(saved.id) ? saved : item))} onFavorite={favorite} busy={favoriteBusy} />}
+      {user && !loading && !error && <Favorites items={items} onOpen={item => { location.hash = 'koleksiyonum/' + item.id }} onFavorite={favorite} busy={favoriteBusy} />}
       {!loading && !error && <div className="home-row">
-        <MonthlyActivity collectionItems={items.filter(item => item.category !== 'muzik')} />
+        <MonthlyActivity collectionItems={items.filter(item => item.category !== 'muzik')} watchLog={watchLog} />
         {user && <FriendsTile onOpenPanel={() => setFriendsOpen(true)} onFriend={openFriend} />}
       </div>}
       {user && !loading && !error && <UpNext items={items} primary={!latestLetter || Boolean(latestLetter.opened_at)} onOpen={item => { location.hash = 'koleksiyonum/' + item.id }} onContinue={setUpdating} />}

@@ -11,9 +11,9 @@ import ItemNote from '../components/ItemNote'
 import StarsDisplay from '../components/StarsDisplay'
 import { lang, t } from '../i18n/index.js'
 
-function FavoriteCover({item,className='independent-favorite-image'}){
+function FavoriteCover({item,className='independent-favorite-image',large=false}){
  if(item.category==='muzik')return <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/>
- return <ItemCover item={item} className={className}/>
+ return <ItemCover item={item} className={className} large={large}/>
 }
 const PLURAL={kitap:t('Kitaplar'),film:t('Filmler'),dizi:t('Diziler'),muzik:t('Müzik')}
 function FavoriteDialog({title,onClose,busy,children,className=''}){
@@ -21,8 +21,9 @@ function FavoriteDialog({title,onClose,busy,children,className=''}){
  useEffect(()=>{const el=ref.current,opener=document.activeElement,overflow=document.body.style.overflow;el.showModal();document.body.style.overflow='hidden';return()=>{el.close();document.body.style.overflow=overflow;if(opener?.isConnected)opener.focus({preventScroll:true})}},[])
  return <dialog ref={ref} className={'add-item-dialog'+(className?' '+className:'')} aria-label={title} onClick={event=>{if(event.target===event.currentTarget&&!busy)onClose()}} onCancel={event=>{event.preventDefault();if(!busy)onClose()}}><div className="add-item-dialog-heading"><h2>{title}</h2><button type="button" className="icon-button" aria-label={t('Kapat')} disabled={busy} onClick={onClose}><X aria-hidden="true"/></button></div>{children}</dialog>
 }
+// Kendi favorine basınca koleksiyondaki kartı açılır (onOpen); başkasınınkine basınca ayrıntı penceresi.
 // compact: başka birinin profilinde; favori yoksa bölüm hiç görünmez, boş kutular çizilmez.
-export default function Favorites({userId,items,onFavorite,onItemSaved,busy=false,compact=false}){
+export default function Favorites({userId,items,onFavorite,onOpen,busy=false,compact=false}){
  const own=Boolean(items)
  const [remote,setRemote]=useState([]),[loading,setLoading]=useState(false),[loadError,setLoadError]=useState(''),[attempt,setAttempt]=useState(0)
  const [picker,setPicker]=useState(false),[query,setQuery]=useState(''),[pickType,setPickType]=useState(null),[active,setActive]=useState(null),[playing,setPlaying]=useState(false),[error,setError]=useState('')
@@ -33,7 +34,7 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
   return()=>controller.abort()
  },[own,userId,attempt])
  const favorites=own?items.filter(item=>item.featured_at).sort((a,b)=>a.featured_at.localeCompare(b.featured_at)||String(a.id).localeCompare(String(b.id),undefined,{numeric:true})).slice(0,4):remote
- const selected=(own?items:remote).find(item=>String(item.id)===String(active))
+ const selected=own?null:remote.find(item=>String(item.id)===String(active))
  const engagement=useEngagement(selected?[selected]:[])
  // Seçici: türe göre sekmeler, o türün içinde arama, afişli kart ızgarası.
  const available=(items||[]).filter(item=>!item.featured_at)
@@ -52,7 +53,7 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
   {loadError&&<p role="alert" className="auth-error">{loadError} <button type="button" className="btn-cancel" onClick={()=>setAttempt(value=>value+1)}>{t('Tekrar dene')}</button></p>}
   {!loading&&!loadError&&<div className="independent-favorite-grid">{Array.from({length:compact&&!own?favorites.length:4},(_,index)=>{
    const item=favorites[index]
-   return item?<article className="independent-favorite-card" key={item.id}><button type="button" className="independent-favorite-open" onClick={()=>setActive(item.id)}><FavoriteCover item={item}/><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</button>{own&&<button type="button" className="independent-favorite-remove" aria-label={t('{title} favorilerden çıkar', { title: item.title })} disabled={busy} onClick={()=>onFavorite(item,false)}><X aria-hidden="true"/></button>}</article>:own?<button type="button" className="independent-favorite-card independent-favorite-empty" key={'empty'+index} disabled={busy} onClick={()=>{setQuery('');setPicker(true)}}><Plus aria-hidden="true"/>{t('Favori ekle')}</button>:<div className="independent-favorite-card independent-favorite-empty" key={'empty'+index} aria-label={t('Boş favori alanı')}><Heart aria-hidden="true"/></div>
+   return item?<article className="independent-favorite-card" key={item.id}><button type="button" className="independent-favorite-open" onClick={()=>own?onOpen(item):setActive(item.id)}><FavoriteCover item={item} large/><span className="independent-favorite-text"><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</span></button>{own&&<button type="button" className="independent-favorite-remove" aria-label={t('{title} favorilerden çıkar', { title: item.title })} disabled={busy} onClick={()=>onFavorite(item,false)}><X aria-hidden="true"/></button>}</article>:own?<button type="button" className="independent-favorite-card independent-favorite-empty" key={'empty'+index} disabled={busy} onClick={()=>{setQuery('');setPicker(true)}}><Plus aria-hidden="true"/>{t('Favori ekle')}</button>:<div className="independent-favorite-card independent-favorite-empty" key={'empty'+index} aria-label={t('Boş favori alanı')}><Heart aria-hidden="true"/></div>
   })}</div>}
   {picker&&<FavoriteDialog title={t('Favori seç')} className="favorite-picker-modal" onClose={closePicker} busy={busy}>
    <div className="favorite-picker-dialog">
@@ -75,8 +76,8 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
       {selected.category==='muzik'&&!playing&&<button type="button" className="btn-cancel favorite-play-btn" onClick={()=>setPlaying(true)}><Play aria-hidden="true"/>{t('Dinle')}</button>}
      </div>
     </div>
-    {selected.note&&<ItemNote note={selected.note} spoiler={selected.note_spoiler} own={own}/>}
-    {playing&&<MusicPlayer inline item={selected} onClose={()=>setPlaying(false)} onSaved={onItemSaved}/>}
+    {selected.note&&<ItemNote note={selected.note} spoiler={selected.note_spoiler} own={false}/>}
+    {playing&&<MusicPlayer inline item={selected} onClose={()=>setPlaying(false)}/>}
     <ItemEngagement itemId={selected.id} item={selected} summary={engagement.values[selected.id]} error={engagement.error} onRetry={engagement.reload} wordy inline/>
    </div>
   </FavoriteDialog>}

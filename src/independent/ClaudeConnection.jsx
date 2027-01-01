@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Copy, KeyRound, Unplug } from 'lucide-react'
-import { IconSwap } from '../components/AnimatedIcons'
+import { KeyRound, Unplug } from 'lucide-react'
+import { CopiedIcon } from '../components/AnimatedIcons'
 import { request } from './client'
 import { DateText } from '../components/ui'
 
@@ -37,7 +37,7 @@ export default function ClaudeConnection() {
   }
   const field = (label, value) => <div className="claude-field">
     <label>{label}<input readOnly value={value} spellCheck={false} onFocus={event => event.target.select()} /></label>
-    <button type="button" className="btn-cancel admin-icon-btn" aria-label={label + ' kopyala'} title={label + ' kopyala'} onClick={() => copy(value, label)}><IconSwap on={copied === label} off={Copy} active={Check} /></button>
+    <button type="button" className="btn-cancel admin-icon-btn" aria-label={label + ' kopyala'} title={label + ' kopyala'} onClick={() => copy(value, label)}><CopiedIcon copied={copied === label} /></button>
   </div>
   return <section className="admin-activity" aria-label="Claude bağlantısı">
     <p className="admin-hint">Kendi Claude hesabında siteyle ilgili soru sorabilirsin. Claude yalnızca okur; bir şey ekleyemez, değiştiremez, silemez. İçerik adları, durumlar, puanlar ve tarihler gider. E-posta, kullanıcı adı, not ve yorum gitmez; kişiler “Kişi 1, Kişi 2” diye geçer. Arkadaşın olmayan gizli hesaplar yalnızca toplamlara ve ortalamalara katılır.</p>

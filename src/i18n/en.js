@@ -164,6 +164,8 @@ export default {
   ' · Tamamlandı': ' · Finished',
   ' · Bu bölümdeyim': ' · On this episode',
   'Sezon {season} · Bölüm {episode}': 'Season {season} · Episode {episode}',
+  '{n} bölüm': '{n} episodes',
+  '{n} bölüm|1': '{n} episode',
   '{season}. sezon · {episode}. bölüm': 'Season {season} · Episode {episode}',
   '{pages} sayfa': '{pages} pages',
   '{minute}. dakika': 'Minute {minute}',

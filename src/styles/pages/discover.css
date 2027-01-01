@@ -94,8 +94,6 @@
 .friend-empty { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
 .friend-more-row { display: flex; justify-content: center; }
 .friend-profile .independent-favorites.is-compact { padding: 0; background: transparent; }
-.friend-profile .independent-favorites.is-compact .independent-favorite-card { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-3); }
-.friend-profile .independent-favorites.is-compact .independent-favorite-open { padding-right: 0; }
 .friend-profile .independent-playlists .library-section-title:first-child { margin-top: 0; }
 @media (max-width: 640px) {
   .friend-hero-main { flex-wrap: wrap; }

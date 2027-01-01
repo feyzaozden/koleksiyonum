@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { EyeOff, Flag, Reply, SendHorizontal, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react'
+import { EyeOff, Flag, Reply, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react'
+import { SendIcon } from '../components/AnimatedIcons'
 import { Avatar, DateText } from '../components/ui'
 import OverflowMenu from '../components/OverflowMenu'
 import { mergeDiscussion, readDiscussion, writeDiscussion } from './discussionClient'
@@ -58,11 +59,14 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
     try{await action()}catch(err){if(alive.current){onFail(err.message);if(onFail===setError&&[401,403,404].includes(err.status))setEntries([])}}
     finally{locked.current=false;if(alive.current)setBusy(false)}
   }
+  const [sent,setSent]=useState(false)
   const submit=event=>{event.preventDefault();if(!body.trim())return;run(async()=>{
     const data=await writeDiscussion('add',{item_id:String(itemId),body,anonymous,spoiler,parent_id:reply?.id||null})
     if(!alive.current)return
-    setEntries(previous=>mergeDiscussion(previous,[data.entry]));setBody('');setSpoiler(false);setReply(null);onChanged()
+    setEntries(previous=>mergeDiscussion(previous,[data.entry]));setBody('');setSpoiler(false);setReply(null);setSent(true);onChanged()
   })}
+  // Gönderilince kâğıt uçak uçar, kısa süre sonra yerine döner.
+  useEffect(()=>{if(!sent)return;const timer=setTimeout(()=>setSent(false),700);return()=>clearTimeout(timer)},[sent])
   const vote=(entry,value)=>run(async()=>{
     const data=await writeDiscussion('comment_vote',{comment_id:entry.id,reaction:entry.my_reaction===value?null:value})
     if(alive.current)setEntries(previous=>mergeDiscussion(previous,[data.entry]))
@@ -133,7 +137,7 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
     <label htmlFor={inputId} className="sr-only">{reply?t('Yanıtın'):t('Yorumun')}</label>
     <div className="discussion-compose">
       <textarea id={inputId} ref={input} rows={1} required maxLength={MAX_COMMENT} value={body} onChange={event=>setBody(event.target.value)} placeholder={reply?t('Yanıtını yaz…'):t('Yorum yaz…')} disabled={busy}/>
-      <button type="submit" className="discussion-send" disabled={busy||!body.trim()} aria-label={reply?t('Yanıt gönder'):t('Gönder')}><SendHorizontal aria-hidden="true"/></button>
+      <button type="submit" className="discussion-send" disabled={busy||!body.trim()} aria-label={reply?t('Yanıt gönder'):t('Gönder')}><SendIcon sent={sent}/></button>
     </div>
     {body.length>=MAX_COMMENT*0.8&&<small className="discussion-count">{body.length}/{MAX_COMMENT}</small>}
     <div className="discussion-options">

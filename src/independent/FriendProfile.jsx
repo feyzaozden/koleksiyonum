@@ -2,7 +2,7 @@
 // altında favorileri, onun altında tür sekmeleri ve koleksiyonu. Gizli ve arkadaş olunmayan hesapta
 // yalnızca kimlik kutusu ve "Bu hesap gizli" kutusu görünür.
 import { useEffect, useRef, useState } from 'react'
-import { Check, Clock, Info, Lock, MoreHorizontal, UserMinus, UserPlus } from 'lucide-react'
+import { Check, Clock, Info, MoreHorizontal, UserMinus, UserPlus } from 'lucide-react'
 import { request } from './client'
 import { TABS } from '../constants/tabs'
 import { Avatar, LoadMore, SearchField } from '../components/ui'
@@ -10,6 +10,7 @@ import { MenuSelect } from '../components/FilterBar'
 import { filterAndSortItems, resolveSortFor, sortOptionsFor } from '../utils/filterSort'
 import CollectionCard from '../components/CollectionCard'
 import Favorites from './Favorites'
+import { LockIcon } from '../components/AnimatedIcons'
 import ProfileFriends from './ProfileFriends'
 import FriendMatch from './FriendMatch'
 import ProfileInfo from './ProfileInfo'
@@ -144,7 +145,7 @@ export default function FriendProfile({ userId, focusItem = null, openComments =
     </div>
 
     {!profile.can_view ? <div className="friend-locked">
-      <span className="friend-locked-icon" aria-hidden="true"><Lock /></span>
+      <span className="friend-locked-icon" aria-hidden="true"><LockIcon /></span>
       <h3>{t('Bu hesap gizli')}</h3>
       <p>{relationship === 'outgoing' ? t('Arkadaşlık isteğin gönderildi. {name} isteğini kabul edince koleksiyonunu görebilirsin.', { name }) : t('Koleksiyonunu, favorilerini ve şarkılarını görmek için arkadaş olmalısın.')}</p>
     </div> : <>
