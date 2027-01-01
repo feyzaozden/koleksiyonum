@@ -50,21 +50,21 @@
 .home-row > .monthly-tile { flex: 3 1 460px; }
 .home-row > .home-friends { flex: 2 1 300px; }
 
-/* Favoriler: afiş duvarı; ad afişin üstünde. Geniş ekranda 4 yan yana, telefonda 2 */
+/* Favoriler: kısa afiş şeritleri; ad afişin üstünde. Geniş ekranda 4 yan yana, telefonda 2 */
 .independent-favorites { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
 .independent-favorites h2 { margin-bottom: var(--space-3); }
 .independent-favorite-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
-.independent-favorite-card { position: relative; display: flex; width: 100%; min-width: 0; max-height: 340px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-2); }
+.independent-favorite-card { position: relative; display: flex; width: 100%; min-width: 0; height: 136px; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-2); }
 .independent-favorite-open { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; text-align: left; }
-.independent-favorite-open > .item-cover { width: 100%; height: 100%; border-radius: inherit; }
-.independent-favorite-open .item-cover img { object-position: 50% 20%; transition: transform calc(2 * var(--dur)) var(--ease); }
+.independent-favorite-open > .item-cover { position: relative; width: 100%; height: 100%; border-radius: inherit; }
+.independent-favorite-open .item-cover img { position: absolute; inset: 0; object-position: 50% 30%; transition: transform calc(2 * var(--dur)) var(--ease); }
 .independent-favorite-open:hover .item-cover img { transform: scale(1.03); }
 .independent-favorite-open .item-cover-text { display: none; }
 .independent-favorite-open .item-cover-icon { width: 40px; height: 40px; }
 .independent-favorite-open:focus-visible { outline-offset: -4px; outline-color: var(--text-on-dark); }
-.independent-favorite-text { position: absolute; inset: auto 0 0; padding: 56px var(--space-4) var(--space-4); background: var(--photo-shade); color: var(--text-on-dark); }
-.independent-favorite-text strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--text-base); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-.independent-favorite-text small { display: block; margin-top: 2px; overflow: hidden; font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+.independent-favorite-text { position: absolute; inset: auto 0 0; padding: var(--space-5) var(--space-3) var(--space-3); background: var(--photo-shade); color: var(--text-on-dark); }
+.independent-favorite-text strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--text-sm); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.independent-favorite-text small { display: block; margin-top: 2px; overflow: hidden; font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
 .independent-favorite-remove { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center; width: var(--chip-h); height: var(--chip-h); padding: 0; border: 0; border-radius: 50%; background: var(--glass); color: var(--text); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .independent-favorite-remove::after { content: ""; position: absolute; inset: calc(-1 * var(--space-2)); }
 .independent-favorite-remove .lucide { width: 14px; height: 14px; }
@@ -143,7 +143,7 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
 .monthly-item small { color: var(--text-muted); font-size: var(--text-xs); }
 .monthly-tag { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--chip-h); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--surface-2); font-size: var(--text-xs); white-space: nowrap; }
 .monthly-tag.is-done { background: var(--accent-soft); font-weight: 500; }
-.monthly-tag .rating-star { width: 14px; height: 14px; }
+.monthly-tag .rating-star { width: 18px; height: 18px; }
 
 /* Arkadaşlar kutusu */
 .home-friends-list { list-style: none; margin-top: var(--space-2); }
@@ -190,5 +190,5 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
   .home-tile, .independent-favorites { padding: var(--space-4); }
   .monthly-calendar { flex-basis: 100%; }
   .independent-favorite-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .independent-favorite-text { padding: 48px var(--space-3) var(--space-3); }
+  .independent-favorite-card { height: 112px; }
 }

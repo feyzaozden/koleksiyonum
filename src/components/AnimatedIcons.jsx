@@ -32,12 +32,5 @@ export const SendIcon = ({ sent }) => <Icon className={on('icon-send', sent)}><g
 /** Göz: crossed olunca soluklaşır ve üstüne çizgi gelir. */
 export const EyeIcon = ({ crossed }) => <Icon className={on('icon-eye', crossed)}><path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z" /><circle cx="20" cy="20" r="5" /><path d="M6 34L34 6" pathLength="100" /></Icon>
 
-const point = (radius, step) => { const angle = (step * 36 - 90) * Math.PI / 180; return (12 + radius * Math.cos(angle)).toFixed(2) + ' ' + (12.6 + radius * Math.sin(angle)).toFixed(2) }
-const facets = side => [0, 2, 4, 6, 8].map(step => 'M12 12.6L' + point(10, step) + 'L' + point(4.7, step + side) + 'Z').join('')
-const STAR = 'M' + Array.from({ length: 10 }, (_, step) => point(step % 2 ? 4.7 : 10, step)).join('L') + 'Z'
-const LIGHT = facets(-1), DARK = facets(1)
-
-/** Puan yıldızı: köşeleri yumuşak, ışık alan ve gölgede kalan yüzleri olan yıldız. */
-export function RatingStar() {
-  return <svg className="rating-star" viewBox="0 0 24 24" aria-hidden="true"><path className="rating-star-base" d={STAR} /><path className="rating-star-light" d={LIGHT} /><path className="rating-star-dark" d={DARK} /></svg>
-}
+/** Puan yıldızı: gerçek altın görünümlü 3B yıldız (3dicons, CC0). Üstünden geçen ışık icons.css içinde. */
+export const RatingStar = () => <span className="rating-star" aria-hidden="true" />

@@ -75,7 +75,7 @@
   --glass-line: rgb(255 255 255 / .75);
   --glass-bar: rgb(242 243 245 / .68);
   --glass-filter: blur(20px) saturate(1.5);
-  --photo-shade: linear-gradient(transparent, rgb(0 0 0 / .82) 62%); /* afiş üstündeki beyaz yazının arkası; iki modda aynı */
+  --photo-shade: linear-gradient(transparent, rgb(0 0 0 / .52) 42%, rgb(0 0 0 / .82)); /* afiş üstündeki beyaz yazının arkası; iki modda aynı */
   --glass-photo: blur(14px) saturate(1.25);   /* kartın zeminindeki bulanık afiş */
 
   /* Hareket */

@@ -63,3 +63,11 @@
 .discussion-anonymous input[type="checkbox"]:checked { background: var(--accent); }
 .discussion-anonymous input[type="checkbox"]:checked::before { transform: translateX(12px); }
 .discussion-anonymous input[type="checkbox"]:disabled { opacity: .5; }
+
+/* Puan yıldızı: üstünden ışık geçer. Kartın üstüne gelince bir kez; Ana sayfadaki büyük kartta aralıklı. */
+.rating-star::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, var(--text-on-dark) 50%, transparent 60%) 130% 0 / 280% 100% no-repeat; -webkit-mask: url('../../assets/rating-star.webp') center / contain no-repeat; mask: url('../../assets/rating-star.webp') center / contain no-repeat; }
+@keyframes star-glint { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@keyframes star-glint-rest { 0%, 75% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+:is(.item-card, .playlist-song, .monthly-list li, .rating):hover .rating-star::after, .rating:hover > .rating-star::after { animation: star-glint calc(5 * var(--dur)) var(--ease); }
+.home-slide .rating-star::after { animation: star-glint-rest 4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .home-slide .rating-star::after { animation: none; } }
