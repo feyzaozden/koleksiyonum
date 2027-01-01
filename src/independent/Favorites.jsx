@@ -2,6 +2,7 @@ import { useEffect,useRef,useState } from 'react'
 import { Heart, Play, Plus, X } from 'lucide-react'
 import { TABS } from '../constants/tabs'
 import { ItemCover, SearchField, StatusBadge } from '../components/ui'
+import { posterUrl } from '../utils/poster'
 import { request } from './client'
 import { MusicCover } from './MusicSearch'
 import MusicPlayer from './MusicPlayer'
@@ -14,6 +15,11 @@ import { lang, t } from '../i18n/index.js'
 function FavoriteCover({item,className='independent-favorite-image',large=false}){
  if(item.category==='muzik')return <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/>
  return <ItemCover item={item} className={className} large={large}/>
+}
+// Kutunun zemini: afişin bulanık hâli. Afiş yoksa ya da yüklenmezse çizilmez, kutu düz kalır.
+function FavoriteBackdrop({item}){
+ const [failed,setFailed]=useState(false),src=item.category==='muzik'?null:posterUrl(item)
+ return src&&!failed?<img className="independent-favorite-backdrop" src={src} alt="" aria-hidden="true" loading="lazy" onError={()=>setFailed(true)}/>:null
 }
 const PLURAL={kitap:t('Kitaplar'),film:t('Filmler'),dizi:t('Diziler'),muzik:t('Müzik')}
 function FavoriteDialog({title,onClose,busy,children,className=''}){
@@ -53,7 +59,7 @@ export default function Favorites({userId,items,onFavorite,onOpen,busy=false,com
   {loadError&&<p role="alert" className="auth-error">{loadError} <button type="button" className="btn-cancel" onClick={()=>setAttempt(value=>value+1)}>{t('Tekrar dene')}</button></p>}
   {!loading&&!loadError&&<div className="independent-favorite-grid">{Array.from({length:compact&&!own?favorites.length:4},(_,index)=>{
    const item=favorites[index]
-   return item?<article className="independent-favorite-card" key={item.id}><button type="button" className="independent-favorite-open" onClick={()=>own?onOpen(item):setActive(item.id)}><FavoriteCover item={item} large/><span className="independent-favorite-text"><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</span></button>{own&&<button type="button" className="independent-favorite-remove" aria-label={t('{title} favorilerden çıkar', { title: item.title })} disabled={busy} onClick={()=>onFavorite(item,false)}><X aria-hidden="true"/></button>}</article>:own?<button type="button" className="independent-favorite-card independent-favorite-empty" key={'empty'+index} disabled={busy} onClick={()=>{setQuery('');setPicker(true)}}><Plus aria-hidden="true"/>{t('Favori ekle')}</button>:<div className="independent-favorite-card independent-favorite-empty" key={'empty'+index} aria-label={t('Boş favori alanı')}><Heart aria-hidden="true"/></div>
+   return item?<article className="independent-favorite-card" key={item.id}><FavoriteBackdrop item={item}/><button type="button" className="independent-favorite-open" onClick={()=>own?onOpen(item):setActive(item.id)}><FavoriteCover item={item} large/><span className="independent-favorite-text"><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</span></button>{own&&<button type="button" className="independent-favorite-remove" aria-label={t('{title} favorilerden çıkar', { title: item.title })} disabled={busy} onClick={()=>onFavorite(item,false)}><X aria-hidden="true"/></button>}</article>:own?<button type="button" className="independent-favorite-card independent-favorite-empty" key={'empty'+index} disabled={busy} onClick={()=>{setQuery('');setPicker(true)}}><Plus aria-hidden="true"/>{t('Favori ekle')}</button>:<div className="independent-favorite-card independent-favorite-empty" key={'empty'+index} aria-label={t('Boş favori alanı')}><Heart aria-hidden="true"/></div>
   })}</div>}
   {picker&&<FavoriteDialog title={t('Favori seç')} className="favorite-picker-modal" onClose={closePicker} busy={busy}>
    <div className="favorite-picker-dialog">
