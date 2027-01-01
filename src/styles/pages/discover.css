@@ -1,5 +1,7 @@
 /* Keşfet: kişi listesi ve arkadaş profili */
 .workspace-discover { max-width: 980px; }
+/* Arama üstte kendi satırında, liste sekmeleri altında */
+.discover-toolbar .toolbar-search { flex: 1 0 100%; max-width: none; }
 .social-people { list-style: none; display: grid; gap: var(--space-3); }
 .social-people > li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--surface); }
 .social-people > li:has(.discover-more[aria-expanded="true"]) { z-index: 5; }

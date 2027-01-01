@@ -635,6 +635,7 @@ export default {
   '{date} eklemiştin.': 'You added it {date}.',
   '{date} eklemiştin, {n} gündür bekliyor.': 'You added it on {date}; it has been waiting {n} days.',
   '{date} başladın': 'Started {date}',
+  'Kaldığın yerden devam et.': 'Pick up where you left off.',
   '{n} gündür ara verdin, kaldığın yerden devam et.': 'You have been away from it for {n} days. Pick up where you left off.',
   // Yorum şikâyeti
   '“{title}” içeriğindeki bir yorum şikâyet edildi.': 'A comment on “{title}” was reported.',

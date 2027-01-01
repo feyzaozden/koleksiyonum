@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { daysSince, firstKind, onDate, pausedItems, suggestions, unfinishedItems, waitingItems } from '../src/utils/upNext.js'
+import { daysSince, firstKind, onDate, pausedItems, suggestions, suggestionsFor, unfinishedItems, waitingItems } from '../src/utils/upNext.js'
 
 const now = new Date(2026, 11, 28, 15)
 const items = [
@@ -34,6 +34,14 @@ test('items left alone for 30 days or more are suggested too', () => {
   const first = [0, 1, 2, 3, 4, 5].map(n => suggestions(waiting, paused, new Date(2026, 11, 20 + n, 12)))
   for (const order of first) { assert.equal(new Set(order).size, 12); assert.notEqual(order[0].status, order[1].status) }
   assert.equal(new Set(first.map(order => order[0].id)).size, 6)
+})
+test('items in progress are suggested when nothing waits in that category', () => {
+  const book = { id: 'k', category: 'kitap', status: 'devam', added_at: '2026-09-24T10:00:00+03:00', progress_at: '2026-12-20T10:00:00+03:00' }
+  const done = { ...book, id: 'b', status: 'bitti' }
+  assert.deepEqual(suggestionsFor([book, done], 'kitap', now).map(item => item.id), ['k'])
+  assert.equal(firstKind([book], now), 'kitap')
+  assert.deepEqual(suggestionsFor([book, { ...book, id: 'w', status: 'bekliyor' }], 'kitap', now).map(item => item.id), ['w'])
+  assert.deepEqual(suggestionsFor([done], 'kitap', now), [])
 })
 test('unfinished items come oldest start first, without music', () => {
   assert.deepEqual(unfinishedItems(items).map(item => item.id), ['5', '4'])

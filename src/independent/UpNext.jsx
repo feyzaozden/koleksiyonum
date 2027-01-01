@@ -4,7 +4,7 @@ import { TABS } from '../constants/tabs'
 import { Chip, ItemCover } from '../components/ui'
 import { formatDate } from '../utils/format'
 import { progressPercent, progressSummary } from '../utils/progress'
-import { daysSince, firstKind, lastProgress, onDate, pausedItems, startedOn, suggestions, unfinishedItems, waitingItems } from '../utils/upNext'
+import { daysSince, firstKind, lastProgress, onDate, PAUSED_DAYS, startedOn, suggestionsFor, unfinishedItems, waitingItems } from '../utils/upNext'
 import { lang, t } from '../i18n/index.js'
 
 const SHORT = 3
@@ -15,10 +15,14 @@ function waitingText(value) {
   if (days < 7) return t('{date} eklemiştin.', { date: inSentence(formatDate(value)) })
   return t('{date} eklemiştin, {n} gündür bekliyor.', { date: onDate(value, lang), n: days })
 }
+function continueText(item) {
+  const days = daysSince(lastProgress(item))
+  return days >= PAUSED_DAYS ? t('{n} gündür ara verdin, kaldığın yerden devam et.', { n: days }) : t('Kaldığın yerden devam et.')
+}
 
 export default function UpNext({ items, primary, onOpen, onContinue }) {
   const [chosen, setChosen] = useState(null), [turn, setTurn] = useState(0), [all, setAll] = useState(false)
-  const kind = chosen || firstKind(items), list = suggestions(waitingItems(items, kind), pausedItems(items, kind)), pick = list[turn % list.length], unfinished = unfinishedItems(items)
+  const kind = chosen || firstKind(items), list = suggestionsFor(items, kind), pick = list[turn % list.length], unfinished = unfinishedItems(items)
   if (!unfinished.length && !['film', 'dizi', 'kitap'].some(key => waitingItems(items, key).length)) return null
   return <section className="home-tile up-next" aria-labelledby="up-next-title">
     <div className="home-tile-head">
@@ -34,7 +38,7 @@ export default function UpNext({ items, primary, onOpen, onContinue }) {
             {pick.creator && <p className="up-next-creator">{pick.creator}</p>}
             {pick.status === 'devam' ? <>
               {progressSummary(pick) && <p>{progressSummary(pick)}</p>}
-              <p>{t('{n} gündür ara verdin, kaldığın yerden devam et.', { n: daysSince(lastProgress(pick)) })}</p>
+              <p>{continueText(pick)}</p>
             </> : <p>{waitingText(pick.added_at)}</p>}
             <div className="up-next-actions">
               {pick.status === 'devam'

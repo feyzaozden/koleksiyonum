@@ -76,11 +76,11 @@ export default function SocialDialog() {
     outgoing: [t('İsteği geri çek'), t('{name} adlı kişiye gönderilen istek geri çekilsin mi?', { name: confirmName }), t('Gönderdiğin arkadaşlık isteği iptal edilir. İstersen daha sonra yeniden istek gönderebilirsin.')],
   }[confirm.relationship] : null
   return <section className="workspace-subpage social-dialog workspace-discover" aria-label={t('Keşfet')}>
-    <div className="toolbar">
+    <div className="toolbar discover-toolbar">
+      <SearchField className="toolbar-search" value={query} onChange={value => {setQuery(value);setPage(0)}} label={t('Kullanıcı ara')} placeholder={t('Kullanıcı ara…')} inputProps={{ maxLength: 30 }} />
       <div className="chip-row" role="group" aria-label={t('Kişi listeleri')}>
         {[['friends',t('Arkadaşlar')],['requests',t('İstekler')]].map(([key,label]) => <Chip key={key} selected={!searching && mode===key} onClick={() => {setMode(key);setQuery('');setPage(0)}}>{label}</Chip>)}
       </div>
-      <SearchField className="toolbar-search" value={query} onChange={value => {setQuery(value);setPage(0)}} label={t('Kullanıcı ara')} placeholder={t('Kullanıcı ara…')} inputProps={{ maxLength: 30 }} />
     </div>
     {error && <p role="alert">{error} <button type="button" className="btn-cancel" disabled={busy} onClick={() => setAttempt(value => value+1)}>{t('Tekrar dene')}</button></p>}
     {loading && <p role="status">{t('Yükleniyor…')}</p>}

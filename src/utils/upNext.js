@@ -21,7 +21,13 @@ export const PAUSED_DAYS = 30
 export function pausedItems(items, kind, now = new Date()) {
   return items.filter(item => item.category === kind && item.status === 'devam' && daysSince(lastProgress(item), now) >= PAUSED_DAYS).sort((a, b) => at(lastProgress(a)) - at(lastProgress(b)))
 }
-export const firstKind = (items, now = new Date()) => KINDS.find(kind => waitingItems(items, kind).length || pausedItems(items, kind, now).length) || 'film'
+/** Türün önerileri. Bekleyen ya da ara verilen yoksa devam edilenler önerilir; böylece okunan kitap varken bölüm boş kalmaz. */
+export function suggestionsFor(items, kind, now = new Date()) {
+  const list = suggestions(waitingItems(items, kind), pausedItems(items, kind, now), now)
+  return list.length ? list : suggestions(unfinishedItems(items).filter(item => item.category === kind), [], now)
+}
+export const firstKind = (items, now = new Date()) => KINDS.find(kind => waitingItems(items, kind).length || pausedItems(items, kind, now).length)
+  || KINDS.find(kind => suggestionsFor(items, kind, now).length) || 'film'
 
 /**
  * Öneri sırası: bekleyenler ile ara verilenler birer birer karışır, böylece uzun bekleyen listesinde ara verilenler kaybolmaz.
