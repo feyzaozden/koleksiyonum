@@ -103,7 +103,7 @@ export default function ImdbOverview({ items, user }) {
           <ul className="rank-notes">{entries.map(entry => <li className="rank-note" key={entry.owner.id}>
             <strong>@{entry.owner.username}</strong>
             <Rating value={entry.rating} />
-            {entry.note && <ItemNote note={entry.note} title={item.title + ' · @' + entry.owner.username} />}
+            {entry.note && <ItemNote note={entry.note} title={item.title + ' · @' + entry.owner.username} spoiler={entry.note_spoiler} own={entry.owner.id === user.id} />}
           </li>)}</ul>
         </div>
       </li>

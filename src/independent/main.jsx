@@ -116,12 +116,12 @@ function CollectionApp() {
     let saved
     const keep = value => setItems(previous => previous.some(item => item.id === value.id) ? previous.map(item => item.id === value.id ? value : item) : [value, ...previous])
     if(payload.category==='muzik'&&(selected||['youtube','musicbrainz'].includes(existing?.source))){
-      const data=await request('/api/collection/music/'+(existing?'edit':'add'),undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:payload.note,rating:payload.rating,...(existing?{item_id:String(existing.id),revision:existing.revision}:{source:selected.source,id:selected.id,release_id:selected.release_id})})});saved=data.item
+      const data=await request('/api/collection/music/'+(existing?'edit':'add'),undefined,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:payload.note,note_spoiler:payload.note_spoiler,rating:payload.rating,...(existing?{item_id:String(existing.id),revision:existing.revision}:{source:selected.source,id:selected.id,release_id:selected.release_id})})});saved=data.item
     }else if(existing&&selected){
       // Elle eklenmiş film/dizi kataloğa bağlanır, ardından kişisel alanlar kaydedilir.
       const linked = await linkCatalogItem(existing, selected)
-      const { status, note, start_date, end_date, rating } = payload
-      try { saved = await saveItem({ status, note, start_date, end_date, rating }, linked) }
+      const { status, note, note_spoiler, start_date, end_date, rating } = payload
+      try { saved = await saveItem({ status, note, note_spoiler, start_date, end_date, rating }, linked) }
       catch (err) { keep(linked); throw err }
     }else saved = selected ? await saveCatalogItem(payload, selected) : await saveItem(existing ? payload : { ...payload, emoji: TABS[payload.category].emoji }, existing)
     const currentCover = /^\/(\d+)\.jpg$/.exec(saved.poster_path || '')?.[1]

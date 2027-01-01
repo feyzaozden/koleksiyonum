@@ -75,7 +75,7 @@ export default function Favorites({userId,items,onFavorite,onItemSaved,busy=fals
       {selected.category==='muzik'&&!playing&&<button type="button" className="btn-cancel favorite-play-btn" onClick={()=>setPlaying(true)}><Play aria-hidden="true"/>{t('Dinle')}</button>}
      </div>
     </div>
-    {selected.note&&<ItemNote note={selected.note}/>}
+    {selected.note&&<ItemNote note={selected.note} spoiler={selected.note_spoiler} own={own}/>}
     {playing&&<MusicPlayer inline item={selected} onClose={()=>setPlaying(false)} onSaved={onItemSaved}/>}
     <ItemEngagement itemId={selected.id} item={selected} summary={engagement.values[selected.id]} error={engagement.error} onRetry={engagement.reload} wordy inline/>
    </div>

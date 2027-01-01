@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { EyeOff, X } from 'lucide-react'
 import { t } from '../i18n/index.js'
 
 // Notun tamamı: kart uzamasın diye ortada açılan pencerede okunur.
@@ -22,8 +22,22 @@ function NoteDialog({ title, note, onClose }) {
   </dialog>, document.body)
 }
 
+// Spoiler işaretli not başkalarına kapalı gelir; metin ancak "Göster" deyince sayfaya eklenir. Kişi kendi notunu açık görür.
+export function SpoilerGate({ spoiler, own = false, children }) {
+  const [shown, setShown] = useState(own)
+  if (!spoiler) return children
+  return <>
+    <p className="discussion-spoiler"><EyeOff aria-hidden="true" /><span>{t('Spoiler içeren not')}</span>{!own && <button type="button" className="discussion-more-text" aria-expanded={shown} onClick={() => setShown(value => !value)}>{shown ? t('Gizle') : t('Göster')}</button>}</p>
+    {shown && children}
+  </>
+}
+
 // title verilirse "Devamını göster" notu pencerede açar; verilmezse not yerinde genişler.
-export default function ItemNote({ note, title = null }) {
+export default function ItemNote({ spoiler = false, own = false, ...note }) {
+  return <SpoilerGate spoiler={spoiler} own={own}><NoteText {...note} /></SpoilerGate>
+}
+
+function NoteText({ note, title = null }) {
   const paragraph = useRef(null), toggle = useRef(null)
   const id = useId()
   const [expanded, setExpanded] = useState(false)

@@ -63,7 +63,7 @@ export default function CollectionCard({ item, engagement, menu, onProgress, onP
         </span>}
       </div>}
       {dates.length > 0 && <p className="item-dates">{dates.map(date => <LabeledDate key={date.key} label={date.label} value={date.value} />)}</p>}
-      {item.note && <ItemNote note={item.note} title={item.title} />}
+      {item.note && <ItemNote note={item.note} title={item.title} spoiler={item.note_spoiler} own={Boolean(menu)} />}
       <div className="item-footer">
         {engagement && <ItemEngagement itemId={item.id} summary={engagement.values[item.id]} error={engagement.error} onRetry={engagement.reload} item={item} wordy />}
         {onProgress && !music && <ItemProgress item={item} isOwner bar={false} onSave={onProgress} />}

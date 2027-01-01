@@ -4,7 +4,7 @@ import { createBookCatalog } from './book-catalog.js'
 import { noteError } from './errorLog.js'
 
 const fail=(status,message)=>Object.assign(new Error(message),{status})
-const fields=new Set(['category','title','creator','year','status','note','start_date','end_date','rating','emoji','progress'])
+const fields=new Set(['category','title','creator','year','status','note','note_spoiler','start_date','end_date','rating','emoji','progress'])
 async function readBody(req) {
   if(req.headers['content-type']?.split(';')[0].trim()!=='application/json') throw fail(415,'JSON gerekli.')
   const chunks=[];let size=0
@@ -15,7 +15,8 @@ async function readBody(req) {
 function validate(data) {
   for(const [key,value] of Object.entries(data)) {
     if(!fields.has(key))throw fail(400,'Bu alan değiştirilemez: '+key)
-    if(value!=null && !['rating','progress'].includes(key) && typeof value!=='string')throw fail(400,'Geçersiz alan: '+key)
+    if(value!=null && !['rating','progress','note_spoiler'].includes(key) && typeof value!=='string')throw fail(400,'Geçersiz alan: '+key)
+    if(key==='note_spoiler' && typeof value!=='boolean')throw fail(400,'Geçersiz alan: '+key)
   }
   if(data.rating!=null && (!Number.isInteger(data.rating)||data.rating<1||data.rating>10))throw fail(400,'Puan 1–10 arasında tam sayı olmalı.')
   for(const key of ['start_date','end_date'])if(data[key]!=null) {
@@ -80,7 +81,7 @@ export function createItems(pool,{origin, catalog = createCatalog(), books = cre
           return reply(200, { item: result.rows[0].item })
         }
         const { category, source_id, ...personal } = await readBody(req)
-        if (Object.keys(personal).some(key => !['status','note','start_date','end_date','rating','progress'].includes(key))) throw fail(400, 'Katalog alanlarını değiştiremezsin.')
+        if (Object.keys(personal).some(key => !['status','note','note_spoiler','start_date','end_date','rating','progress'].includes(key))) throw fail(400, 'Katalog alanlarını değiştiremezsin.')
         validate(personal)
         if (source_id == null) throw fail(400, 'Bir içerik seç.')
         const metadata = await catalog(category, { id: source_id })

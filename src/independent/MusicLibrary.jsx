@@ -3,6 +3,7 @@ import { ArrowLeft, Check, ChevronDown, ImageUp, ListMusic, Pause, Pencil, Play,
 import CollectionCard from '../components/CollectionCard'
 import DeleteConfirm from '../components/DeleteConfirm'
 import { LoadMore, Rating } from '../components/ui'
+import OverflowMenu from '../components/OverflowMenu'
 import ItemMenu from './ItemMenu'
 import { filterAndSortItems } from '../utils/filterSort'
 import { request } from './client'
@@ -34,11 +35,18 @@ function Dialog({title,onClose,children,busy=false}){
  useEffect(()=>{const el=ref.current,opener=document.activeElement;el.showModal();return()=>{el.close();if(opener?.isConnected)opener.focus({preventScroll:true})}},[])
  return <dialog ref={ref} className="add-item-dialog" onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose()}} onCancel={e=>{e.preventDefault();if(!busy)onClose()}}><div className="add-item-dialog-heading"><h2>{title}</h2><button type="button" className="icon-button" disabled={busy} aria-label={t('Kapat')} onClick={onClose}><X aria-hidden="true"/></button></div>{children}</dialog>
 }
+function PlaylistMenu({playlist,disabled=false,onEdit,onDelete}){
+ return <OverflowMenu label={t('{title} için seçenekler',{title:playlist.name})} disabled={disabled}>{run=><>
+  <button type="button" onClick={run(onEdit)}><Pencil aria-hidden="true"/>{t('Düzenle')}</button>
+  <button type="button" className="delete" onClick={run(onDelete)}><Trash2 aria-hidden="true"/>{t('Sil')}</button>
+ </>}</OverflowMenu>
+}
 /** Liste kutusu: kare kapak, altında ad ve şarkı sayısı. Şarkı kartlarından ayırt edilsin diye biçimi farklıdır. */
-function PlaylistTile({playlist,onOpen,onPlay}){
- return <div className="playlist-tile">
+function PlaylistTile({playlist,onOpen,onPlay,onEdit,onDelete}){
+ return <div className={'playlist-tile'+(onEdit?' has-menu':'')}>
   <button type="button" className="playlist-open" onClick={onOpen}><PlaylistCover playlist={playlist}/><span className="playlist-text"><strong>{playlist.name}</strong><small>{tn(playlist.song_count,'{n} şarkı',{n:playlist.song_count})}</small></span></button>
   {playlist.song_count>0&&<button type="button" className="playlist-play" aria-label={t('{name} listesini dinle', { name: playlist.name })} onClick={onPlay}><Play aria-hidden="true"/></button>}
+  {onEdit&&<PlaylistMenu playlist={playlist} onEdit={onEdit} onDelete={onDelete}/>}
  </div>
 }
 const PAGE=12
@@ -48,7 +56,7 @@ export default function MusicLibrary({actions,userId,ownItems,songs:ownSongs,sea
  const own=!userId,lock=useRef(false),coverInput=useRef(null)
  const [lists,setLists]=useState([]),[selected,setSelected]=useState(null),[current,setCurrent]=useState(null),[songs,setSongs]=useState([])
  const [attempt,setAttempt]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false)
- const [editor,setEditor]=useState(null),[name,setName]=useState(''),[description,setDescription]=useState(''),[deleting,setDeleting]=useState(false)
+ const [editor,setEditor]=useState(null),[name,setName]=useState(''),[description,setDescription]=useState(''),[deleting,setDeleting]=useState(null),[fromTile,setFromTile]=useState(false)
  const [picker,setPicker]=useState(null),[pickerSongs,setPickerSongs]=useState({}),[pickerWarning,setPickerWarning]=useState('')
  const [playing,setPlaying]=useState(null)
  ,[newCover,setNewCover]=useState(null),[choosingSongs,setChoosingSongs]=useState(false)
@@ -94,12 +102,15 @@ export default function MusicLibrary({actions,userId,ownItems,songs:ownSongs,sea
  async function act(task){if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await task();refresh()}catch(err){setError(err.message);if(err.status===409)refresh()}finally{lock.current=false;setBusy(false)}}
  // "Yeni liste" butonu araç çubuğunda, Sırala'nın yanındadır.
  useImperativeHandle(actions,()=>({newList:()=>openEditor(null)}))
- function openEditor(p){setError('');setName(p?.name||'');setDescription(p?.description||'');setEditor(p||{});setChoosingSongs(false);setDeleting(false);setNewCover(null)}
+ function openEditor(p,tile=false){setError('');setFromTile(tile);setName(p?.name||'');setDescription(p?.description||'');setEditor(p||{});setChoosingSongs(false);setDeleting(null);setNewCover(null)}
+ // Liste kutusundan düzenlenince pencere liste ayrıntısını kullanır; kapanınca yine listelere dönülür.
+ function editFromTile(p){setSelected(p.id);openEditor(p,true)}
+ function closeEditor(){setEditor(null);setError('');if(fromTile)setSelected(null)}
  function openPicker(item){setError('');setPickerWarning('');setPickerSongs(Object.fromEntries(lists.filter(p=>!p.song_count).map(p=>[p.id,[]])));setPicker(item)}
  async function save(e){e.preventDefault();await act(async()=>{const data=await write(editor.id?'edit':'create',{...(editor.id?{id:editor.id,revision:current?.revision||editor.revision}:{}),name,description})
   // Yeni listede seçilen kapak, liste oluşunca yüklenir. Yüklenemezse liste yine de kalır; kapak sonradan eklenebilir.
   if(!editor.id&&newCover)try{await sendCover(data.playlist,newCover.file)}catch(err){onNotice?.({text:t('Liste oluşturuldu ama kapak eklenemedi: ')+err.message,error:true})}
-  setSelected(data.playlist.id);setEditor(null)})}
+  setSelected(fromTile?null:data.playlist.id);setEditor(null)})}
  const sendCover=(playlist,file)=>request(coverUrl(playlist),undefined,{method:'PUT',headers:{'Content-Type':file.type},body:file})
  function checkCover(file){if(file.size>5242880)throw new Error(t('Kapak en fazla 5 MB olabilir.'));if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error(t('JPG, PNG veya WebP bir görsel seç.'))}
  async function pickCover(file){
@@ -120,7 +131,7 @@ export default function MusicLibrary({actions,userId,ownItems,songs:ownSongs,sea
    {!loading&&!lists.length&&<p className="playlist-hint">{t('Şarkılarını listelerde toplayabilirsin.')}</p>}
    <div className="playlist-row">
     {loading&&!lists.length&&<p role="status">{t('Listeler yükleniyor…')}</p>}
-    {lists.map(p=><PlaylistTile key={p.id} playlist={p} onOpen={()=>setSelected(p.id)} onPlay={()=>playList(p)}/>)}
+    {lists.map(p=><PlaylistTile key={p.id} playlist={p} onOpen={()=>setSelected(p.id)} onPlay={()=>playList(p)} onEdit={()=>editFromTile(p)} onDelete={()=>setDeleting(p)}/>)}
    </div>
    <h2 className="library-section-title">{t('Eklediğim şarkılar')}</h2>
    <div className="items-grid">{shown.map(card)}</div>
@@ -147,7 +158,7 @@ export default function MusicLibrary({actions,userId,ownItems,songs:ownSongs,sea
      </div>
      <div className="playlist-header-actions">
       {songs.length>0&&<button type="button" className="btn-add" disabled={loading} onClick={()=>setPlaying({queue:songs})}><Play aria-hidden="true"/>{t('Dinle')}</button>}
-      {own&&<button type="button" className="icon-button" aria-label={t('Listeyi düzenle')} title={t('Listeyi düzenle')} disabled={busy||loading} onClick={()=>openEditor(current)}><Pencil aria-hidden="true"/></button>}
+      {own&&<PlaylistMenu playlist={current} disabled={busy||loading} onEdit={()=>openEditor(current)} onDelete={()=>setDeleting(current)}/>}
      </div>
     </div>
     {shown.length>0&&<ol className="playlist-songs">{shown.map(item=>{const active=playing?.item?.id===item.id;return <li key={item.id}>
@@ -162,7 +173,7 @@ export default function MusicLibrary({actions,userId,ownItems,songs:ownSongs,sea
     {!songs.length&&!loading&&<div className="playlist-empty"><p>{t('Bu listede henüz şarkı yok.')}</p>{own&&<button type="button" className="btn-cancel" onClick={()=>{openEditor(current);setChoosingSongs(true)}}><Plus aria-hidden="true"/>{t('Şarkı ekle')}</button>}</div>}
    </>}
   </>}
-  {editor&&<Dialog title={editor.id?t('Listeyi düzenle'):t('Çalma listesi oluştur')} busy={busy} onClose={()=>{setEditor(null);setError('')}}>
+  {editor&&<Dialog title={editor.id?t('Listeyi düzenle'):t('Çalma listesi oluştur')} busy={busy} onClose={closeEditor}>
    {error&&<p role="alert" className="auth-error">{error}</p>}
    {(!editor.id||current)&&<div className="playlist-cover-controls">
     <PlaylistCover playlist={editor.id?current:null} image={newCover?.url}/>
@@ -180,7 +191,7 @@ export default function MusicLibrary({actions,userId,ownItems,songs:ownSongs,sea
     <label>{t('Liste adı')}<input required maxLength={100} value={name} disabled={busy||loading} onChange={e=>setName(e.target.value)}/></label>
     <label>{t('Açıklama')}<textarea maxLength={1000} rows={3} value={description} disabled={busy||loading} onChange={e=>setDescription(e.target.value)}/></label>
     <div className="modal-actions">
-     <button type="button" className="btn-cancel" disabled={busy} onClick={()=>{setEditor(null);setError('')}}>{t('Vazgeç')}</button>
+     <button type="button" className="btn-cancel" disabled={busy} onClick={closeEditor}>{t('Vazgeç')}</button>
      <button type="submit" className="btn-save" disabled={busy||loading}>{busy?t('Kaydediliyor…'):t('Kaydet')}</button>
     </div>
    </form>
@@ -192,12 +203,9 @@ export default function MusicLibrary({actions,userId,ownItems,songs:ownSongs,sea
      </button>
      {choosingSongs&&(allOwnSongs.length?<div className="playlist-song-picker">{allOwnSongs.map(item=><label key={item.id}><input type="checkbox" disabled={busy||loading} checked={songs.some(i=>String(i.id)===String(item.id))} onChange={e=>membership(e.target.checked?'add':'remove',item)}/><MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/><span className="playlist-song-info"><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</span></label>)}</div>:<p className="playlist-picker-empty">{t('Koleksiyonunda henüz şarkı yok.')}</p>)}
     </div>
-    <div className="playlist-danger-zone">
-     <button type="button" className="btn-cancel playlist-danger-btn" disabled={busy||loading} onClick={()=>setDeleting(true)}><Trash2 aria-hidden="true"/>{t('Listeyi sil')}</button>
-    </div>
    </div>}
   </Dialog>}
-  {deleting&&current&&<DeleteConfirm playlist item={current} onCancel={()=>setDeleting(false)} onConfirm={async()=>{await write('delete',{id:current.id,revision:current.revision});setDeleting(false);setEditor(null);setSelected(null);refresh()}}/>}
+  {deleting&&<DeleteConfirm playlist item={deleting} onCancel={()=>setDeleting(null)} onConfirm={async()=>{await write('delete',{id:deleting.id,revision:deleting.revision});setDeleting(null);setSelected(null);refresh()}}/>}
   {picker&&<Dialog title={t('Çalma listesine ekle')} busy={busy} onClose={()=>{setPicker(null);setPickerWarning('');setError('')}}>
    <div className="playlist-picker-dialog">
     <p className="playlist-picker-target"><strong>{picker.title}</strong>{picker.creator&&' · '+picker.creator}</p>

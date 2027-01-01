@@ -1,5 +1,6 @@
 import { useEffect,useRef,useState } from 'react'
 import { Check, ChevronDown, Eye, Megaphone, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import OverflowMenu from '../components/OverflowMenu'
 import { readContent,writeContent } from './contentClient'
 import PrivacyContent from '../components/PrivacyContent'
 import { DateText } from '../components/ui'
@@ -114,12 +115,12 @@ function Manager({privacy,onBusyChange}){
    <div className="announcement-head">
     <span className="notification-icon announcement-icon" aria-hidden="true"><Megaphone/></span>
     <div className="announcement-meta"><h4>{entry.title}</h4><small><DateText value={entry.published_at}/></small></div>
+    <OverflowMenu label={entry.title+' için seçenekler'} disabled={busy||!!draft}>{run=><>
+     <button type="button" onClick={run(()=>edit(entry))}><Pencil aria-hidden="true"/>Düzenle</button>
+     <button type="button" className="delete" onClick={run(()=>{setDeleteError('');setDeleting(entry)})}><Trash2 aria-hidden="true"/>Sil</button>
+    </>}</OverflowMenu>
    </div>
    <p className="discussion-body">{entry.body}</p>
-   <div className="admin-entry-actions">
-    <button type="button" className="admin-entry-btn" disabled={busy||!!draft} onClick={()=>edit(entry)}><Pencil aria-hidden="true"/>Düzenle</button>
-    <button type="button" className="admin-entry-btn is-danger" disabled={busy||!!draft} onClick={()=>{setDeleteError('');setDeleting(entry)}}><Trash2 aria-hidden="true"/>Sil</button>
-   </div>
   </li>)}</ul>}
   {!privacy&&!loading&&!error&&!entries.length&&<p className="admin-hint">Henüz duyuru yok.</p>}
   {!privacy&&more&&<button type="button" className="btn-cancel admin-more" disabled={busy} onClick={()=>perform(async()=>{const data=await readContent('list',{before_id:entries.at(-1).id});setEntries(v=>[...v,...data.entries]);setMore(data.entries.length===30)})}>Daha fazla göster</button>}

@@ -30,7 +30,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
       : item?.status || 'bekliyor'
     return {
       title: item?.title || '', creator: item?.creator || '', year: item?.year || '',
-      status: initialStatus, note: item?.note || '', rating: item?.rating || null,
+      status: initialStatus, note: item?.note || '', note_spoiler: Boolean(item?.note_spoiler), rating: item?.rating || null,
       start_date: displayDate(item?.start_date), end_date: displayDate(item?.end_date),
     }
   })
@@ -86,7 +86,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
         : form.status
       const payload = { category, title: form.title.trim(), creator: form.creator.trim() || null,
         year: form.year.trim() || null, status: resolvedStatus,
-        note: form.note.trim() || null, rating: form.rating, ...dates }
+        note: form.note.trim() || null, note_spoiler: Boolean(form.note.trim()) && form.note_spoiler, rating: form.rating, ...dates }
       if (catalogOnly && !selected) throw new Error(category === 'dizi' ? t('Listeden bir dizi seç.') : t('Listeden bir film seç.'))
       if (!payload.title) throw new Error(t('Başlık gir.'))
       saving.current = true; setBusy(true)
@@ -117,6 +117,7 @@ export default function ItemFormDialog({ category, item, onClose, onSave, onRelo
         </div>
         {category !== 'muzik' && <label>{t('Durum')}<Select value={form.status} onChange={e => set('status', e.target.value)}>{Object.entries(TABS[category].statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></label>}
         <label>{t('Not')}<textarea maxLength={3000} value={form.note} onChange={e => set('note', e.target.value)} /></label>
+        <label className="discussion-anonymous"><input type="checkbox" checked={form.note_spoiler && Boolean(form.note.trim())} disabled={!form.note.trim()} onChange={e => set('note_spoiler', e.target.checked)} /><span>{t('Notum spoiler içeriyor')}</span></label>
         {category !== 'muzik' && <div className="form-row"><div className="form-date-group"><span className="form-date-label">{t('Başlangıç')}</span><DateField label={t('Başlangıç tarihi')} value={form.start_date} onChange={value => set('start_date', value)} max={localToday()} /></div><div className="form-date-group"><span className="form-date-label">{t('Bitiş')}</span><DateField label={t('Bitiş tarihi')} value={form.end_date} onChange={value => set('end_date', value)} min={minimumEnd} max={localToday()} /></div></div>}
         <div className="rating-row" role="group" aria-label={t('Puan, 10 üzerinden')}><span className="field-label">{t('Puan')}</span><StarInput name="manual-rating" value={form.rating} onChange={value => set('rating', value)} /><strong>{form.rating ? formatRating(form.rating) : t('Puan yok')}</strong>{form.rating != null && <button type="button" className="link-button" onClick={() => set('rating', null)}>{t('Puanı kaldır')}</button>}</div>
       </fieldset>

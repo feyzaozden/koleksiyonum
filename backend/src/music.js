@@ -6,7 +6,7 @@ export function createMusic(pool,{origin,musicCatalog=createMusicCatalog()}){
  const fail=(status,message)=>Object.assign(new Error(message),{status})
  return async(req,res,path)=>{
   try{
-   const op=path.slice('/api/collection/music/'.length),fields={search:['source','q','page'],play:['item_id'],add:['source','id','release_id','note','rating'],video:['item_id','revision','video_id'],edit:['item_id','revision','note','rating']}[op]
+   const op=path.slice('/api/collection/music/'.length),fields={search:['source','q','page'],play:['item_id'],add:['source','id','release_id','note','note_spoiler','rating'],video:['item_id','revision','video_id'],edit:['item_id','revision','note','note_spoiler','rating']}[op]
    if(!fields)throw fail(404,'İşlem bulunamadı.')
    const read=['search','play'].includes(op)
    if(req.method!==(read?'GET':'POST')){res.setHeader('Allow',read?'GET':'POST');throw fail(405,'Bu yöntem desteklenmiyor.')}
@@ -27,6 +27,7 @@ export function createMusic(pool,{origin,musicCatalog=createMusicCatalog()}){
    if(fields.includes('item_id')&&(typeof data.item_id!=='string'||!/^[1-9]\d{0,18}$/.test(data.item_id)||BigInt(data.item_id)>9223372036854775807n))throw fail(400,'Geçersiz şarkı.')
    if(fields.includes('revision')&&(!Number.isInteger(data.revision)||data.revision<1||data.revision>2147483647))throw fail(400,'Güncel şarkı sürümü gerekli.')
    if(data.note!=null&&(typeof data.note!=='string'||data.note.length>3000))throw fail(400,'Not en fazla 3000 karakter olabilir.')
+   if(data.note_spoiler!==undefined&&typeof data.note_spoiler!=='boolean')throw fail(400,'Geçersiz alan.')
    if(data.rating!=null&&(!Number.isInteger(data.rating)||data.rating<1||data.rating>10))throw fail(400,'Puan 1–10 arasında olmalı.')
    if(op==='play'){
     const result=await pool.query('SELECT collection.music_item($1,$2,false) AS item',[hash,data.item_id]);res.end(JSON.stringify(result.rows[0]));return
@@ -44,7 +45,7 @@ export function createMusic(pool,{origin,musicCatalog=createMusicCatalog()}){
     if(typeof data.id!=='string')throw fail(400,'Aramadan şarkı seç.')
     metadata=await musicCatalog(data.source,{id:data.id,release_id:data.release_id})
    }
-   const personal=Object.fromEntries(['note','rating'].filter(k=>Object.hasOwn(data,k)).map(k=>[k,data[k]]))
+   const personal=Object.fromEntries(['note','note_spoiler','rating'].filter(k=>Object.hasOwn(data,k)).map(k=>[k,data[k]]))
    const result=await pool.query('SELECT collection.music_write($1,$2,$3,$4,$5) AS item',[hash,data.item_id||null,data.revision||null,JSON.stringify(personal),metadata?JSON.stringify(metadata):null])
    res.statusCode=op==='add'?201:200;res.end(JSON.stringify(result.rows[0]))
   }catch(error){ noteError(error)

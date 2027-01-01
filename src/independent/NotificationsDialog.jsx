@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { markAllNotificationsRead, markNotificationRead, notificationText, readNotifications } from './notificationClient'
+import { SpoilerGate } from '../components/ItemNote'
 import ItemEngagement from './ItemEngagement'
 import useEngagement from './useEngagement'
 import Announcements from './Announcements'
@@ -89,7 +90,7 @@ export default function NotificationsDialog({onRead,onFriend,onLetter,counts,onC
           <Rating value={target.item.rating}/>
         </div>
       </div>
-      {target.item.note&&<p className="notification-target-note">{target.item.note}</p>}
+      {target.item.note&&<SpoilerGate spoiler={target.item.note_spoiler}><p className="notification-target-note">{target.item.note}</p></SpoilerGate>}
       <ItemEngagement key={target.item.id+':'+(target.comment_id||'')} itemId={target.item.id} summary={engagement.values[target.item.id]} error={engagement.error} onRetry={engagement.reload} focus={target.comment_id?target:null} inline/>
     </article>
   </>:<>

@@ -51,6 +51,11 @@
 .playlist-play { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); box-shadow: var(--shadow-soft); transition: transform var(--dur) var(--ease); }
 .playlist-play:hover { transform: scale(1.06); }
 .playlist-play .lucide { width: 14px; height: 14px; fill: currentColor; }
+/* Seçenekler adın sağında; menü kapağın üstüne açılır, telefonda yana kayan sırada kesilmez. */
+.playlist-tile.has-menu .playlist-text { padding-right: 36px; }
+.playlist-tile .item-overflow { position: absolute; right: 0; bottom: 0; }
+.playlist-tile .item-overflow-toggle { margin: 0; }
+.playlist-tile .item-overflow-panel { top: auto; right: 0; bottom: calc(100% + var(--space-1)); width: 136px; }
 .playlist-cover { display: grid; place-items: center; aspect-ratio: 1; width: 100%; overflow: hidden; border-radius: var(--radius-md); background: var(--cover-4); color: var(--text-on-dark); }
 .playlist-cover .lucide { width: 40%; height: 40%; }
 .playlist-cover img { width: 100%; height: 100%; object-fit: cover; }
@@ -69,7 +74,8 @@
 .playlist-header-info small, .playlist-header-info .independent-playlist-description { color: var(--text-muted); font-size: var(--text-sm); }
 .playlist-header-actions { display: flex; align-items: center; gap: var(--space-2); flex: none; }
 .playlist-header-actions .btn-add .lucide { fill: currentColor; }
-.playlist-header-actions .icon-button { background: var(--surface); }
+.playlist-header-actions .item-overflow-toggle { width: var(--control-h); height: var(--control-h); margin: 0; border-radius: var(--radius-md); background: var(--surface); }
+.playlist-header-actions .item-overflow-toggle:is(:hover, [aria-expanded="true"]) { background: var(--accent-soft); }
 .playlist-songs { display: grid; margin: 0; padding: var(--space-2); border-radius: var(--radius-lg); background: var(--surface); list-style: none; }
 .playlist-songs > li { display: flex; align-items: center; min-width: 0; padding-right: var(--space-2); border-radius: var(--radius-md); }
 .playlist-songs > li:hover { background: var(--surface-2); }
@@ -110,7 +116,6 @@
 .playlist-song-info strong, .playlist-song-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .playlist-song-info strong { font-size: var(--text-sm); font-weight: 600; }
 .playlist-song-info small { color: var(--text-muted); font-size: var(--text-xs); }
-.playlist-danger-zone { display: flex; justify-content: flex-start; padding-top: var(--space-3); border-top: 1px solid var(--line); }
 
 .playlist-picker-dialog { display: grid; gap: var(--space-3); }
 .playlist-picker-target { color: var(--text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
@@ -134,6 +139,7 @@
 @media (max-width: 760px) {
   .playlist-row { display: flex; gap: var(--space-3); margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
   .playlist-row::-webkit-scrollbar { display: none; }
+  .playlist-header-actions .item-overflow { margin-left: auto; }
   .playlist-tile { flex: none; width: 128px; scroll-snap-align: start; }
   .playlist-header { flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4); }
   .playlist-header .playlist-cover { width: 96px; }
