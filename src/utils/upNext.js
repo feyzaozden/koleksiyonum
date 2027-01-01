@@ -9,16 +9,32 @@ export const daysSince = (value, now = new Date()) => Math.max(0, Math.round((mi
 export function waitingItems(items, kind) {
   return items.filter(item => item.category === kind && item.status === 'bekliyor').sort((a, b) => at(a.added_at) - at(b.added_at) || String(a.id).localeCompare(String(b.id), undefined, { numeric: true }))
 }
-export const firstKind = items => KINDS.find(kind => waitingItems(items, kind).length) || 'film'
-
-/** Her gün başka bir içerikle başlar; "Başka öner" sıradakine geçer. */
-export function suggestion(list, turn = 0, now = new Date()) {
-  if (!list.length) return null
-  const day = Math.floor((midnight(now).getTime() - now.getTimezoneOffset() * 60000) / DAY)
-  return list[(day + turn) % list.length]
-}
 
 export const startedOn = item => item.start_date || item.started_at || null
+/** İçerikte en son ne zaman ilerlendi: ilerleme anı ile başlama tarihinin yenisi, ikisi de yoksa eklenme tarihi. */
+export function lastProgress(item) {
+  const dates = [item.progress_at, startedOn(item)].filter(Boolean).sort((a, b) => at(b) - at(a))
+  return dates[0] || item.added_at
+}
+export const PAUSED_DAYS = 30
+/** Başlanıp en az 30 gündür ilerlenmeyenler, en uzun süredir ara verilen önce. */
+export function pausedItems(items, kind, now = new Date()) {
+  return items.filter(item => item.category === kind && item.status === 'devam' && daysSince(lastProgress(item), now) >= PAUSED_DAYS).sort((a, b) => at(lastProgress(a)) - at(lastProgress(b)))
+}
+export const firstKind = (items, now = new Date()) => KINDS.find(kind => waitingItems(items, kind).length || pausedItems(items, kind, now).length) || 'film'
+
+/**
+ * Öneri sırası: bekleyenler ile ara verilenler birer birer karışır, böylece uzun bekleyen listesinde ara verilenler kaybolmaz.
+ * Her gün başka bir içerikle (ve sırayla öbür gruptan) başlar; "Başka öner" sıradakine geçer.
+ */
+export function suggestions(waiting, paused, now = new Date()) {
+  const day = Math.floor((midnight(now).getTime() - now.getTimezoneOffset() * 60000) / DAY)
+  const both = waiting.length && paused.length, step = both ? Math.floor(day / 2) : day
+  const turned = list => list.map((_, index) => list[(step + index) % list.length])
+  const [first, second] = both && day % 2 ? [turned(paused), turned(waiting)] : [turned(waiting), turned(paused)]
+  return Array.from({ length: Math.max(first.length, second.length) }, (_, index) => [first[index], second[index]]).flat().filter(Boolean)
+}
+
 /** Yarım kalanlar: en eski başlanan önce. */
 export function unfinishedItems(items) {
   const key = item => at(startedOn(item) || item.added_at)

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { daysSince, firstKind, onDate, suggestion, unfinishedItems, waitingItems } from '../src/utils/upNext.js'
+import { daysSince, firstKind, onDate, pausedItems, suggestions, unfinishedItems, waitingItems } from '../src/utils/upNext.js'
 
 const now = new Date(2026, 11, 28, 15)
 const items = [
@@ -14,10 +14,26 @@ test('suggestions rotate through waiting items, longest waiting first', () => {
   const list = waitingItems(items, 'dizi')
   assert.deepEqual(list.map(item => item.id), ['2', '1'])
   assert.equal(firstKind(items), 'dizi')
-  assert.notEqual(suggestion(list, 0, now).id, suggestion(list, 1, now).id)
-  assert.equal(suggestion(list, 0, now).id, suggestion(list, 2, now).id)
-  assert.notEqual(suggestion(list, 0, now).id, suggestion(list, 0, new Date(2026, 11, 29, 1)).id)
-  assert.equal(suggestion([], 0, now), null)
+  const today = suggestions(list, [], now)
+  assert.deepEqual(today.map(item => item.id).sort(), ['1', '2'])
+  assert.notEqual(today[0].id, suggestions(list, [], new Date(2026, 11, 29, 1))[0].id)
+  assert.deepEqual(suggestions([], [], now), [])
+})
+test('items left alone for 30 days or more are suggested too', () => {
+  const started = { category: 'dizi', status: 'devam', start_date: '2026-09-01', added_at: '2026-09-01T10:00:00+03:00' }
+  const list = [
+    { ...started, id: 'a' },
+    { ...started, id: 'b', progress_at: '2026-11-28T12:00:00+03:00' },
+    { ...started, id: 'c', progress_at: '2026-11-29T12:00:00+03:00' },
+    { ...started, id: 'd', start_date: null, added_at: '2026-08-01T10:00:00+03:00' },
+    { ...started, id: 'e', status: 'bitti' },
+  ]
+  assert.deepEqual(pausedItems(list, 'dizi', now).map(item => item.id), ['d', 'a', 'b'])
+  assert.equal(firstKind(list, now), 'dizi')
+  const waiting = Array.from({ length: 9 }, (_, n) => ({ id: 'w' + n, status: 'bekliyor' })), paused = pausedItems(list, 'dizi', now)
+  const first = [0, 1, 2, 3, 4, 5].map(n => suggestions(waiting, paused, new Date(2026, 11, 20 + n, 12)))
+  for (const order of first) { assert.equal(new Set(order).size, 12); assert.notEqual(order[0].status, order[1].status) }
+  assert.equal(new Set(first.map(order => order[0].id)).size, 6)
 })
 test('unfinished items come oldest start first, without music', () => {
   assert.deepEqual(unfinishedItems(items).map(item => item.id), ['5', '4'])

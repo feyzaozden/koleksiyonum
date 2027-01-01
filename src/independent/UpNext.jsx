@@ -1,10 +1,10 @@
-// Ana sayfanın sonu: bekleyenlerden bir öneri ve yarım kalanlar.
+// Ana sayfanın sonu: bekleyenlerden ya da uzun süredir ara verilenlerden bir öneri ve yarım kalanlar.
 import { useState } from 'react'
 import { TABS } from '../constants/tabs'
 import { Chip, ItemCover } from '../components/ui'
 import { formatDate } from '../utils/format'
 import { progressPercent, progressSummary } from '../utils/progress'
-import { daysSince, firstKind, onDate, startedOn, suggestion, unfinishedItems, waitingItems } from '../utils/upNext'
+import { daysSince, firstKind, lastProgress, onDate, pausedItems, startedOn, suggestions, unfinishedItems, waitingItems } from '../utils/upNext'
 import { lang, t } from '../i18n/index.js'
 
 const SHORT = 3
@@ -18,7 +18,7 @@ function waitingText(value) {
 
 export default function UpNext({ items, primary, onOpen, onContinue }) {
   const [chosen, setChosen] = useState(null), [turn, setTurn] = useState(0), [all, setAll] = useState(false)
-  const kind = chosen || firstKind(items), waiting = waitingItems(items, kind), pick = suggestion(waiting, turn), unfinished = unfinishedItems(items)
+  const kind = chosen || firstKind(items), list = suggestions(waitingItems(items, kind), pausedItems(items, kind)), pick = list[turn % list.length], unfinished = unfinishedItems(items)
   if (!unfinished.length && !['film', 'dizi', 'kitap'].some(key => waitingItems(items, key).length)) return null
   return <section className="home-tile up-next" aria-labelledby="up-next-title">
     <div className="home-tile-head">
@@ -32,10 +32,15 @@ export default function UpNext({ items, primary, onOpen, onContinue }) {
           <div className="up-next-text">
             <h3>{pick.title}</h3>
             {pick.creator && <p className="up-next-creator">{pick.creator}</p>}
-            <p>{waitingText(pick.added_at)}</p>
+            {pick.status === 'devam' ? <>
+              {progressSummary(pick) && <p>{progressSummary(pick)}</p>}
+              <p>{t('{n} gündür ara verdin, kaldığın yerden devam et.', { n: daysSince(lastProgress(pick)) })}</p>
+            </> : <p>{waitingText(pick.added_at)}</p>}
             <div className="up-next-actions">
-              <button type="button" className={primary ? 'btn-save' : 'btn-cancel'} onClick={() => onOpen(pick)}>{t('Koleksiyonda aç')}</button>
-              {waiting.length > 1 && <button type="button" className="btn-cancel" onClick={() => setTurn(value => value + 1)}>{t('Başka öner')}</button>}
+              {pick.status === 'devam'
+                ? <button type="button" className={primary ? 'btn-save' : 'btn-cancel'} aria-label={t('{title}, devam et', { title: pick.title })} onClick={() => onContinue(pick)}>{t('Devam et')}</button>
+                : <button type="button" className={primary ? 'btn-save' : 'btn-cancel'} onClick={() => onOpen(pick)}>{t('Koleksiyonda aç')}</button>}
+              {list.length > 1 && <button type="button" className="btn-cancel" onClick={() => setTurn(value => value + 1)}>{t('Başka öner')}</button>}
             </div>
           </div>
         </> : <p className="up-next-none">{t('Bu türde bekleyen içeriğin yok.')}</p>}
