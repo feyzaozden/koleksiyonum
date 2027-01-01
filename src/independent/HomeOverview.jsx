@@ -3,12 +3,20 @@ import { useEffect, useRef, useState } from 'react'
 import { TABS } from '../constants/tabs'
 import { progressPercent, progressSummary } from '../utils/progress'
 import { coverTone } from '../utils/cover'
+import { posterUrl } from '../utils/poster'
 import { formatDate } from '../utils/format'
 import { Avatar, DateText, ItemCover, Rating } from '../components/ui'
 import { loadFriends, loadFriendItems } from './friendCollections'
 import { lang, t } from '../i18n/index.js'
 
 const photo = id => '/api/collection/social/photo?user_id=' + encodeURIComponent(id)
+
+/** Kartın zemini: kapağın bulanık hâli. Kapak yoksa ya da yüklenmezse çizilmez, kart düz renkli kalır. */
+function SlideBackdrop({ item }) {
+  const [failed, setFailed] = useState(false)
+  const src = posterUrl(item)
+  return src && !failed ? <img className="home-slide-backdrop" src={src} alt="" aria-hidden="true" loading="lazy" onError={() => setFailed(true)} /> : null
+}
 
 /** Son eklenen 5 içerik: touchpad'de ya da parmakla yana kaydırılır, kart yerine oturur. */
 export function RecentCarousel({ items, onOpen }) {
@@ -25,6 +33,7 @@ export function RecentCarousel({ items, onOpen }) {
         const percent = progressPercent(item)
         const status = tab?.statusLabels?.[item.status]
         return <article className="home-slide" key={item.id} style={{ '--slide': coverTone(item) }} aria-roledescription={t('kart')} aria-label={(position + 1) + ' / ' + latest.length + ': ' + item.title}>
+          <SlideBackdrop item={item} />
           <ItemCover item={item} className="home-slide-cover" alt={t('{title} kapağı', { title: item.title })} />
           <div className="home-slide-body">
             <p className="home-slide-meta">{[tab?.label, status, item.added_at && t('{date} eklendi', { date: lang === 'en' ? formatDate(item.added_at).replace(/^(Just now|Today|Yesterday)$/, word => word.toLowerCase()) : formatDate(item.added_at) })].filter(Boolean).join(' · ')}</p>

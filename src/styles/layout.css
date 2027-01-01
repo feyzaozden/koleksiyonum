@@ -108,7 +108,6 @@
 /* Dar ekran menüsü */
 .workspace-menu, .workspace-overlay { display: none; }
 @media (max-width: 760px) {
-  .workspace { grid-template-columns: minmax(0, 1fr); }
   /* Menü soldan kayarak açılır ve kapanır; kapalıyken ekran dışında ve görünmez (klavye odağı almaz). */
   .workspace-sidebar { position: fixed; inset: 0 auto 0 0; width: min(280px, 85vw); visibility: hidden; transform: translateX(calc(-100% - var(--space-7))); transition: transform var(--dur) var(--ease), visibility 0s linear var(--dur); }
   .workspace-sidebar.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease), visibility 0s; }
@@ -117,16 +116,25 @@
   .workspace-overlay.is-open { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease), visibility 0s; }
   .workspace-sidebar { background: var(--bg); box-shadow: var(--shadow-lift); }
   .workspace-friends, .notifications-panel { padding: var(--space-4); }
-  .workspace-top { flex-wrap: wrap; padding: var(--space-3) var(--space-4); }
-  /* Menü ve ikonlar ilk satırda, başlık ikinci satırda. Arama başlığın sağında, iki ikonun genişliğinde durur;
-     içine yazarken satırın tamamına açılır. */
-  .workspace-top::after { content: ""; order: 1; flex-basis: 100%; height: 0; margin-top: calc(-1 * var(--space-3)); }
-  .workspace-title { order: 2; flex: 1 1 0; align-self: center; }
-  .workspace-top-actions { display: contents; }
-  .workspace-top-actions > .top-button:first-of-type { margin-left: auto; }
-  .workspace-search { order: 3; flex: none; width: calc(2 * var(--control-h) + var(--space-3)); }
+  /* Menü ve ikonlar ilk satırda, başlık ikinci satırda. Aşağı kaydırınca yalnızca ilk satır cam çubuk olarak yukarıda kalır.
+     Yapışan öğeler bütün satırlara yayılır ki sayfa boyunca kalabilsin. Cam ayrı bir öğededir: backdrop-filter
+     üst öğede dursaydı içindeki Bildirimler paneli ekrana göre değil ona göre yerleşirdi. */
+  .workspace { --bar-h: calc(var(--control-h) + 2 * var(--space-3)); grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-rows: var(--bar-h) auto 1fr; column-gap: var(--space-3); }
+  html { scroll-padding-top: calc(var(--control-h) + 3 * var(--space-3)); }
+  .workspace-top, .workspace-top-actions { display: contents; }
+  .workspace-top::before { content: ""; grid-area: 1 / 1 / -1 / -1; align-self: start; position: sticky; top: 0; z-index: 9; height: var(--bar-h); background: var(--glass-bar); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
+  .workspace-menu, .workspace-back, .workspace-top-actions > :is(.top-button, .notifications-anchor) { grid-row: 1 / -1; align-self: start; position: sticky; top: var(--space-3); z-index: 10; margin-top: var(--space-3); }
+  .workspace-menu { grid-column: 1; margin-left: var(--space-4); }
+  .workspace-back { grid-column: 2; }
+  .workspace-top-actions > .top-button { grid-column: 4; }
+  .workspace-top-actions > .notifications-anchor { grid-column: 5; margin-right: var(--space-4); }
+  .workspace-top-actions > .notifications-anchor:has(.notifications-panel) { z-index: 20; }
+  .workspace-content { grid-area: 3 / 1 / 4 / -1; }
+  /* Arama başlığın sağında, iki ikonun genişliğinde durur; içine yazarken satırın tamamına açılır. */
+  .workspace-title { grid-area: 2 / 1 / 3 / 4; align-self: center; margin: var(--space-3) 0 var(--space-3) var(--space-4); }
+  .workspace-search { grid-area: 2 / 4 / 3 / -1; width: calc(2 * var(--control-h) + var(--space-3)); margin: var(--space-3) var(--space-4) var(--space-3) 0; }
   .search-field.workspace-search input { padding-right: var(--space-2); }
-  .workspace-search:is(:focus-within, :has(input:not(:placeholder-shown))) { flex: 1 1 100%; }
+  .workspace-search:is(:focus-within, :has(input:not(:placeholder-shown))) { grid-column: 1 / -1; width: auto; margin-left: var(--space-4); }
   .search-field.workspace-search:is(:focus-within, :has(input:not(:placeholder-shown))) input { padding-right: 40px; }
   .workspace-top:has(.workspace-search:is(:focus-within, :has(input:not(:placeholder-shown)))) .workspace-title { display: none; }
     .workspace-home, .workspace-library, .workspace-subpage { padding: var(--space-3) var(--space-4) var(--space-5); }

@@ -69,6 +69,14 @@
   --shadow-lift: 0 24px 56px rgb(17 19 24 / .18);
   --backdrop: rgb(17 19 24 / .24);
 
+  /* Cam (2 Oca 2027 onaylandı): yalnızca kaydırmalı kartın yazı kutusu ve telefondaki üst çubuk.
+     Saydamlık, arkadaki afiş ne renk olursa olsun yazı en az 4.5:1 kalacak biçimde seçildi. */
+  --glass: rgb(255 255 255 / .66);
+  --glass-line: rgb(255 255 255 / .75);
+  --glass-bar: rgb(242 243 245 / .68);
+  --glass-filter: blur(20px) saturate(1.5);
+  --glass-photo: blur(14px) saturate(1.25);   /* kartın zeminindeki bulanık afiş */
+
   /* Hareket */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur: 180ms;
@@ -101,6 +109,10 @@
   --shadow-pop: 0 16px 40px rgb(0 0 0 / .55);
   --shadow-lift: 0 24px 56px rgb(0 0 0 / .6);
   --backdrop: rgb(0 0 0 / .6);
+  --glass: rgb(20 21 24 / .6);
+  --glass-line: rgb(255 255 255 / .16);
+  --glass-bar: rgb(17 18 20 / .62);
+  --glass-photo: blur(14px) saturate(1.25) brightness(.8);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -123,6 +135,10 @@
     --shadow-pop: 0 16px 40px rgb(0 0 0 / .55);
     --shadow-lift: 0 24px 56px rgb(0 0 0 / .6);
     --backdrop: rgb(0 0 0 / .6);
+    --glass: rgb(20 21 24 / .6);
+    --glass-line: rgb(255 255 255 / .16);
+    --glass-bar: rgb(17 18 20 / .62);
+    --glass-photo: blur(14px) saturate(1.25) brightness(.8);
   }
 }
 

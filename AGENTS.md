@@ -22,6 +22,7 @@ Bu kurallar arayüzle ilgili her görevde geçerlidir.
 - İkon: yalnızca `lucide-react`. Arayüzde emoji kullanma.
 - Buton ve form alanı: `--control-h` yükseklik, `--radius-md`. Filtre çipi `--pill-h`, durum rozeti `--chip-h`; ikisi de `--radius-pill`. Seçili çip ve sekme = `--accent` zemin + `--text-on-dark` yazı.
 - Kutu ve kart: `--surface` zemin, kenar çizgisi yok, `--radius-lg`. Gölge yok; açılan menü ve panellerde `--shadow-pop`, yan panel ve pencerede `--shadow-lift`.
+- Cam görünüm (`--glass…`) yalnızca kapağı olan kaydırmalı kartın yazı kutusunda ve telefondaki üst çubukta kullanılır; panel, menü ve diğer kutular düz kalır.
 - Bildirimler zilden açılan paneldir, Arkadaşlar sağdan açılan paneldir; ikisinin de ayrı sayfası yoktur.
 - Kartlar ve liste satırları arasındaki boşluk her yerde `--space-3`.
 - Input, textarea ve select: aynı yükseklik, aynı köşe, aynı genişlik mantığı. Native select görünümünü bırakma.

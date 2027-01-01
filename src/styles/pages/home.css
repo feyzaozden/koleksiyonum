@@ -20,6 +20,16 @@
 .home-slide-button { height: var(--control-h); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: var(--text-sm); font-weight: 600; transition: transform var(--dur) var(--ease); }
 .home-slide-button:active { transform: scale(.98); }
 .home-slide :focus-visible, .home-carousel-track:focus-visible { outline-color: var(--text-on-dark); }
+/* Kapağı olan kart: zeminde kapağın bulanık hâli, yazılar cam kutuda */
+.home-slide:has(> .home-slide-backdrop) { position: relative; isolation: isolate; overflow: hidden; color: var(--text); }
+.home-slide-backdrop { position: absolute; z-index: -1; inset: calc(-1 * var(--space-6)); width: calc(100% + 2 * var(--space-6)); max-width: none; height: calc(100% + 2 * var(--space-6)); object-fit: cover; filter: var(--glass-photo); pointer-events: none; }
+.home-slide-backdrop ~ .home-slide-body { max-width: 560px; padding: var(--space-5); border: 1px solid var(--glass-line); border-radius: var(--radius-lg); background: var(--glass); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
+.home-slide-backdrop ~ .home-slide-body :is(.home-slide-meta, .home-slide-sub) { opacity: 1; }
+.home-slide-backdrop ~ .home-slide-body .rating { color: var(--text); }
+.home-slide-backdrop ~ .home-slide-body .home-slide-button { background: var(--accent); color: var(--text-on-accent); }
+.home-slide-backdrop ~ .home-slide-body .home-slide-progress { background: color-mix(in srgb, var(--text) 20%, transparent); }
+.home-slide-backdrop ~ .home-slide-body .home-slide-progress span { background: var(--text); }
+.home-slide-backdrop ~ .home-slide-body :focus-visible { outline-color: var(--accent); }
 .home-carousel-track:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .home-carousel-dots { display: flex; justify-content: center; gap: 6px; margin-top: var(--space-3); }
 .home-carousel-dots span { width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--line-dashed); transition: width var(--dur) var(--ease), background var(--dur) var(--ease); }
@@ -166,6 +176,8 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
 @media (max-width: 760px) {
   .home-slide { gap: var(--space-4); padding: var(--space-4); }
   .home-slide-cover { width: 88px; height: 132px; }
+  .home-slide-backdrop ~ .home-slide-body { padding: var(--space-4); }
+  .home-slide-button { padding: 0 var(--space-4); white-space: nowrap; }
   .home-tile, .independent-favorites { padding: var(--space-4); }
   .monthly-calendar { flex-basis: 100%; }
   .independent-favorite-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
