@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { TABS } from '../constants/tabs'
 import { ChevronDown, ChevronRight, Trash2 } from 'lucide-react'
 import { DateText } from '../components/ui'
+import OverflowMenu from '../components/OverflowMenu'
 import { writeDiscussion } from './discussionClient'
 import EngagementBrowser from './EngagementBrowser'
 import useEngagementList from './useEngagementList'
@@ -31,7 +32,7 @@ export default function MyComments({open,onToggle,disabled,onBusyChange}){
               {commentHref(entry)?<a className="my-comment-link" href={commentHref(entry)}><strong>{entry.title}</strong><ChevronRight aria-hidden="true"/></a>:<strong>{entry.title}</strong>}
               <small>{[TABS[entry.category]?.label,entry.owner_name].filter(Boolean).join(' · ')}{' · '}<DateText value={entry.created_at}/>{entry.anonymous&&' · '+t('Anonim')}{entry.spoiler&&' · '+t('Spoiler')}</small>
             </div>
-            <button type="button" className="my-comment-delete" disabled={disabled||busy} onClick={()=>{setDeleteError('');setDeleting(entry)}}><Trash2 aria-hidden="true"/>{t('Sil')}</button>
+            <OverflowMenu label={t('{title} yorumun için seçenekler',{title:entry.title})} disabled={disabled||busy}>{run=><button type="button" className="delete" onClick={run(()=>{setDeleteError('');setDeleting(entry)})}><Trash2 aria-hidden="true"/>{t('Sil')}</button>}</OverflowMenu>
           </div>
           <p className="discussion-body">{entry.body}</p>
         </li>)}</ul>

@@ -423,6 +423,8 @@ export default {
   'Çalma listesine ekle': 'Add to playlist',
   'Listeden çıkar': 'Remove from list',
   '{title} için seçenekler': 'Options for {title}',
+  '{name} yorumu için seçenekler': 'Options for the comment by {name}',
+  '{title} yorumun için seçenekler': 'Options for your comment on {title}',
 
   // Çerçeve (main)
   'Çıkış yapılamadı. Tekrar dene.': 'Could not sign out. Try again.',

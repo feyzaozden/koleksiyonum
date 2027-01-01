@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { EyeOff, Flag, Reply, SendHorizontal, ThumbsDown, ThumbsUp, Trash2, X } from 'lucide-react'
 import { Avatar, DateText } from '../components/ui'
+import OverflowMenu from '../components/OverflowMenu'
 import { mergeDiscussion, readDiscussion, writeDiscussion } from './discussionClient'
 import ReportDialog from './ReportDialog'
 import { lang, t } from '../i18n/index.js'
@@ -105,10 +106,12 @@ export default function CommentsPanel({itemId,item=null,count=null,dialog:asDial
             <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===1} aria-label={t('Yorumu beğen, ')+entry.likes} onClick={()=>vote(entry,1)}><ThumbsUp aria-hidden="true"/>{entry.likes}</button>
             <button type="button" disabled={busy||entry.own} aria-pressed={entry.my_reaction===-1} aria-label={t('Yorumu beğenme, ')+entry.dislikes} onClick={()=>vote(entry,-1)}><ThumbsDown aria-hidden="true"/>{entry.dislikes}</button>
             {!entry.parent_id&&<button type="button" disabled={busy} onClick={()=>{setReply(entry);input.current?.focus({preventScroll:true})}}><Reply aria-hidden="true"/>{t('Yanıtla')}</button>}
-            {!entry.own&&<button type="button" disabled={busy} onClick={()=>setReporting(entry)}><Flag aria-hidden="true"/>{t('Şikâyet et')}</button>}
-            {entry.can_delete&&<button type="button" className="discussion-delete" disabled={busy} onClick={()=>{setDeleteError('');setDeleting(entry)}}><Trash2 aria-hidden="true"/>{t('Sil')}</button>}
           </div>
         </div>
+        {(!entry.own||entry.can_delete)&&<OverflowMenu label={t('{name} yorumu için seçenekler',{name:author})} disabled={busy}>{run=><>
+          {!entry.own&&<button type="button" onClick={run(()=>setReporting(entry))}><Flag aria-hidden="true"/>{t('Şikâyet et')}</button>}
+          {entry.can_delete&&<button type="button" className="delete" onClick={run(()=>{setDeleteError('');setDeleting(entry)})}><Trash2 aria-hidden="true"/>{t('Sil')}</button>}
+        </>}</OverflowMenu>}
       </div>
     })}</div>}
     {more&&<button type="button" className="btn-cancel discussion-more" disabled={busy} onClick={()=>run(async()=>{

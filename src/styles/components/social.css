@@ -24,7 +24,7 @@
 .discussion-entry .discussion-actions button .lucide { width: 14px; height: 14px; }
 .discussion-entry .discussion-actions button:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
 .discussion-entry .discussion-actions button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); }
-.discussion-entry .discussion-actions .discussion-delete:hover:not(:disabled) { background: var(--legacy-danger-soft); color: var(--legacy-danger); }
+.discussion-entry .item-overflow-toggle { color: var(--text-muted); }
 .discussion-actions button[aria-expanded="true"] { background: var(--accent-soft); font-weight: 600; }
 .discussion-aux-btn, .discussion-more, .engagement-retry { min-height: var(--pill-h); height: var(--pill-h); padding: 0 var(--space-3); font-size: var(--text-xs); }
 .discussion-more, .discussion-aux-btn { justify-self: start; }
