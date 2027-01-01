@@ -11,6 +11,9 @@
 .home-slide-cover.is-placeholder { background: color-mix(in srgb, var(--slide, var(--cover-6)) 70%, var(--text)); }
 .home-slide-body { flex: 1; min-width: 0; }
 .home-slide-meta { font-size: var(--text-sm); opacity: .85; }
+/* "5 gün önce eklendi" ortadan bölünmez; telefonda tümüyle alt satıra iner. */
+.home-slide-added { white-space: nowrap; }
+.home-slide-added::before { content: " · "; white-space: pre; }
 .home-slide-title { margin-top: var(--space-2); font-size: var(--text-hero); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .home-slide-sub { margin-top: var(--space-2); font-size: var(--text-base); opacity: .88; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-slide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-5); }
@@ -43,7 +46,7 @@
 .home-tile-empty { margin-top: var(--space-3); color: var(--text-muted); font-size: var(--text-sm); }
 .home-link-button { padding: var(--space-2) 0; border: 0; background: none; color: var(--text); font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .home-link-button:hover { text-decoration-thickness: 2px; }
-.home-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.home-row { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .home-row > .monthly-tile { flex: 3 1 460px; }
 .home-row > .home-friends { flex: 2 1 300px; }
 
@@ -136,7 +139,7 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
 .monthly-item small { color: var(--text-muted); font-size: var(--text-xs); }
 .monthly-tag { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--chip-h); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--surface-2); font-size: var(--text-xs); white-space: nowrap; }
 .monthly-tag.is-done { background: var(--accent-soft); font-weight: 500; }
-.monthly-tag .rating-star { width: 12px; height: 12px; }
+.monthly-tag .rating-star { width: 14px; height: 14px; }
 
 /* Arkadaşlar kutusu */
 .home-friends-list { list-style: none; margin-top: var(--space-2); }
@@ -175,6 +178,8 @@ button.independent-favorite-empty:hover:not(:disabled) { background: var(--surfa
 
 @media (max-width: 760px) {
   .home-slide { gap: var(--space-4); padding: var(--space-4); }
+  .home-slide-added { display: block; }
+  .home-slide-added::before { content: none; }
   .home-slide-cover { width: 88px; height: 132px; }
   .home-slide-backdrop ~ .home-slide-body { padding: var(--space-4); }
   .home-slide-button { padding: 0 var(--space-4); white-space: nowrap; }

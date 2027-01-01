@@ -1,7 +1,8 @@
 // Ortak arayüz parçaları: tüm sayfalar aynı çip, rozet, arama, seçim kutusu ve kapak görünümünü kullanır.
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, CircleAlert, CircleCheck, Search, Star, X } from 'lucide-react'
+import { ChevronDown, CircleAlert, CircleCheck, Search, X } from 'lucide-react'
 import { TABS } from '../constants/tabs'
+import { RatingStar } from './AnimatedIcons'
 import { formatDate, formatFullDate, formatRating } from '../utils/format'
 import { coverTone } from '../utils/cover'
 import { posterUrl } from '../utils/poster'
@@ -51,7 +52,7 @@ export function Select({ className = '', children, ...props }) {
 export function Rating({ value, className = '' }) {
   if (value == null || value === '') return null
   return <span className={'rating' + (className ? ' ' + className : '')}>
-    <Star aria-hidden="true" className="rating-star" />
+    <RatingStar />
     {formatRating(value)}
   </span>
 }

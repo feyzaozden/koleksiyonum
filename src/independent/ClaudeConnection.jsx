@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Copy, KeyRound, Unplug } from 'lucide-react'
+import { Check, Copy, KeyRound, Unplug } from 'lucide-react'
+import { IconSwap } from '../components/AnimatedIcons'
 import { request } from './client'
 import { DateText } from '../components/ui'
 
@@ -8,6 +9,12 @@ export default function ClaudeConnection() {
   const [state, setState] = useState(null), [key, setKey] = useState(''), [asking, setAsking] = useState(null)
   const [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [attempt, setAttempt] = useState(0)
   const locked = useRef(false)
+  const [copied, setCopied] = useState('')
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(''), 2000)
+    return () => clearTimeout(timer)
+  }, [copied])
   useEffect(() => {
     const controller = new AbortController()
     setError('')
@@ -26,11 +33,11 @@ export default function ClaudeConnection() {
     } catch (err) { setError(err.message) } finally { locked.current = false; setBusy(false) }
   }
   async function copy(value, label) {
-    try { await navigator.clipboard.writeText(value); setError(''); setNotice(label + ' kopyalandı.') } catch { setNotice(''); setError('Kopyalanamadı. Metni seçip elle kopyala.') }
+    try { await navigator.clipboard.writeText(value); setError(''); setNotice(label + ' kopyalandı.'); setCopied(label) } catch { setNotice(''); setError('Kopyalanamadı. Metni seçip elle kopyala.') }
   }
   const field = (label, value) => <div className="claude-field">
     <label>{label}<input readOnly value={value} spellCheck={false} onFocus={event => event.target.select()} /></label>
-    <button type="button" className="btn-cancel admin-icon-btn" aria-label={label + ' kopyala'} title={label + ' kopyala'} onClick={() => copy(value, label)}><Copy aria-hidden="true" /></button>
+    <button type="button" className="btn-cancel admin-icon-btn" aria-label={label + ' kopyala'} title={label + ' kopyala'} onClick={() => copy(value, label)}><IconSwap on={copied === label} off={Copy} active={Check} /></button>
   </div>
   return <section className="admin-activity" aria-label="Claude bağlantısı">
     <p className="admin-hint">Kendi Claude hesabında siteyle ilgili soru sorabilirsin. Claude yalnızca okur; bir şey ekleyemez, değiştiremez, silemez. İçerik adları, durumlar, puanlar ve tarihler gider. E-posta, kullanıcı adı, not ve yorum gitmez; kişiler “Kişi 1, Kişi 2” diye geçer. Arkadaşın olmayan gizli hesaplar yalnızca toplamlara ve ortalamalara katılır.</p>

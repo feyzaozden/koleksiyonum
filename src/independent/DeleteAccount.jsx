@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Eye, EyeOff, Trash2 } from 'lucide-react'
+import { ChevronDown, Trash2 } from 'lucide-react'
+import { EyeIcon } from '../components/AnimatedIcons'
 import { request } from './client'
 import { t } from '../i18n/index.js'
 
@@ -38,7 +39,7 @@ export default function DeleteAccount({ disabled, onBusyChange }) {
         <label htmlFor="delete-account-password">{t('Mevcut şifre')}</label>
         <span className="password-field">
           <input id="delete-account-password" ref={input} type={visible ? 'text' : 'password'} required maxLength={128} autoComplete="current-password" value={password} disabled={busy} onChange={event => setPassword(event.target.value)} />
-          <button type="button" className="password-visibility" aria-label={visible ? t('Şifreyi gizle') : t('Şifreyi göster')} disabled={busy} onClick={() => setVisible(value => !value)}>{visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button>
+          <button type="button" className="password-visibility" aria-label={visible ? t('Şifreyi gizle') : t('Şifreyi göster')} disabled={busy} onClick={() => setVisible(value => !value)}><EyeIcon crossed={visible} /></button>
         </span>
         {error && <p role="alert" className="auth-error">{error}</p>}
         <div className="modal-actions">

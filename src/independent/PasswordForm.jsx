@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { ChevronDown, Eye, EyeOff } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
+import { EyeIcon } from '../components/AnimatedIcons'
 import PasswordRequirements from '../components/PasswordRequirements'
 import { validateNewPassword } from '../utils/authValidation'
 import { request } from './client'
@@ -51,7 +52,7 @@ export default function PasswordForm({ disabled, onBusyChange }) {
         <label htmlFor="current-password">{t('Mevcut şifre')}</label>
         <span className="password-field">
           <input id="current-password" type={visible.current ? 'text' : 'password'} required maxLength={128} autoComplete="current-password" value={current} disabled={busy || disabled} onChange={e => setCurrent(e.target.value)} />
-          <button type="button" className="password-visibility" aria-label={visible.current ? t('Şifreyi gizle') : t('Şifreyi göster')} disabled={busy || disabled} onClick={() => toggleField('current')}>{visible.current ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button>
+          <button type="button" className="password-visibility" aria-label={visible.current ? t('Şifreyi gizle') : t('Şifreyi göster')} disabled={busy || disabled} onClick={() => toggleField('current')}><EyeIcon crossed={visible.current} /></button>
         </span>
         {/* "Şifremi unuttum" şifre kutusunun altında, sağda */}
         <button type="button" className="workspace-forgot-link" disabled={busy || disabled} onClick={forgot}>{t('Şifremi unuttum')}</button>
@@ -60,14 +61,14 @@ export default function PasswordForm({ disabled, onBusyChange }) {
         <label htmlFor="new-password">{t('Yeni şifre')}</label>
         <span className="password-field">
           <input id="new-password" type={visible.next ? 'text' : 'password'} required minLength={8} maxLength={128} autoComplete="new-password" value={password} disabled={busy || disabled} onChange={e => setPassword(e.target.value)} aria-describedby="new-password-rules" />
-          <button type="button" className="password-visibility" aria-label={visible.next ? t('Şifreyi gizle') : t('Şifreyi göster')} disabled={busy || disabled} onClick={() => toggleField('next')}>{visible.next ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button>
+          <button type="button" className="password-visibility" aria-label={visible.next ? t('Şifreyi gizle') : t('Şifreyi göster')} disabled={busy || disabled} onClick={() => toggleField('next')}><EyeIcon crossed={visible.next} /></button>
         </span>
       </div>
       <div className="auth-field">
         <label htmlFor="confirm-password">{t('Yeni şifre tekrar')}</label>
         <span className="password-field">
           <input id="confirm-password" type={visible.confirm ? 'text' : 'password'} required minLength={8} maxLength={128} autoComplete="new-password" value={confirmation} disabled={busy || disabled} onBlur={() => { if (confirmation.length > 0) setConfirmTouched(true) }} onChange={e => setConfirmation(e.target.value)} aria-invalid={mismatch || undefined} aria-describedby={mismatch ? 'confirm-password-note new-password-rules' : 'new-password-rules'} />
-          <button type="button" className="password-visibility" aria-label={visible.confirm ? t('Şifreyi gizle') : t('Şifreyi göster')} disabled={busy || disabled} onClick={() => toggleField('confirm')}>{visible.confirm ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button>
+          <button type="button" className="password-visibility" aria-label={visible.confirm ? t('Şifreyi gizle') : t('Şifreyi göster')} disabled={busy || disabled} onClick={() => toggleField('confirm')}><EyeIcon crossed={visible.confirm} /></button>
         </span>
         {mismatch && <p id="confirm-password-note" className="password-mismatch" role="alert">{t('Şifreler eşleşmiyor.')}</p>}
       </div>

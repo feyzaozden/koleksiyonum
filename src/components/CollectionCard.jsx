@@ -1,6 +1,6 @@
 // Koleksiyonum kartı: solda kapak, sağda başlık, durum/puan/ilerleme, not kutusu ve beğeni-yorum satırı.
 // Kitap, film, dizi ve müzik aynı kartı kullanır; müzikte kapak kare ve üstünde "Dinle" butonu var.
-import { Pause, Play } from 'lucide-react'
+import { PlayPauseIcon } from './AnimatedIcons'
 import { TABS } from '../constants/tabs'
 import { formatDate, formatFullDate } from '../utils/format'
 import { progressPercent, progressSummary } from '../utils/progress'
@@ -43,7 +43,7 @@ export default function CollectionCard({ item, engagement, menu, onProgress, onP
     <div className="item-card-media">
       {music && (item.youtube_id || item.music_release_id) ? <MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id} /> : <ItemCover item={item} className={music ? 'item-card-cover is-square' : 'item-card-cover'} alt={t('{title} kapağı', { title: item.title })} />}
       {onPlay && <button type="button" className="item-play" aria-label={(playing ? t('Çalıyor: ') : t('Dinle: ')) + item.title} onClick={onPlay}>
-        {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+        <PlayPauseIcon playing={playing} />
       </button>}
     </div>
     <div className="item-body">

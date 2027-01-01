@@ -1,5 +1,6 @@
 import { useEffect,useImperativeHandle,useRef,useState } from 'react'
-import { ArrowLeft, Check, ChevronDown, ImageUp, ListMusic, Pause, Pencil, Play, Plus, Trash2, X } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, ImageUp, ListMusic, Pencil, Play, Plus, Trash2, X } from 'lucide-react'
+import { PlayPauseIcon } from '../components/AnimatedIcons'
 import CollectionCard from '../components/CollectionCard'
 import DeleteConfirm from '../components/DeleteConfirm'
 import { LoadMore, Rating } from '../components/ui'
@@ -163,7 +164,7 @@ export default function MusicLibrary({actions,userId,ownItems,songs:ownSongs,sea
     </div>
     {shown.length>0&&<ol className="playlist-songs">{shown.map(item=>{const active=playing?.item?.id===item.id;return <li key={item.id}>
      <button type="button" className="playlist-song" aria-label={(active?t('Çalıyor: '):t('Dinle: '))+item.title} onClick={()=>setPlaying({item})}>
-      <span className="playlist-song-cover"><MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/>{active?<Pause aria-hidden="true"/>:<Play aria-hidden="true"/>}</span>
+      <span className="playlist-song-cover"><MusicCover releaseId={item.music_release_id} youtubeId={item.youtube_id}/><PlayPauseIcon playing={active}/></span>
       <span className="playlist-song-info"><strong>{item.title}</strong>{item.creator&&<small>{item.creator}</small>}</span>
       <Rating value={item.rating}/>
      </button>

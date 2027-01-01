@@ -36,7 +36,7 @@ export function RecentCarousel({ items, onOpen }) {
           <SlideBackdrop item={item} />
           <ItemCover item={item} className="home-slide-cover" alt={t('{title} kapağı', { title: item.title })} />
           <div className="home-slide-body">
-            <p className="home-slide-meta">{[tab?.label, status, item.added_at && t('{date} eklendi', { date: lang === 'en' ? formatDate(item.added_at).replace(/^(Just now|Today|Yesterday)$/, word => word.toLowerCase()) : formatDate(item.added_at) })].filter(Boolean).join(' · ')}</p>
+            <p className="home-slide-meta"><span>{[tab?.label, status].filter(Boolean).join(' · ')}</span>{item.added_at && <span className="home-slide-added">{t('{date} eklendi', { date: lang === 'en' ? formatDate(item.added_at).replace(/^(Just now|Today|Yesterday)$/, word => word.toLowerCase()) : formatDate(item.added_at) })}</span>}</p>
             <h3 className="home-slide-title">{item.title}</h3>
             <p className="home-slide-sub">{[item.creator, progressSummary(item)].filter(Boolean).join(' · ')}</p>
             <div className="home-slide-actions">
@@ -60,7 +60,7 @@ export function FriendsTile({ onOpenPanel, onFriend }) {
     const controller = new AbortController()
     loadFriends(controller.signal)
       .then(friends => loadFriendItems(friends, controller.signal, true))
-      .then(list => { if (!controller.signal.aborted) setRecent(list.filter(item => item.added_at).sort((a, b) => new Date(b.added_at) - new Date(a.added_at)).slice(0, 4)) })
+      .then(list => { if (!controller.signal.aborted) setRecent(list.filter(item => item.added_at).sort((a, b) => new Date(b.added_at) - new Date(a.added_at)).slice(0, 5)) })
       .catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
   }, [])

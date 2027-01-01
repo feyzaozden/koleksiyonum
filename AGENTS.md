@@ -20,6 +20,7 @@ Bu kurallar arayüzle ilgili her görevde geçerlidir.
 
 ## Bileşenler
 - İkon: yalnızca `lucide-react`. Arayüzde emoji kullanma.
+- Puan yıldızı `RatingStar`, hareketli ikonlar `components/AnimatedIcons.jsx` ve `styles/components/icons.css` içindedir; yalnızca kullanıcı eylemiyle oynarlar.
 - Buton ve form alanı: `--control-h` yükseklik, `--radius-md`. Filtre çipi `--pill-h`, durum rozeti `--chip-h`; ikisi de `--radius-pill`. Seçili çip ve sekme = `--accent` zemin + `--text-on-dark` yazı.
 - Kutu ve kart: `--surface` zemin, kenar çizgisi yok, `--radius-lg`. Gölge yok; açılan menü ve panellerde `--shadow-pop`, yan panel ve pencerede `--shadow-lift`.
 - Cam görünüm (`--glass…`) yalnızca kapağı olan kaydırmalı kartın yazı kutusunda ve telefondaki üst çubukta kullanılır; panel, menü ve diğer kutular düz kalır.

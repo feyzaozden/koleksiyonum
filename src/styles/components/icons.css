@@ -1,0 +1,25 @@
+/* Hareketli ikonlar: yalnızca üstüne gelme, basma ve durum değişiminde oynar; sayfa açılırken oynamaz. */
+.icon-swap { display: inline-grid; flex: none; }
+.icon-swap > * { grid-area: 1 / 1; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.icon-swap > :last-child, .icon-swap.is-on > :first-child { opacity: 0; transform: scale(.4) rotate(-90deg); }
+.icon-swap.is-on > :last-child { opacity: 1; transform: none; }
+
+.icon-eye-line { stroke-dasharray: 26; stroke-dashoffset: 26; transition: stroke-dashoffset calc(2 * var(--dur)) var(--ease); }
+.icon-eye.is-crossed .icon-eye-line { stroke-dashoffset: 0; }
+
+/* Zil: üstüne gelince ya da basınca sallanır */
+@keyframes icon-ring { 20% { transform: rotate(14deg); } 40% { transform: rotate(-11deg); } 60% { transform: rotate(7deg); } 80% { transform: rotate(-4deg); } }
+.top-button .lucide-bell { transform-origin: 50% 10%; }
+.top-button:is(:hover, :focus-visible) .lucide-bell { animation: icon-ring calc(3 * var(--dur)) var(--ease); }
+
+/* İşlem bildirimi: onay işareti çizilerek gelir */
+@keyframes icon-draw { from { stroke-dashoffset: 64; } }
+.toast > .lucide-circle-check > * { stroke-dasharray: 64; animation: icon-draw calc(3 * var(--dur)) var(--ease); }
+.toast > .lucide-circle-check > path { animation-delay: var(--dur); animation-fill-mode: backwards; }
+
+/* Beğeni, kalp ve gönder */
+.discussion-actions .lucide, .item-overflow-panel .lucide-heart, .letter-admin-actions .lucide-send { transition: transform var(--dur) var(--ease), fill var(--dur) var(--ease); }
+.discussion-actions button:active:not(:disabled) .lucide-thumbs-up { transform: translateY(-2px) rotate(-14deg) scale(1.15); }
+.discussion-actions button:active:not(:disabled) .lucide-thumbs-down { transform: translateY(2px) rotate(-14deg) scale(1.15); }
+.item-overflow-panel button:is(:hover, :focus-visible) .lucide-heart { fill: currentColor; transform: scale(1.12); }
+.letter-admin-actions button:hover:not(:disabled) .lucide-send { transform: translate(2px, -2px); }
