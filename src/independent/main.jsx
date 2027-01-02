@@ -266,10 +266,10 @@ function CollectionApp() {
         setSearch(item.title)
         location.hash = 'koleksiyonum'
       }} />}
-      {user && !loading && !error && <Favorites items={items} onOpen={item => { location.hash = 'koleksiyonum/' + item.id }} onFavorite={favorite} busy={favoriteBusy} />}
       {!loading && !error && <div className="home-row">
-        <MonthlyActivity collectionItems={items.filter(item => item.category !== 'muzik')} watchLog={watchLog} />
+        {user && <Favorites items={items} onOpen={item => { location.hash = 'koleksiyonum/' + item.id }} onFavorite={favorite} busy={favoriteBusy} />}
         {user && <FriendsTile onOpenPanel={() => setFriendsOpen(true)} onFriend={openFriend} />}
+        <MonthlyActivity collectionItems={items.filter(item => item.category !== 'muzik')} watchLog={watchLog} />
       </div>}
       {user && !loading && !error && <UpNext items={items} primary={!latestLetter || Boolean(latestLetter.opened_at)} onOpen={item => { location.hash = 'koleksiyonum/' + item.id }} onContinue={setUpdating} />}
     </section>}
